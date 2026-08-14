@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://latticewake.example/schemas/package-game/clean-export-validation-binding-v1.schema.json",
+  "title": "Diagnostic package clean-export validation binding v1",
+  "description": "Strict package-consumer view of a source-owned clean-export validation output. It records semantic admission of every candidate-plan file, but is not export, counsel, or release clearance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "manifest", "receipt"],
+  "properties": {
+    "schema": {"const": "latticewake/clean-export-validation-output/v1"},
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "requirements", "candidate_file_count", "candidate_bytes", "resource_caps", "files"],
+      "properties": {
+        "schema": {"const": "latticewake/clean-export-candidate-plan/v1"},
+        "requirements": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "candidate_file_count": {"type": "integer", "minimum": 1},
+        "candidate_bytes": {"type": "integer", "minimum": 1},
+        "resource_caps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_files", "max_file_bytes", "max_total_bytes"],
+          "properties": {
+            "max_files": {"type": "integer", "minimum": 1},
+            "max_file_bytes": {"type": "integer", "minimum": 1},
+            "max_total_bytes": {"type": "integer", "minimum": 1}
+          }
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["origin_id", "destination_path", "source_digest", "admission_class", "authorship_class", "bytes", "required_notices"],
+            "properties": {
+              "origin_id": {"type": "string", "minLength": 1},
+              "destination_path": {"type": "string", "minLength": 1},
+              "source_digest": {"$ref": "#/$defs/sha256"},
+              "admission_class": {"enum": ["independent-owner-authored", "assigned-contribution", "procedurally-generated-admitted", "counsel-approved-compatible-dependency"]},
+              "authorship_class": {"type": "string", "minLength": 1},
+              "bytes": {"type": "integer", "minimum": 1},
+              "required_notices": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+            }
+          }
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "requirements", "decision", "schema_sha256", "complete_manifest_sha256", "validator_source_sha256", "forbidden_identity_policy_sha256", "deny_hash_set_sha256", "output_plan_sha256"],
+      "properties": {
+        "schema": {"const": "latticewake/clean-export-validation-receipt/v1"},
+        "requirements": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "decision": {"const": "validated"},
+        "schema_sha256": {"$ref": "#/$defs/sha256"},
+        "complete_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "validator_source_sha256": {"$ref": "#/$defs/sha256"},
+        "forbidden_identity_policy_sha256": {"$ref": "#/$defs/sha256"},
+        "deny_hash_set_sha256": {"$ref": "#/$defs/sha256"},
+        "output_plan_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

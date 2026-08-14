@@ -1,0 +1,78 @@
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+struct SceneRecordV1 {
+  uvec2 stable_id;
+  uvec2 descriptor_digest;
+  uint semantic;
+  uint accessibility_pattern_id;
+  uint primitive;
+  uint rgba;
+  int x0;
+  int y0;
+  int x1;
+  int y1;
+  uint depth0;
+  uint depth1;
+  uint radius;
+  uint flags;
+};
+
+layout(std430, set = 0, binding = 0) readonly buffer SceneRecords {
+  SceneRecordV1 records[];
+};
+
+layout(rgba8ui, set = 0, binding = 1) uniform writeonly uimage2D output_image;
+
+layout(push_constant) uniform PushConstants {
+  uint width;
+  uint height;
+  uint record_count;
+  uint reserved;
+  uint packet_hash_low;
+  uint packet_hash_high;
+  uint graph_hash_low;
+  uint graph_hash_high;
+} push;
+
+bool covered_by(SceneRecordV1 record, ivec2 pixel) {
+  if ((record.flags & 1u) == 0u) return false;
+  ivec2 delta = pixel - ivec2(record.x0, record.y0);
+  int radius = int(max(1u, record.radius));
+  if (record.primitive == 1u) {
+    return pixel.x >= min(record.x0, record.x1) &&
+           pixel.x <= max(record.x0, record.x1) &&
+           pixel.y >= min(record.y0, record.y1) &&
+           pixel.y <= max(record.y0, record.y1);
+  }
+  if (record.primitive == 2u) {
+    // Reject outside the axis-aligned radius before multiplying. The admitted
+    // radius is <= 4096, so the remaining squared sum is <= 2 * 4096^2 and is
+    // exact signed 32-bit arithmetic rather than modular overflow.
+    if (abs(delta.x) > radius || abs(delta.y) > radius) return false;
+    return delta.x * delta.x + delta.y * delta.y <= radius * radius;
+  }
+  if (record.primitive == 3u) {
+    return abs(delta.x) + abs(delta.y) <= radius;
+  }
+  int edge = max(abs(delta.x), abs(delta.y));
+  return edge <= radius && edge >= max(0, radius - 2);
+}
+
+uvec4 unpack_rgba(uint packed) {
+  return uvec4(packed & 255u, (packed >> 8u) & 255u,
+               (packed >> 16u) & 255u, (packed >> 24u) & 255u);
+}
+
+void main() {
+  uvec2 pixel = gl_GlobalInvocationID.xy;
+  if (pixel.x >= push.width || pixel.y >= push.height) return;
+  uint mixed = push.packet_hash_low ^ push.packet_hash_high ^
+               push.graph_hash_low ^ push.graph_hash_high;
+  uint color = 0xff000000u | (mixed & 0x000f0f0fu);
+  for (uint index = 0u; index < push.record_count; ++index) {
+    if (covered_by(records[index], ivec2(pixel))) color = records[index].rgba;
+  }
+  imageStore(output_image, ivec2(pixel), unpack_rgba(color));
+}

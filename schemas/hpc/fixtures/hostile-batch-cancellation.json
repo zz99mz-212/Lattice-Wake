@@ -1,0 +1,1 @@
+{"base":"valid-contract.json","mutation":{"path":"jobs.0.cancellation_poll_units","value":17},"expected_error":"cancellation cadence exceeds batch"}

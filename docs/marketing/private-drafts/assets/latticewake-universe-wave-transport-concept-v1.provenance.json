@@ -1,0 +1,27 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-universe-wave-transport-concept-v1.png",
+  "sha256": "effbce122008f37387b16f9d461131c3df6d33c94585c826c38a0bdd81e5a5fe",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T05:54:44Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "stylized-concept",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private visual-intent study for universe-native spectral radiance and medium-bound acoustic transport in a D7 habitat.",
+    "The image distinguishes atmosphere/solid-carried pressure waves from silent vacuum and depicts light bending as a derived observation.",
+    "Does not prove runtime wave physics, D7 integration, spectral rendering, audio propagation, fidelity, performance, or release readiness."
+  ],
+  "prompt": "Use case: stylized-concept. Private Latticewake investor-deck cinematic showing universe-native light and sound obeying higher-dimensional law: spectral radiance bends around a portal while acoustic pressure caustics exist only in dense atmosphere and a crystalline solid bridge, stopping at vacuum. Two Wayfarers instrument Doppler-shifted Echo signals in a storm-lit D7 habitat. Hyperreal physically based spectral materials, playable 16:9 framing, original scientific-survival language. No text, logo, UI, watermark, franchise motifs, fantasy magic, decorative tesseracts, generic rainbow fog, or misleading sound in vacuum."
+}

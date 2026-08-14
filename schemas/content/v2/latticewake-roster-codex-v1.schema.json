@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Latticewake Roster Codex V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["content_id", "schema_version", "runtime_authority", "authoring", "fixed_limits", "control_contract", "encounter_accessibility", "training_contracts", "dimensions", "factions", "champions", "echo_types", "enemy_lineages", "world_bosses", "lore"],
+  "properties": {
+    "content_id": {"const": "latticewake-roster-codex-v1"},
+    "schema_version": {"const": "latticewake-roster-codex-v1"},
+    "runtime_authority": {"const": false},
+    "authoring": {"type": "object"},
+    "fixed_limits": {"type": "object"},
+    "control_contract": {"type": "object"},
+    "encounter_accessibility": {"type": "object"},
+    "training_contracts": {"type": "array", "minItems": 34, "maxItems": 34},
+    "dimensions": {"type": "array", "minItems": 9, "maxItems": 9},
+    "factions": {"type": "array", "minItems": 5, "maxItems": 5},
+    "champions": {"type": "array", "minItems": 8, "maxItems": 8},
+    "echo_types": {"type": "array", "minItems": 12, "maxItems": 12},
+    "enemy_lineages": {"type": "array", "minItems": 8, "maxItems": 8},
+    "world_bosses": {"type": "array", "minItems": 6, "maxItems": 6},
+    "lore": {"type": "array", "minItems": 8, "maxItems": 64}
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://latticewake.example/schemas/clean-export/clean-export-reviewed-overlay-v2.schema.json",
+  "title": "Latticewake private owner-reviewed clean-export overlay v2",
+  "description": "Binds a v2 ledger including its admitted direct dependency closures.",
+  "type": "object",
+  "properties": {"schema": {"const": "latticewake/clean-export-reviewed-overlay/v2"}},
+  "required": ["schema"]
+}

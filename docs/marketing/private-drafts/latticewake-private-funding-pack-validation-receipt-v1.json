@@ -1,0 +1,20 @@
+{
+  "schema": "latticewake.private-funding-pack-validation-receipt/v1",
+  "manifest_path": "latticewake-private-funding-pack-manifest-v1.json",
+  "manifest_sha256": "d6fa7b820b6e9029c0fdf7857794304c2347c486181a69d19ef84eac0f2875e8",
+  "validated_at": "2026-08-14",
+  "asset_count": 13,
+  "asset_digest_binding": "passed",
+  "png_dimension_binding": "passed",
+  "adjacent_provenance_binding": "passed",
+  "private_index_binding": "passed",
+  "deck_claim_fact_sheet_and_evidence_digest_binding": "passed",
+  "concept_vs_gameplay_boundary": "passed",
+  "historical_test_count": "The funding deck's 96-test statement is retained as its explicit historical statement, not refreshed or promoted.",
+  "decision": "private-pack-incomplete-not-approved",
+  "publication": "blocked",
+  "package_inclusion": "blocked",
+  "remaining_required_reviews": ["owner_and_authorship", "generation_terms_and_license", "similarity", "trademark", "games_ip_counsel", "runtime_claim_review", "package_exclusion_verification"],
+  "limitations": ["No asset is runtime, gameplay, performance, completion, package, platform, or release evidence.", "This receipt is a private digest audit and does not grant rights, approval, or clearance."],
+  "rollback": "Delete this private receipt and manifest; maintain package exclusion and publication block."
+}

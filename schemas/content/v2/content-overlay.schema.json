@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "latticewake/content-overlay/v2",
+  "title": "Latticewake D5 additive content overlay proposal",
+  "type": "object",
+  "required": ["schema", "overlay", "parent_receipt_requirement", "entries"],
+  "properties": {
+    "schema": { "const": "latticewake/content-overlay/v2" },
+    "overlay": {
+      "type": "object",
+      "required": ["id", "dimension", "axis_ids", "x5_gameplay_meaning", "runtime_authority"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "dimension": { "const": 5 },
+        "axis_ids": { "const": ["x1", "x2", "x3", "x4", "x5"] },
+        "x5_gameplay_meaning": { "const": "causal-phase" },
+        "runtime_authority": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "parent_receipt_requirement": {
+      "type": "object",
+      "required": ["parent_dimension", "exact_generation", "exact_digest", "exact_canonical_bytes"],
+      "properties": {
+        "parent_dimension": { "const": 4 },
+        "exact_generation": { "const": "offline-cooker-bound" },
+        "exact_digest": { "const": "offline-cooker-bound" },
+        "exact_canonical_bytes": { "const": "offline-cooker-bound" }
+      },
+      "additionalProperties": false
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 96,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$" },
+    "entry": {
+      "type": "object",
+      "required": ["id", "category", "origin", "accessibility", "counterplay", "fallback"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "category": { "enum": ["catalog", "origin", "lore", "faction", "world", "season", "route", "fountain", "ability", "consumable", "fallback", "champion", "echo", "boss", "aftermath", "tell"] },
+        "origin": { "$ref": "#/$defs/id" },
+        "accessibility": { "type": "string", "minLength": 1 },
+        "counterplay": { "type": "string", "minLength": 1 },
+        "fallback": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "description": "Structural proposal envelope only. Runtime accepts fixed-size canonical LE bytes through overlay_v2 and d5_receipt_loader; JSON is never a runtime parser or authority. The cooker must bind exact admitted D4 generation, digest, and bytes before any D5 receipt can be considered."
+}

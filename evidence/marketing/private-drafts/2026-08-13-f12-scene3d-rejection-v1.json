@@ -1,0 +1,39 @@
+{
+  "schema": "latticewake.private-scene3d-review/v1",
+  "disposition": "rejected",
+  "capture_class": "administrative-diagnostic",
+  "public_eligible": false,
+  "captured_at": "2026-08-13",
+  "ordinary_input": "F12 injected into the focused Latticewake application window",
+  "capture_surface": "native-scene3d-source-rgba-accepted-by-sdl-not-application-framebuffer-or-desktop",
+  "source_receipt": {
+    "presentation_serial": 96,
+    "source_generation": 271,
+    "simulation_tick": 270,
+    "canonical_hash": "fb4a80e11a3fb961",
+    "projection_hash": "91bae679f0e96e49",
+    "rgba_hash": "0f49ab5d2097a37d",
+    "width": 960,
+    "height": 540,
+    "row_stride_bytes": 5120,
+    "requested_detail": "Balanced",
+    "cpu_fallback": true
+  },
+  "derived_files": {
+    "retained_in_repository": false,
+    "png_sha256": "d83ff5c535a481e401f6b5f73f08605e1a543c9baf248cb0fd5ac93ba4a48722",
+    "metadata_sha256": "6a8a4b7575ed65c5c6292143b4863f59e7f8270088978b6fd3cb09d568b43320",
+    "png_bytes": 2074363,
+    "color_count": 5
+  },
+  "review": {
+    "summary": "The reproducible F12 route works, but the copied production Scene3D source remains a dark checker field with a tiny central marker.",
+    "rejection_reasons": [
+      "No readable topology, terrain, route, dimensional contour, encounter, actor silhouette, objective, HUD, consequence, or scale reference is visible.",
+      "The output does not yet include stable object-ID, depth, visibility, cue-equivalent, audio-event, replay, package, or clean-export attachments.",
+      "The capture is a source texture accepted by SDL, not the application framebuffer, desktop compositor, monitor, or player/device observation.",
+      "Using this frame in public marketing would materially overstate game and renderer readiness."
+    ],
+    "next_dependency": "Make the live D4 projection camera auto-fit a meaningful admitted route/world extent and add disclosed object/visibility attachments before another marketing review."
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "latticewake/content-overlay/v2",
+  "overlay": {
+    "id": "catalog.d5.resonant-ward.2",
+    "dimension": 5,
+    "axis_ids": ["x1", "x2", "x3", "x4", "x5"],
+    "x5_gameplay_meaning": "causal-phase",
+    "runtime_authority": false
+  },
+  "parent_receipt_requirement": {
+    "parent_dimension": 4,
+    "exact_generation": "offline-cooker-bound",
+    "exact_digest": "offline-cooker-bound",
+    "exact_canonical_bytes": "offline-cooker-bound"
+  },
+  "entries": [
+    { "id": "world.d5.resonant-ward", "category": "world", "origin": "origin.latticewake.d5", "accessibility": "route facts remain available as text, shape, tone, and haptic signals", "counterplay": "each disclosed route exposes cost and recovery", "fallback": "route-hold" },
+    { "id": "route.d5.helix-crossing", "category": "route", "origin": "origin.latticewake.d5", "accessibility": "five-axis preview before commitment", "counterplay": "higher speed accepts resonance risk", "fallback": "route-hold" },
+    { "id": "route.d5.shelter-arc", "category": "route", "origin": "origin.latticewake.d5", "accessibility": "five-axis preview before commitment", "counterplay": "lower risk accepts a longer transit", "fallback": "route-hold" },
+    { "id": "fountain.d5.resonance-well", "category": "fountain", "origin": "origin.latticewake.d5", "accessibility": "multimodal recovery waypoint", "counterplay": "recovery takes observable route time", "fallback": "route-hold" },
+    { "id": "champion.d5.ora-warden", "category": "champion", "origin": "origin.latticewake.d5", "accessibility": "visible tell and readable route state", "counterplay": "route-hum counters pressure", "fallback": "route-hold" },
+    { "id": "champion.d5.vesper-cartographer", "category": "champion", "origin": "origin.latticewake.d5", "accessibility": "visible tell and route comparison", "counterplay": "anchor-salve restores an observed margin", "fallback": "route-hold" },
+    { "id": "echo.d5.resonance-hunter", "category": "echo", "origin": "origin.latticewake.d5", "accessibility": "text-shape-tone-haptic strike tell", "counterplay": "a declared route or recovery counters pursuit", "fallback": "route-hold" },
+    { "id": "boss.d5.resonance-warden", "category": "boss", "origin": "origin.latticewake.d5", "accessibility": "finite phase tells are redundant", "counterplay": "each phase leaves one disclosed route viable", "fallback": "route-hold" },
+    { "id": "aftermath.d5.bind-the-ward", "category": "aftermath", "origin": "origin.latticewake.d5", "accessibility": "choice and consequence are stated before commit", "counterplay": "the alternative remains visible", "fallback": "route-hold" },
+    { "id": "aftermath.d5.release-the-ward", "category": "aftermath", "origin": "origin.latticewake.d5", "accessibility": "choice and consequence are stated before commit", "counterplay": "the alternative remains visible", "fallback": "route-hold" }
+  ]
+}

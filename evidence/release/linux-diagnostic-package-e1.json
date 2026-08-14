@@ -1,0 +1,30 @@
+{
+  "schema": "latticewake/release-evidence/v1",
+  "requirement_ids": ["REL-PKG-001", "PRV-001"],
+  "scope": "Linux diagnostic package scaffold only",
+  "evidence_level": "E1 focused correctness; not an installed-product artifact",
+  "executed": {
+    "command": "node --test tests/package-game/stage.test.mjs",
+    "result": "exit 0; 7 tests passed",
+    "controls": [
+      "unknown input and receipt fields, extra content, links, hardlinks, source/bin/obj paths, and output overwrite reject",
+      "stale native artifact pin rejects",
+      "staged-file tamper rejects",
+      "equivalent fixture inputs produce equal manifests",
+      "fixture-only headless launch uses a scrubbed temporary home and expected D4 cancellation transcript",
+      "explicit sibling-only rollback retains the displaced verified package"
+    ]
+  },
+  "authority_and_consumers": {
+    "native_authority": "supplied libarena_simulation.so only; no package build occurs",
+    "managed_consumer": "supplied Latticewake.Game.dll only; launch is framework-dependent dotnet 8",
+    "content_consumer": "supplied content-cooker receipt/object; package pins 66 authored arrays to 67 catalog identities",
+    "presentation": "CPU fallback required; AMD Radeon RX 6600 is explicitly not package-qualified"
+  },
+  "not_executed": [
+    "no repository-native shared library and no cooked publication were available together with a managed publish input in the workspace",
+    "no staged real managed/native headless journey",
+    "no system SDL2/Vulkan absence test, ELF dependency closure, installed upgrade/rollback, save/crash recovery, device test, SBOM, or legal clearance"
+  ],
+  "release_status": "fail-closed diagnostic scaffold; not redistributable or release-ready"
+}

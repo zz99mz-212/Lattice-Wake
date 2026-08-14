@@ -1,0 +1,29 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-roster-concept-v1.png",
+  "sha256": "0d5a25e46bb82645af6c92be92d5b24d8ee76b726c1122adbafb6fd4dd5fbef2",
+  "dimensions": {
+    "width": 1774,
+    "height": 887
+  },
+  "created_utc": "2026-08-14T01:52:00Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "stylized-concept",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and its adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Original visual-development direction for three Wayfarer roles, an Unmoored enemy champion, two non-humanoid Echo morphologies, and a structure-plus-field world boss.",
+    "Does not prove runtime roster integration, shipping assets, gameplay capture, device performance, or release readiness."
+  ],
+  "prompt": "High-fidelity original Latticewake character-and-enemy visual-development lineup: Pathfinder, Bulwark, and Choruskeeper Wayfarers; an Unmoored Court enemy champion with severed causal chains; a crystalline quadruped Echo; a floating field-bound swarm Echo; and a two-part world boss formed from an ancient orbital structure and a living gravitational core. Morphology changes equipment and movement. Premium realistic science-fantasy concept art, ultra-wide, readable silhouettes, dark expedition hangar with cyan coordinate planes, physically based materials. No text, logo, watermark, yellow circular mascot, maze parody, familiar arcade ghost, copyrighted likeness, or existing franchise costume language. Concept art only."
+}

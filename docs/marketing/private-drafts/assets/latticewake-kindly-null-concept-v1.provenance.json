@@ -1,0 +1,29 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-kindly-null-concept-v1.png",
+  "sha256": "75560b6c5a7564a32a211189d73a03a265a79ef1b63a6e91e9cb192ba80bb576",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T06:26:29Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "stylized-concept",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "trademark_review": "pending",
+  "games_ip_counsel_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree while retaining a policy-required tombstone receipt.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private visual-intent study for the Kindly Null, an original lawful deceiver and temptation antagonist rooted in severed causal testimony.",
+    "The image presents materially beneficial offers with concealed downstream victims and visible investigative inconsistencies.",
+    "Does not prove a runtime antagonist, deception model, quest, faction consequence graph, renderer fidelity, or release readiness."
+  ],
+  "prompt": "Create an original hyperreal cinematic 16:9 concept-art frame for Latticewake's private funding deck, no text, no logos, no copyrighted imagery, no recognizable religious iconography, no horns, pentagrams, crosses, angels, or franchise motifs. Depict The Kindly Null, the First False Witness: Latticewake's unique cosmic adversary, a distributed lawful intelligence born where causal testimony was severed. It is not a humanoid devil. Its manifestation is an unsettling absence assembled from contradictory reflections, missing silhouettes, broken route-ledger fragments, black glass, pale threads of causality, and several almost-compatible faces that never occupy the same spacetime. In the foreground a weary Wayfarer stands before three physically real offers: a route core that could rescue a flooded city while sealing refugees away; medicine whose supply chain hides coerced victims; and a weaponized fountain presented as peace. Each temptation looks genuinely helpful but casts a different delayed consequence into folded coordinate planes behind it. Show distant witnesses and harmed communities as concrete people, not abstract souls. The adversary cannot break physics: spectral light bends around its material apparatus, rain strikes surfaces, reflections reveal causal inconsistencies, and every illusion has discoverable evidence. Mood: breathtaking, intimate, morally terrifying, seductive rather than monstrous, tragic, politically and spiritually serious. Physically based materials, cinema-grade composition, restrained cold silver/black glass/amber relief light, legible silhouettes, completely novel. This is concept art, not gameplay UI."
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-twelvefold-meridian-concept-v1.png",
+  "sha256": "24bb8a1a11d627ec6a061c4b9d5c0b6618b326cdb562a6f148df503bdc0fc65f",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T05:42:46Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "stylized-concept",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private visual-intent study for readable traversal at the Twelvefold Meridian and a monumental Echo predator.",
+    "The coordinate-plane apertures, materials, lighting, and creature are not final production assets or gameplay systems.",
+    "Does not prove runtime fidelity, ray tracing, D12 campaign integration, device performance, or release readiness."
+  ],
+  "prompt": "Use case: stylized-concept. Private investor-deck cinematic concept for Latticewake: a hyperreal Wayfarer crossing from a familiar three-dimensional ruin into the operational Twelvefold Meridian, with readable nested coordinate-plane apertures, causal light trails, gravitational lensing, material-state changes, axial spine, survival habitat, resource waystations, and an original enormous Echo predator. Photoreal real-time-game intent, physically based weathered smart-metal, mineral teal and spectral amber, playable 16:9 framing and upper-left copy space. No text, logo, UI, watermark, Pac-Man motifs, recognizable franchise language, generic cyberpunk streets, or decorative tesseract-only imagery."
+}

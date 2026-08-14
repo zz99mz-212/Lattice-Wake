@@ -1,0 +1,29 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-consequence-concord-concept-v1.png",
+  "sha256": "58ce53f06536b661a1e362275a77b312308c269264a02e8a8fd791fcd6aa1899",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T06:20:27Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "stylized-concept",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "trademark_review": "pending",
+  "games_ip_counsel_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree while retaining a policy-required tombstone receipt.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private visual-intent study for plural karma, faction politics, contested history, and morally conflicting route decisions.",
+    "The composition depicts internal disagreement and civilian stakes without assigning morality, intelligence, or violence to morphology or ancestry.",
+    "Does not prove a runtime consequence graph, faction simulation, dialogue, quest, rendering fidelity, performance, or release readiness."
+  ],
+  "prompt": "Create an original, cinematic, hyperreal concept-art frame for the private funding deck of Latticewake: Dimensional Survival Action-Strategy. 16:9 widescreen, no text, no logos, no copyrighted characters or recognizable franchise motifs. Scene: a storm-lit diplomatic sanctuary built around a physically believable dimensional fountain at the intersection of four luminous coordinate-plane routes. A diverse set of fictional non-Earth cultures and nonhuman morphologies face a morally impossible choice: one route can be stabilized to rescue a flooded habitat, but doing so will close another route carrying displaced civilians and empower a politically compromised faction. Show four visually distinct fictional factions through architecture, practical equipment, ritual objects, route ledgers, and body language—not skin-color stereotypes or simple good/evil color coding. Include internal disagreement within each group: negotiators, dissenters, exhausted soldiers, civilians, an Echo witness made of fractured causal material, and a Wayfarer holding a transparent causal ledger that reveals delayed consequences branching through spacetime. Violence is imminent but not triumphant: lowered weapons, damaged banners, relief supplies, barricades, propaganda fragments with no readable writing, and a narrow ceasefire corridor. Make consequences readable through spatial composition, material damage, reflections, atmosphere, and expressions. Palette: physically based wet stone, oxidized alloys, fabric, glass, volumetric rain and fog, spectral light bending around the fountain, restrained deep blues/amber/magenta but no faction is assigned moral color. Mood: breathtaking, morally conflicted, politically serious, tragic hope, completely novel. The image is concept art, not a UI screenshot."
+}

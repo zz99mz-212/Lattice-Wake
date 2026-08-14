@@ -1,0 +1,27 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-counterfold-judge-encounter-concept-v1.png",
+  "sha256": "cae3bced5b79705b5145a5fc0e8cba811ad360b38f7bb10fb043c718c91c494a",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T05:02:14Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "ads-marketing",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private visual-intent exploration for a Counterfold Judge encounter and readable coordinate-plane traversal.",
+    "The generated figures, equipment, architecture, boss morphology, materials, lighting, and spatial layout are non-authoritative until separately authored, admitted, and implemented in runtime content.",
+    "This is not gameplay capture, a renderer benchmark, final production art, or evidence that the depicted encounter currently ships."
+  ],
+  "prompt": "Use case: ads-marketing. Private investor-deck cinematic gameplay-intent concept for the original game Latticewake. Create an entirely original hyperreal wide scene showing a lone armored Wayfarer crossing an operational four-dimensional coordinate-plane seam while seven distinct allied and hostile silhouettes converge around the two-component Counterfold Judge. Readable intersecting planes, causal echoes, previewed traversal consequences, rain-lashed ruined megastructure, physically plausible scale, wet basalt, brushed ceramic, oxidized metal, technical cloth, cyan dimensional light and amber survival lamps. Low three-quarter 16:9 composition with clean upper-left deck space. No text, logo, watermark, HUD, gore, copyrighted motifs, Pac-Man imagery, yellow maze iconography, or imitation of an existing game, film, artist, character, costume, logo, or franchise. Concept art, not a screenshot."
+}

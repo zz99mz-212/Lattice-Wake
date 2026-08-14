@@ -1,0 +1,28 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-d6-mobius-threshold-concept-v1.png",
+  "sha256": "d53542fd90c18dffce165782a09ff5f319f115fcc1fe2933aa58f08ea468ad95",
+  "dimensions": { "width": 1858, "height": 846 },
+  "created_utc": "2026-08-14T09:08:43Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "stylized-concept",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "representative_gameplay_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private visual-intent study for the first D5-to-D6 threshold and a universe-native spectral/spatial Möbius field.",
+    "The image targets monumental scale, readable player silhouette, physical radiance, particulate wave transport, and material microdetail.",
+    "The generated ribbon is a concept cue only and requires topology review; it does not prove an exact Möbius embedding, six operational axes, runtime rendering, physics, performance, gameplay representation, or release readiness."
+  ],
+  "prompt": "Use case: stylized-concept. Asset type: private funding-deck key visual and visual-target concept for Latticewake; no public release clearance implied. A breathtaking, completely original high-fidelity cinematic visualization of the first lawful transition from a five-dimensional campaign into an operational six-dimensional universe. The scene communicates a real spatial and spectral Möbius half-twist native to the universe: coherent ribbons of radiance and pressure-wave particles curve through spacetime, invert orientation once, and rejoin without looking like a decorative infinity symbol. A solitary armored Wayfarer stands at the threshold, readable as a small human-scale silhouette against monumental geometry. Six distinct coordinate meanings are suggested through six independently readable axes/planes and parallax layers, while the visible result remains comprehensible as a 3D projection. Ruined alien observatory opening into a vast tesseract-derived lattice universe, distant procedural worlds and gravitational lensing, particulate sound fronts bending around dense matter, volumetric dust and physically plausible atmospheric scattering. Hyper-real cinematic game-engine target render, physically based materials, filmic but plausible, fine surface microdetail, sophisticated volumetric lighting, original science-fantasy art direction. Awe, danger, moral uncertainty; cold stellar illumination cut by warm radioactive mineral decay glow; seductive beauty with an unsettling hidden asymmetry. No text, logo, HUD, watermark, UI, gore, religious iconography, pentagrams, copied entertainment imagery, decorative flat neon loops, generic portal ring, generic cyberpunk city, rainbow fog, or copyrighted character resemblance."
+}

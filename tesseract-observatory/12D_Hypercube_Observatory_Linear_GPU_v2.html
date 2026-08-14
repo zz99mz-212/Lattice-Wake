@@ -1,0 +1,2471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050816" />
+  <title>Q₁₂ Hypercube Observatory — Interactive 12D Geometry Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050816;
+      --panel: rgba(8, 14, 34, 0.78);
+      --panel-strong: rgba(8, 14, 34, 0.95);
+      --line: rgba(145, 174, 255, 0.18);
+      --line-strong: rgba(159, 186, 255, 0.34);
+      --text: #edf4ff;
+      --muted: #9aabd0;
+      --cyan: #4de7ff;
+      --magenta: #ff4ed7;
+      --lime: #b5ff68;
+      --amber: #ffd56a;
+      --danger: #ff718d;
+      --radius: 18px;
+      --shadow: 0 22px 80px rgba(0, 0, 0, 0.42);
+      --glass-blur: 18px;
+      --glass-saturation: 125%;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%; margin: 0; overflow: hidden;
+      background: var(--bg); color: var(--text);
+    }
+    body { user-select: none; }
+    button, input, select { font: inherit; }
+    button, select, input[type="range"] { touch-action: manipulation; }
+
+    #glCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      cursor: grab; outline: none;
+    }
+    #glCanvas.dragging { cursor: grabbing; }
+
+    .vignette, .grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    }
+    .vignette {
+      background:
+        radial-gradient(circle at 50% 48%, transparent 34%, rgba(2, 4, 12, 0.28) 72%, rgba(1, 2, 8, 0.80) 100%),
+        linear-gradient(180deg, rgba(0,0,0,.12), transparent 20%, transparent 78%, rgba(0,0,0,.27));
+    }
+    .grain {
+      opacity: .10;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .glass {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.035);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+      contain: paint;
+    }
+
+    #topbar {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 16px; right: 16px; z-index: 10;
+      display: grid;
+      grid-template-columns: minmax(270px,1fr) auto minmax(270px,1fr);
+      align-items: center; gap: 12px;
+      pointer-events: none;
+    }
+
+    .brand {
+      justify-self: start; display: flex; align-items: center; gap: 12px;
+      min-width: 0; pointer-events: auto;
+    }
+    .mark {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      border-radius: 13px;
+      background:
+        linear-gradient(145deg, rgba(77,231,255,.22), rgba(255,78,215,.18)),
+        rgba(10,18,43,.9);
+      border: 1px solid rgba(123,221,255,.35);
+      box-shadow: inset 0 0 22px rgba(77,231,255,.08), 0 8px 30px rgba(0,0,0,.26);
+      font-weight: 900; letter-spacing: -.08em; color: #e9fbff;
+    }
+    .brand-copy { min-width: 0; }
+    .eyebrow {
+      color: var(--cyan); font-size: 10px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .18em; line-height: 1.2;
+    }
+    .brand h1 {
+      margin: 2px 0 0; font-size: clamp(16px,2vw,22px); line-height: 1.05;
+      letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      justify-self: center; display: flex; align-items: center; gap: 7px;
+      padding: 6px; border-radius: 16px; pointer-events: auto;
+    }
+
+    .perf-strip {
+      justify-self: end; display: flex; align-items: center; gap: 12px;
+      padding: 9px 12px; border-radius: 15px; pointer-events: auto;
+      font-variant-numeric: tabular-nums;
+    }
+    .perf-item { display: grid; gap: 1px; min-width: 54px; }
+    .perf-item span:first-child {
+      font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .12em;
+    }
+    .perf-item strong { font-size: 12px; font-weight: 750; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--lime); box-shadow: 0 0 14px rgba(181,255,104,.8);
+    }
+
+    .icon-button, .text-button {
+      color: var(--text);
+      border: 1px solid rgba(154,181,255,.18);
+      background: rgba(17,27,57,.72);
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+    }
+    .icon-button:hover, .text-button:hover {
+      transform: translateY(-1px); border-color: rgba(107,221,255,.45);
+      background: rgba(28,44,83,.82);
+    }
+    .icon-button:active, .text-button:active { transform: translateY(0); }
+    .icon-button {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 15px; padding: 0;
+    }
+    .icon-button.active {
+      color: #071322; background: linear-gradient(135deg,var(--cyan),#9affdf);
+      border-color: transparent; font-weight: 900;
+    }
+    .text-button {
+      min-height: 38px; border-radius: 12px; padding: 0 13px;
+      font-size: 12px; font-weight: 750; letter-spacing: .01em;
+    }
+    .text-button.primary {
+      color: #05101e; background: linear-gradient(135deg,var(--cyan),#8dffd4); border-color: transparent;
+    }
+    .text-button.secondary { background: rgba(15,26,58,.76); }
+    .text-button.small { min-height: 31px; padding: 0 10px; font-size: 11px; border-radius: 10px; }
+
+    #panel {
+      position: fixed; top: 82px; left: 16px; bottom: 76px; z-index: 9;
+      width: min(430px, calc(100vw - 32px)); border-radius: var(--radius);
+      overflow: hidden; display: grid; grid-template-rows: auto 1fr;
+      transform: translateX(0);
+      transition: transform .28s cubic-bezier(.2,.75,.25,1), opacity .25s ease;
+    }
+    #panel.hidden { transform: translateX(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(6,1fr); gap: 3px; padding: 8px;
+      border-bottom: 1px solid var(--line); background: rgba(8,14,34,.58);
+    }
+    .tab {
+      border: 0; border-radius: 9px; padding: 9px 2px; color: var(--muted);
+      background: transparent; cursor: pointer; font-size: 8px; font-weight: 800;
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+    .tab:hover { color: var(--text); background: rgba(89,126,215,.11); }
+    .tab.active {
+      color: #081120;
+      background: linear-gradient(135deg,rgba(77,231,255,.96),rgba(181,255,104,.93));
+    }
+
+    .panel-scroll {
+      min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+      scrollbar-color: rgba(114,158,255,.35) transparent;
+    }
+    .tab-page { display: none; padding: 16px; }
+    .tab-page.active { display: block; }
+
+    .section { padding: 14px 0; border-bottom: 1px solid rgba(135,164,235,.11); }
+    .section:first-child { padding-top: 0; }
+    .section:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .section-title {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+    }
+    .section-title h2, .section-title h3 {
+      margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .12em;
+    }
+    .section-title span { color: var(--muted); font-size: 10px; }
+    .section p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .section strong { color: var(--text); }
+
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset {
+      min-height: 66px; border: 1px solid rgba(144,178,255,.16); border-radius: 13px;
+      background: linear-gradient(145deg,rgba(19,31,69,.72),rgba(11,18,41,.72));
+      color: var(--text); cursor: pointer; text-align: left; padding: 10px;
+      transition: border-color .16s ease, transform .16s ease;
+    }
+    .preset:hover { border-color: rgba(77,231,255,.42); transform: translateY(-1px); }
+    .preset strong { display: block; font-size: 11px; }
+    .preset span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.35; }
+
+    .control-row {
+      display: grid; grid-template-columns: 68px minmax(0,1fr) 62px;
+      align-items: center; gap: 9px; margin: 10px 0;
+    }
+    .control-row.wide-label { grid-template-columns: 110px minmax(0,1fr) 62px; }
+    .plane-label {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 25px;
+      border-radius: 8px; border: 1px solid rgba(135,171,255,.2);
+      background: rgba(19,31,67,.62); font-weight: 850; font-size: 10px;
+      letter-spacing: .05em;
+    }
+    .value {
+      color: var(--cyan); text-align: right; font-size: 10px; font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+    .select-row, .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 10px 0; color: var(--muted); font-size: 12px;
+    }
+    .select-row.stack { align-items: stretch; flex-direction: column; gap: 6px; }
+    select {
+      min-width: 150px; color: var(--text); background: rgba(16,27,60,.92);
+      border: 1px solid rgba(139,171,255,.23); border-radius: 10px;
+      padding: 8px 10px; outline: none;
+    }
+    select:focus { border-color: rgba(77,231,255,.55); }
+
+    .switch { position: relative; width: 42px; height: 24px; flex: 0 0 auto; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch span {
+      position: absolute; inset: 0; border-radius: 999px; background: rgba(63,78,119,.72);
+      border: 1px solid rgba(148,177,255,.18); cursor: pointer; transition: .18s ease;
+    }
+    .switch span::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+      border-radius: 50%; background: #dbe6ff; transition: .18s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    .switch input:checked + span {
+      background: linear-gradient(135deg,rgba(77,231,255,.95),rgba(181,255,104,.9));
+    }
+    .switch input:checked + span::after { transform: translateX(18px); background: #071220; }
+
+    .formula {
+      margin-top: 10px; border: 1px solid rgba(129,164,250,.18); border-radius: 13px;
+      padding: 12px; background: rgba(5,10,29,.62);
+      font-family: "SFMono-Regular",Consolas,"Liberation Mono",monospace;
+      color: #d9faff; font-size: 11px; line-height: 1.55; overflow-wrap: anywhere;
+    }
+    .formula .dim { color: var(--muted); }
+
+    .fact-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
+    .fact-card {
+      min-height: 78px; padding: 12px; border-radius: 14px;
+      border: 1px solid rgba(138,170,244,.15);
+      background: linear-gradient(145deg,rgba(20,34,75,.63),rgba(8,15,36,.74));
+    }
+    .fact-card strong { display: block; font-size: 22px; line-height: 1; letter-spacing: -.04em; }
+    .fact-card span {
+      display: block; margin-top: 7px; color: var(--muted);
+      font-size: 9px; text-transform: uppercase; letter-spacing: .1em;
+    }
+    .fact-card em {
+      display: block; margin-top: 5px; color: #c7d5f4; font-size: 9px;
+      font-style: normal; line-height: 1.4;
+    }
+
+    .callout {
+      border-left: 2px solid var(--cyan); background: rgba(13,29,60,.55);
+      border-radius: 0 12px 12px 0; padding: 10px 11px;
+      color: #c6d6f5; font-size: 11px; line-height: 1.5;
+    }
+    .callout.warn { border-left-color: var(--amber); }
+    .callout.magenta { border-left-color: var(--magenta); }
+
+    .live-table {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font-size: 11px;
+    }
+    .live-table span:nth-child(odd) { color: var(--muted); }
+    .live-table span:nth-child(even) {
+      color: var(--text); text-align: right; font-variant-numeric: tabular-nums;
+    }
+
+    #planeMatrixWrap {
+      margin-top: 10px; overflow: auto; border: 1px solid rgba(129,164,250,.14);
+      border-radius: 13px; padding: 9px; background: rgba(5,10,29,.48);
+    }
+    #planeMatrix {
+      display: grid; gap: 3px; width: max-content; align-items: center;
+      grid-template-columns: 26px repeat(12,25px);
+    }
+    .matrix-axis {
+      color: var(--muted); font-size: 8px; text-align: center; font-weight: 800;
+    }
+    .matrix-plane {
+      width: 25px; height: 25px; border: 1px solid rgba(132,161,231,.15);
+      border-radius: 6px; background: rgba(24,36,75,.58); color: #7d90bd;
+      cursor: pointer; padding: 0; font-size: 7px;
+    }
+    .matrix-plane:hover { border-color: rgba(77,231,255,.45); color: var(--text); }
+    .matrix-plane.active {
+      background: rgba(77,231,255,.18); color: var(--cyan);
+      border-color: rgba(77,231,255,.45);
+      box-shadow: inset 0 0 10px rgba(77,231,255,.08);
+    }
+    .matrix-plane.selected {
+      outline: 1px solid var(--amber); outline-offset: 1px; color: var(--amber);
+    }
+    .matrix-plane.disabled { opacity: .22; pointer-events: none; }
+
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      display: inline-flex; gap: 5px; align-items: center; border-radius: 999px;
+      padding: 5px 8px; background: rgba(20,35,73,.72);
+      border: 1px solid rgba(132,166,246,.16); color: #cfe0ff; font-size: 9px;
+    }
+    .chip b { color: var(--cyan); }
+
+    .axis-triplet { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-top: 8px; }
+    .axis-triplet select { min-width: 0; width: 100%; }
+
+    .fvector-table {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px;
+      align-items: center; font-size: 10px; margin-top: 10px;
+    }
+    .fvector-table .head { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 8px; }
+    .fvector-table .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--cyan); }
+
+    #basisCard {
+      position: fixed; right: 16px; top: 82px; z-index: 8;
+      width: 236px; border-radius: 18px; padding: 11px;
+    }
+    #basisCard header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #basisCard h2 { margin: 0; font-size: 10px; text-transform: uppercase; letter-spacing: .13em; }
+    #basisCard p { margin: 2px 0 0; color: var(--muted); font-size: 9px; line-height: 1.35; }
+    #basisCompass { width: 100%; height: auto; display: block; margin-top: 8px; overflow: visible; }
+    .basis-line { stroke-width: 1.8; stroke-linecap: round; opacity: .8; }
+    .basis-line.hidden-axis { opacity: .34; stroke-dasharray: 2 3; }
+    .basis-label { font-size: 8px; font-weight: 850; dominant-baseline: middle; text-anchor: middle; }
+
+    #legendCard {
+      position: fixed; right: 16px; bottom: 76px; z-index: 8;
+      width: min(310px,calc(100vw - 32px)); border-radius: 17px; padding: 12px;
+    }
+    .legend-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .legend-title strong { font-size: 11px; }
+    .legend-title span { color: var(--muted); font-size: 9px; }
+    .legend-copy { color: var(--muted); font-size: 10px; line-height: 1.45; margin-top: 8px; }
+    .gradient-bar {
+      height: 7px; margin-top: 10px; border-radius: 999px;
+      background: linear-gradient(90deg,#27d8ff,#b5ff68 50%,#ff4ed7);
+    }
+
+    #bottomBar {
+      position: fixed; left: 16px; right: 16px; bottom: max(14px,env(safe-area-inset-bottom));
+      z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      pointer-events: none;
+    }
+    .hint-strip, .mode-strip {
+      pointer-events: auto; display: flex; align-items: center; gap: 10px;
+      min-height: 44px; padding: 8px 12px; border-radius: 15px;
+      color: var(--muted); font-size: 10px;
+    }
+    .kbd {
+      min-width: 24px; height: 22px; padding: 0 6px; display: inline-grid; place-items: center;
+      border-radius: 6px; color: #dbe8ff; background: rgba(26,40,78,.82);
+      border: 1px solid rgba(150,181,255,.2); box-shadow: inset 0 -1px 0 rgba(0,0,0,.25);
+      font-size: 9px; font-weight: 800;
+    }
+    .mode-strip strong { color: var(--cyan); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+
+    #tooltip {
+      position: fixed; z-index: 30; min-width: 240px; max-width: 340px;
+      padding: 11px 12px; border-radius: 13px; pointer-events: none;
+      transform: translate(14px,14px); opacity: 0; transition: opacity .12s ease;
+    }
+    #tooltip.visible { opacity: 1; }
+    #tooltip strong { display: block; font-size: 11px; }
+    #tooltip .coords {
+      margin-top: 5px; font-family: "SFMono-Regular",Consolas,monospace;
+      color: var(--cyan); font-size: 9px; overflow-wrap: anywhere;
+    }
+    #tooltip .tip-meta { margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+
+    #coach {
+      position: fixed; z-index: 22; left: 50%; bottom: 78px;
+      width: min(560px,calc(100vw - 32px)); transform: translate(-50%,20px);
+      opacity: 0; pointer-events: none; border-radius: 18px; padding: 14px;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    #coach.visible { opacity: 1; transform: translate(-50%,0); pointer-events: auto; }
+    .coach-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .coach-step {
+      color: var(--cyan); font-size: 9px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase;
+    }
+    #coach h2 { margin: 3px 0 0; font-size: 18px; letter-spacing: -.025em; }
+    #coach p { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .coach-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+    #fallback {
+      position: fixed; inset: 0; z-index: 100; display: none; place-items: center;
+      padding: 24px; background: #050816;
+    }
+    #fallback article { max-width: 620px; padding: 24px; border-radius: 20px; }
+    #fallback h1 { margin-top: 0; }
+    #fallback p { color: var(--muted); line-height: 1.6; }
+
+    @media (max-width: 1050px) {
+      #topbar { grid-template-columns: 1fr auto; }
+      .top-actions { justify-self: end; }
+      .perf-strip { display: none; }
+      #basisCard { top: auto; bottom: 76px; width: 210px; }
+      #legendCard { display: none; }
+    }
+    body.efficient-ui { --glass-blur: 8px; --glass-saturation: 112%; }
+    body.efficient-ui .grain { display: none; }
+    body.efficient-ui .vignette { opacity: .92; }
+
+    @media (pointer: coarse), (max-width: 720px) {
+      body { --glass-blur: 8px; --glass-saturation: 112%; }
+      .grain { opacity: .035; }
+    }
+
+    @media (max-width: 720px) {
+      #topbar { left: 10px; right: 10px; top: max(10px,env(safe-area-inset-top)); }
+      .brand .eyebrow { display: none; }
+      .brand h1 { max-width: 190px; font-size: 15px; }
+      .mark { width: 38px; height: 38px; }
+      .top-actions { gap: 4px; padding: 4px; }
+      .top-actions .text-button { display: none; }
+      #panel { top: 68px; left: 10px; bottom: 68px; width: calc(100vw - 20px); }
+      #basisCard { display: none; }
+      #bottomBar { left: 10px; right: 10px; bottom: max(10px,env(safe-area-inset-bottom)); }
+      .hint-strip { display: none; }
+      .mode-strip { margin-left: auto; }
+      #coach { bottom: 68px; }
+      .tabs { grid-template-columns: repeat(3,1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas" aria-label="Interactive 12-dimensional hypercube projection. Drag to orbit, scroll to zoom, and use the control panel to change dimensions, 12D rotations, projections, slices and topology overlays."></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <header id="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">Q₁₂</div>
+      <div class="brand-copy">
+        <div class="eyebrow">High-Dimensional Geometry Lab</div>
+        <h1>12D Hypercube Observatory</h1>
+      </div>
+    </div>
+
+    <div class="top-actions glass" aria-label="Primary controls">
+      <button class="icon-button active" id="playBtn" title="Pause or play (Space)" aria-label="Pause animation">Ⅱ</button>
+      <button class="icon-button" id="resetBtn" title="Reset (R)" aria-label="Reset observatory">↺</button>
+      <button class="text-button primary" id="tourBtn">Guided tour</button>
+      <button class="icon-button" id="shotBtn" title="Save PNG snapshot" aria-label="Save PNG snapshot">⇩</button>
+      <button class="icon-button" id="stateBtn" title="Export state JSON" aria-label="Export state JSON">{ }</button>
+      <button class="icon-button" id="panelBtn" title="Show or hide controls" aria-label="Show or hide controls">☰</button>
+      <button class="icon-button" id="fullscreenBtn" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
+    </div>
+
+    <div class="perf-strip glass" aria-label="Live performance">
+      <div class="status-dot" id="statusDot"></div>
+      <div class="perf-item"><span>FPS</span><strong id="fpsTop">60</strong></div>
+      <div class="perf-item"><span>Vertices</span><strong id="vertsTop">4,096</strong></div>
+      <div class="perf-item"><span>Edges</span><strong id="edgesTop">24,576</strong></div>
+      <div class="perf-item"><span>Plane DOF</span><strong id="planesTop">66</strong></div>
+    </div>
+  </header>
+
+  <aside id="panel" class="glass" aria-label="12D hypercube controls and educational information">
+    <nav class="tabs" aria-label="Information sections">
+      <button class="tab active" data-tab="explore">Explore</button>
+      <button class="tab" data-tab="rotate">Rotations</button>
+      <button class="tab" data-tab="project">Projection</button>
+      <button class="tab" data-tab="slice">Slices</button>
+      <button class="tab" data-tab="learn">Learn</button>
+      <button class="tab" data-tab="perf">Performance</button>
+    </nav>
+
+    <div class="panel-scroll">
+      <section class="tab-page active" id="tab-explore">
+        <div class="section">
+          <div class="section-title"><h2>12D motion presets</h2><span>exact plane rotations</span></div>
+          <div class="preset-grid">
+            <button class="preset" data-preset="drift"><strong>12D drift</strong><span>A sparse, readable mix across visible and hidden dimensions.</span></button>
+            <button class="preset" data-preset="isoclinic"><strong>Isoclinic lattice</strong><span>Six disjoint coordinate planes rotate at equal rates.</span></button>
+            <button class="preset" data-preset="reveal"><strong>Hidden reveal</strong><span>Higher dimensions repeatedly rotate into X₁, X₂ and X₃.</span></button>
+            <button class="preset" data-preset="single"><strong>Pure X₁–X₁₂</strong><span>One hidden axis trades continuously with a visible axis.</span></button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Dimensional ladder</h2><span>Q₃ → Q₁₂</span></div>
+          <div class="control-row wide-label">
+            <span class="plane-label">Active dimensions</span>
+            <input id="dimRange" type="range" min="3" max="12" step="1" value="12" />
+            <span class="value" id="dimValue">12D</span>
+          </div>
+          <p>Lower this slider to move through the hypercube family. Every stage is generated exactly from all ±1 coordinate combinations in the active dimensions.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Global motion</h2><span>multiplier</span></div>
+          <div class="control-row">
+            <span class="plane-label">Speed</span>
+            <input id="globalSpeed" type="range" min="0" max="3" step=".01" value="1" />
+            <span class="value" id="globalSpeedValue">1.00×</span>
+          </div>
+          <div class="select-row">
+            <label for="edgeAxis">Highlight edge family</label>
+            <select id="edgeAxis"></select>
+          </div>
+          <div class="select-row">
+            <label for="edgeSample">Edge rendering</label>
+            <select id="edgeSample">
+              <option value="1">100% · exact target</option>
+              <option value="2">≈50% · coherent LOD</option>
+              <option value="4">≈25% · coherent LOD</option>
+              <option value="8">≈12.5% · ultra-light</option>
+            </select>
+          </div>
+          <div class="toggle-row"><span>Vertex glow</span><label class="switch"><input type="checkbox" id="pointsToggle" checked><span></span></label></div>
+          <div class="toggle-row"><span>Coordinate hover</span><label class="switch"><input type="checkbox" id="hoverToggle" checked><span></span></label></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Live object</h2><span id="liveQName">Q₁₂</span></div>
+          <div class="fact-grid">
+            <div class="fact-card"><strong id="factV">4,096</strong><span>Vertices</span><em>2ⁿ</em></div>
+            <div class="fact-card"><strong id="factE">24,576</strong><span>Edges</span><em>n·2ⁿ⁻¹</em></div>
+            <div class="fact-card"><strong id="factP">66</strong><span>Rotation DOF</span><em>n(n−1)/2</em></div>
+            <div class="fact-card"><strong id="factCells">112,640</strong><span>3-cubes</span><em>C(n,3)·2ⁿ⁻³</em></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-rotate">
+        <div class="section">
+          <div class="section-title"><h2>Coordinate-plane matrix</h2><span>66 generators in 12D</span></div>
+          <div class="callout">A rotation in n dimensions acts in a 2D coordinate plane. The rotation group SO(n) has n(n−1)/2 degrees of freedom; SO(12) therefore has <strong>66</strong>.</div>
+          <div id="planeMatrixWrap"><div id="planeMatrix"></div></div>
+          <p>Select any matrix cell to inspect its angle and speed. Active planes are cyan; the selected plane is outlined in amber.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2 id="selectedPlaneTitle">Selected · X₁–X₁₂</h2><span id="selectedPlaneState">active</span></div>
+          <div class="control-row">
+            <span class="plane-label">Velocity</span>
+            <input id="selectedSpeed" type="range" min="-40" max="40" step=".1" value="16" />
+            <span class="value" id="selectedSpeedValue">16.0°/s</span>
+          </div>
+          <div class="control-row">
+            <span class="plane-label">Angle</span>
+            <input id="selectedAngle" type="range" min="0" max="360" step=".1" value="0" />
+            <span class="value" id="selectedAngleValue">0.0°</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="text-button secondary small" id="togglePlaneBtn">Toggle plane</button>
+            <button class="text-button secondary small" id="zeroPlanesBtn">Zero all</button>
+            <button class="text-button secondary small" id="randomPlanesBtn">Sparse random</button>
+          </div>
+          <div class="chip-list" id="activePlaneChips"></div>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-project">
+        <div class="section">
+          <div class="section-title"><h2>12D → 3D projection</h2><span>three lenses</span></div>
+          <div class="select-row">
+            <label for="projectionMode">Projection</label>
+            <select id="projectionMode">
+              <option value="cascade">Cascaded perspective</option>
+              <option value="axis">Axis orthographic</option>
+              <option value="dense">Dense orthographic</option>
+            </select>
+          </div>
+          <div class="callout" id="projectionCallout">Cascaded perspective removes one hidden coordinate at a time, applying a perspective divide before descending to the next dimension.</div>
+          <div class="formula" id="projectionFormula">for k = n−1 … 3:<br> xⱼ ← xⱼ · dₖ / (dₖ − λxₖ), j &lt; k<br><span class="dim">then keep (x₁,x₂,x₃)</span></div>
+          <div class="control-row">
+            <span class="plane-label">Lens d</span>
+            <input id="ndRange" type="range" min="2.4" max="12" step=".01" value="5.2" />
+            <span class="value" id="ndValue">5.20</span>
+          </div>
+          <div class="control-row">
+            <span class="plane-label">Strength</span>
+            <input id="lensStrength" type="range" min=".05" max=".95" step=".01" value=".42" />
+            <span class="value" id="lensStrengthValue">0.42</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Visible basis</h2><span>axis mode</span></div>
+          <div class="axis-triplet">
+            <select id="axisX" aria-label="Visible X axis"></select>
+            <select id="axisY" aria-label="Visible Y axis"></select>
+            <select id="axisZ" aria-label="Visible Z axis"></select>
+          </div>
+          <p>Axis orthographic mode simply keeps three selected coordinates after the 12D rotation. Hidden axes become visible only when rotation mixes them into this basis.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Color depth cue</h2><span>one transformed coordinate</span></div>
+          <div class="select-row">
+            <label for="colorAxis">Encode coordinate</label>
+            <select id="colorAxis"></select>
+          </div>
+          <div class="gradient-bar"></div>
+          <p>Cyan → lime → magenta maps the selected transformed coordinate from negative to positive. It is a depth cue, not a physical color.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>3D camera</h2><span>after dimensional collapse</span></div>
+          <div class="control-row">
+            <span class="plane-label">FOV</span>
+            <input id="fovRange" type="range" min="28" max="75" step="1" value="45" />
+            <span class="value" id="fovValue">45°</span>
+          </div>
+          <div class="control-row">
+            <span class="plane-label">Zoom</span>
+            <input id="zoomRange" type="range" min="4" max="18" step=".05" value="9.4" />
+            <span class="value" id="zoomValue">9.40</span>
+          </div>
+          <p>Drag the scene to orbit this final 3D projection. Wheel or pinch changes only the 3D camera—not the 12D object.</p>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-slice">
+        <div class="section">
+          <div class="section-title"><h2>Exact hyperplane cross-section</h2><span>Qₙ₋₁ slice</span></div>
+          <div class="toggle-row"><span>Show coordinate slice</span><label class="switch"><input type="checkbox" id="sliceToggle"><span></span></label></div>
+          <div class="select-row">
+            <label for="sliceAxis">Fixed coordinate</label>
+            <select id="sliceAxis"></select>
+          </div>
+          <div class="control-row">
+            <span class="plane-label">c</span>
+            <input id="sliceRange" type="range" min="-1" max="1" step=".01" value="0" />
+            <span class="value" id="sliceValue">0.00</span>
+          </div>
+          <div class="formula">Qₙ ∩ {xₖ = c} ≅ Qₙ₋₁<br><span class="dim">for −1 ≤ c ≤ 1</span></div>
+          <p id="sliceExplanation">At 12D, fixing one coordinate produces an exact 11D hypercube cross-section with 2,048 vertices and 11,264 edges before projection.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>3D cell probe</h2><span>one cubical face</span></div>
+          <div class="toggle-row"><span>Highlight one 3-cube</span><label class="switch"><input type="checkbox" id="cellToggle"><span></span></label></div>
+          <div class="axis-triplet">
+            <select id="cellA" aria-label="Cell varying axis A"></select>
+            <select id="cellB" aria-label="Cell varying axis B"></select>
+            <select id="cellC" aria-label="Cell varying axis C"></select>
+          </div>
+          <div class="select-row">
+            <label for="cellSign">All other active coordinates</label>
+            <select id="cellSign"><option value="-1">fixed at −1</option><option value="1">fixed at +1</option></select>
+          </div>
+          <div class="callout warn" id="cellInfo">A Q₁₂ contains 112,640 ordinary 3-cubes on its boundary structure. This probe isolates one of them and carries it through the same 12D rotations and projection.</div>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-learn">
+        <div class="section">
+          <div class="section-title"><h2>Exact f-vector</h2><span id="fvectorLabel">Q₁₂ topology</span></div>
+          <div class="formula">fₖ = C(n,k) · 2ⁿ⁻ᵏ</div>
+          <div class="fvector-table" id="fvectorTable"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>What “12 dimensions” means</h2><span>degrees of freedom</span></div>
+          <div class="callout">A dimension is an independent coordinate—not necessarily a physical direction you can point toward. Q₁₂ consists of every sign vector (±1, …, ±1) in ℝ¹².</div>
+          <p>Two vertices are connected by an edge exactly when they differ in one coordinate. That single rule produces the entire 24,576-edge graph at 12D.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Rotation versus projection</h2><span>do not conflate them</span></div>
+          <div class="callout magenta"><strong>Rotation</strong> is an exact rigid transformation inside ℝⁿ. <strong>Projection</strong> is the lossy step that maps that higher-dimensional geometry into the 3D scene you can view.</div>
+          <p>Apparent collisions, size changes, folding and intersections do not mean the hypercube has deformed. Its n-dimensional edge lengths are unchanged by the rotation.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Experiment sequence</h2><span>recommended</span></div>
+          <p><strong>1.</strong> Set Q₄ and use Pure X₁–X₄. <strong>2.</strong> Raise dimensions one at a time. <strong>3.</strong> Switch to Dense Orthographic. <strong>4.</strong> Enable an exact slice. <strong>5.</strong> Isolate a 3D cell. <strong>6.</strong> Return to Q₁₂ and compare how much information projection compresses.</p>
+          <button class="text-button primary small" id="tourBtn2" style="margin-top:10px">Start guided tour</button>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-perf">
+        <div class="section">
+          <div class="section-title"><h2>Live renderer</h2><span>WebGL 2</span></div>
+          <div class="live-table">
+            <span>Frame rate</span><span id="fpsPanel">60 fps</span>
+            <span>Internal resolution</span><span id="resolutionPanel">—</span>
+            <span>Active dimensions</span><span id="dimsPanel">12</span>
+            <span>Topology vertices</span><span id="verticesPanel">4,096</span>
+            <span>Topology edges</span><span id="topologyEdgesPanel">24,576</span>
+            <span>Rendered main edges</span><span id="renderedEdgesPanel">24,576</span>
+            <span>Adaptive edge stride</span><span id="edgeStridePanel">1×</span>
+            <span>Frame data upload</span><span id="uploadPanel">64 KB</span>
+            <span>Slice edges</span><span id="sliceEdgesPanel">0</span>
+            <span>Active rotation planes</span><span id="activePlanesPanel">0 / 66</span>
+            <span>GPU API</span><span>WebGL 2</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Quality governor</h2><span>adaptive pixel cost</span></div>
+          <div class="select-row">
+            <label for="qualityMode">Mode</label>
+            <select id="qualityMode">
+              <option value="auto">Adaptive</option>
+              <option value="efficient">Efficient</option>
+              <option value="high">High fidelity</option>
+            </select>
+          </div>
+          <p>Adaptive mode governs pixel density and, only when needed to protect responsiveness, the live edge stride. The mathematical Qₙ topology, rotations and projection remain exact; High fidelity forces the requested edge density.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Complexity</h2><span>bounded graph work</span></div>
+          <div class="formula">
+            V = 2ⁿ<br>
+            E = n·2ⁿ⁻¹<br>
+            CPU frame work ≈ O(V·(R+n))<br>
+            GPU edge work ≈ O(E / s)<br>
+            upload ≈ O(V)
+            <br><span class="dim">R = active rotation planes · s = effective edge stride</span>
+          </div>
+          <div class="callout">The hot path is output-linear: vertices are rotated/projected once, packed into a small GPU texture, and edge endpoints are reconstructed procedurally in the shader. Exact full-edge mode still costs Ω(E) because every visible edge must be drawn; adaptive sampling makes live rendering sublinear in the full edge set when a device needs it.</div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <section id="basisCard" class="glass" aria-label="Projected 12-dimensional basis compass">
+    <header>
+      <div><h2>12D basis compass</h2><p>Local projected direction after rotation</p></div>
+    </header>
+    <svg id="basisCompass" viewBox="0 0 210 190" role="img" aria-label="Projected directions of the twelve coordinate basis vectors">
+      <circle cx="105" cy="88" r="3" fill="#dbeaff" opacity=".85" />
+      <circle cx="105" cy="88" r="53" fill="none" stroke="rgba(145,174,255,.13)" stroke-dasharray="2 5" />
+      <g id="basisLines"></g>
+      <text x="105" y="182" text-anchor="middle" fill="#7f91ba" font-size="8">higher axes appear only through projection / rotation</text>
+    </svg>
+  </section>
+
+  <section id="legendCard" class="glass" aria-label="Current visual explanation">
+    <div class="legend-title"><strong id="legendTitle">12D drift</strong><span id="legendProjection">cascaded perspective</span></div>
+    <div class="legend-copy" id="legendCopy">Every visible segment is an exact edge of Q₁₂. Apparent intersections are caused by collapsing twelve coordinates into three.</div>
+    <div class="gradient-bar"></div>
+  </section>
+
+  <footer id="bottomBar">
+    <div class="hint-strip glass">
+      <span class="kbd">Drag</span> orbit
+      <span class="kbd">Wheel</span> zoom
+      <span class="kbd">Space</span> pause
+      <span class="kbd">R</span> reset
+      <span class="kbd">S</span> slice
+      <span class="kbd">C</span> cell
+    </div>
+    <div class="mode-strip glass">
+      <span>Object</span><strong id="modeObject">Q₁₂ · 4096V · 24576E</strong><span id="modeProjection">12D→3D</span>
+    </div>
+  </footer>
+
+  <div id="tooltip" class="glass" role="status" aria-live="polite">
+    <strong id="tooltipTitle">Vertex</strong>
+    <div class="coords" id="tooltipCoords"></div>
+    <div class="tip-meta" id="tooltipMeta"></div>
+  </div>
+
+  <section id="coach" class="glass" aria-live="polite">
+    <div class="coach-top">
+      <div>
+        <div class="coach-step" id="coachStep">Step 1 of 6</div>
+        <h2 id="coachTitle">From a cube to Q₁₂</h2>
+      </div>
+      <button class="icon-button" id="coachClose" aria-label="Close guided tour">×</button>
+    </div>
+    <p id="coachBody"></p>
+    <div class="coach-actions">
+      <button class="text-button secondary small" id="coachPrev">Previous</button>
+      <button class="text-button primary small" id="coachNext">Next</button>
+    </div>
+  </section>
+
+  <div id="fallback">
+    <article class="glass">
+      <h1>WebGL 2 is required</h1>
+      <p>This observatory uses WebGL 2, procedural edge instancing and GPU vertex-texture fetches to keep high-dimensional geometry responsive. Open it in a current Chrome, Edge, Firefox or Safari with hardware acceleration enabled.</p>
+    </article>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Q12 FastPath v2: output-linear CPU pipeline + procedural GPU edges.
+  // ----------------------------- Constants -----------------------------
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl2', {
+    alpha: false,
+    antialias: true,
+    depth: true,
+    stencil: false,
+    premultipliedAlpha: false,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: false
+  });
+
+  if (!gl) {
+    document.getElementById('fallback').style.display = 'grid';
+    return;
+  }
+
+  const MAX_D = 12;
+  const TAU = Math.PI * 2;
+  const DEG = Math.PI / 180;
+  const AXIS_LABELS = Array.from({length: MAX_D}, (_,i) => `X${toSubscript(i+1)}`);
+  const planePairs = [];
+  const planeIndex = new Map();
+  for (let a=0; a<MAX_D; a++) {
+    for (let b=a+1; b<MAX_D; b++) {
+      planeIndex.set(`${a},${b}`, planePairs.length);
+      planePairs.push([a,b]);
+    }
+  }
+
+  const DEVICE_HINT = (() => {
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const cores = navigator.hardwareConcurrency || 8;
+    const memory = navigator.deviceMemory || 8;
+    const constrained = coarse || cores <= 4 || memory <= 4;
+    return {coarse, cores, memory, constrained};
+  })();
+  if (DEVICE_HINT.constrained) document.body.classList.add('efficient-ui');
+
+  const state = {
+    paused: false,
+    n: 12,
+    globalSpeed: 1,
+    angles: new Float64Array(planePairs.length),
+    speeds: new Float64Array(planePairs.length),
+    selectedPlane: planeIndex.get('0,11'),
+    activePreset: 'drift',
+
+    projection: 'cascade',
+    nd: 5.2,
+    lensStrength: .42,
+    axisBasis: [0,1,2],
+    colorAxis: 11,
+
+    yaw: .73,
+    pitch: .31,
+    radius: 9.4,
+    fov: 45,
+
+    showPoints: true,
+    showHover: true,
+    edgeAxis: -1,
+    edgeStride: 1,
+    autoEdgeStride: DEVICE_HINT.constrained ? 4 : 1,
+
+    showSlice: false,
+    sliceAxis: 11,
+    sliceC: 0,
+
+    showCell: false,
+    cellAxes: [0,1,2],
+    cellSign: -1,
+
+    qualityMode: 'auto',
+    renderScale: Math.min(window.devicePixelRatio || 1, DEVICE_HINT.constrained ? 1.0 : 1.35),
+
+    tourStep: -1,
+    tourRestore: null
+  };
+
+  // ----------------------------- Utility -----------------------------
+  function toSubscript(n) {
+    const m = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
+    return String(n).split('').map(c => m[c] || c).join('');
+  }
+  function axisLabel(i) { return AXIS_LABELS[i] || `X${i+1}`; }
+  function planeLabel(i) {
+    const [a,b] = planePairs[i];
+    return `${axisLabel(a)}–${axisLabel(b)}`;
+  }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function formatInt(v){ return Number(v).toLocaleString('en-US'); }
+  function choose(n,k) {
+    if (k<0 || k>n) return 0;
+    k=Math.min(k,n-k);
+    let r=1;
+    for(let i=1;i<=k;i++) r=r*(n-k+i)/i;
+    return Math.round(r);
+  }
+  function fCount(n,k){ return choose(n,k) * Math.pow(2,n-k); }
+  function rotDOF(n){ return n*(n-1)/2; }
+  function vertexCount(n){ return 1 << n; }
+  function edgeCount(n){ return n * (1 << (n-1)); }
+
+  // ----------------------------- Programs -----------------------------
+  function compileShader(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      const message = gl.getShaderInfoLog(shader) || 'Unknown shader compile error';
+      gl.deleteShader(shader);
+      throw new Error(message);
+    }
+    return shader;
+  }
+
+  function createProgram(vsSource, fsSource) {
+    const program = gl.createProgram();
+    const vs = compileShader(gl.VERTEX_SHADER, vsSource);
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSource);
+    gl.attachShader(program, vs); gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    gl.deleteShader(vs); gl.deleteShader(fs);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const message = gl.getProgramInfoLog(program) || 'Unknown program link error';
+      gl.deleteProgram(program);
+      throw new Error(message);
+    }
+    return program;
+  }
+
+  const backgroundProgram = createProgram(`#version 300 es
+    precision highp float;
+    const vec2 P[3] = vec2[3](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+    void main(){ gl_Position = vec4(P[gl_VertexID], 0.999, 1.0); }
+  `, `#version 300 es
+    precision highp float;
+    uniform vec2 uResolution;
+    uniform float uTime;
+    out vec4 outColor;
+
+    float hash21(vec2 p){
+      p = fract(p * vec2(123.34,345.45));
+      p += dot(p,p+34.345);
+      return fract(p.x*p.y);
+    }
+
+    void main(){
+      vec2 uv=(2.0*gl_FragCoord.xy-uResolution.xy)/min(uResolution.x,uResolution.y);
+      float r=length(uv);
+      float haze=.5+.5*sin(uv.x*1.42+sin(uv.y*1.77-uTime*.018));
+      haze*=.5+.5*sin(uv.y*2.14-uv.x*.72+uTime*.013);
+
+      vec3 deep=vec3(.010,.018,.058);
+      vec3 edge=vec3(.024,.046,.118);
+      vec3 color=mix(deep,edge,clamp(1.0-r*.36,0.0,1.0));
+      color+=vec3(.006,.015,.038)*haze*exp(-r*.42);
+
+      vec2 cell=gl_FragCoord.xy/68.0;
+      vec2 id=floor(cell);
+      vec2 gv=fract(cell)-.5;
+      vec2 jitter=vec2(hash21(id+2.1),hash21(id+7.7))-.5;
+      float h=hash21(id);
+      float star=smoothstep(.052,0.0,length(gv-jitter*.62))*step(.966,h);
+      color+=star*mix(vec3(.22,.45,1.0),vec3(.85,.95,1.0),h)*(.28+.72*h);
+
+      float ringPhase=abs(fract(log2(r+.18)*2.0-uTime*.005)-.5);
+      float rings=exp(-ringPhase*52.0)*smoothstep(1.8,.14,r)*.016;
+      color+=vec3(.1,.23,.45)*rings;
+      outColor=vec4(color,1.0);
+    }
+  `);
+
+  const edgeProgram = createProgram(`#version 300 es
+    precision highp float;
+    precision highp int;
+    layout(location=0) in vec2 aCorner;
+
+    uniform sampler2D uProjected;
+    uniform mat4 uViewProj;
+    uniform vec2 uResolution;
+    uniform float uThickness;
+    uniform int uLogicalDims;
+    uniform int uStride;
+    uniform int uEdgeAxis;
+    uniform int uFamilyOffset;
+    uniform float uKind;
+
+    out float vScalar;
+    out float vSide;
+    out float vEmphasis;
+    flat out float vKind;
+
+    void main(){
+      int perDim = 1 << max(uLogicalDims - 1, 0);
+      int family = gl_InstanceID / perDim;
+      int dim = uFamilyOffset + family * max(uStride, 1);
+      int q = gl_InstanceID - family * perDim;
+      int lowMask = (1 << dim) - 1;
+      int a = (q & lowMask) | ((q >> dim) << (dim + 1));
+      int b = a | (1 << dim);
+
+      vec4 A = texelFetch(uProjected, ivec2(a, 0), 0);
+      vec4 B = texelFetch(uProjected, ivec2(b, 0), 0);
+      vec4 c0=uViewProj*vec4(A.xyz,1.0);
+      vec4 c1=uViewProj*vec4(B.xyz,1.0);
+      vec2 p0=c0.xy/max(c0.w,.0001);
+      vec2 p1=c1.xy/max(c1.w,.0001);
+      vec2 s0=(p0*.5+.5)*uResolution;
+      vec2 s1=(p1*.5+.5)*uResolution;
+      vec2 delta=s1-s0;
+      float len=max(length(delta),.001);
+      vec2 normalPx=vec2(-delta.y,delta.x)/len;
+      float emph = (uKind < .5 && dim == uEdgeAxis) ? 1.0 : 0.0;
+      float thickness=uThickness*mix(1.0,1.55,emph);
+      vec2 offsetNdc=normalPx*thickness*2.0/uResolution;
+      vec4 c=mix(c0,c1,aCorner.x);
+      c.xy+=offsetNdc*c.w*aCorner.y;
+      gl_Position=c;
+
+      vScalar=mix(A.w,B.w,aCorner.x);
+      vSide=aCorner.y;
+      vEmphasis=emph;
+      vKind=uKind;
+    }
+  `, `#version 300 es
+    precision highp float;
+    in float vScalar;
+    in float vSide;
+    in float vEmphasis;
+    flat in float vKind;
+    uniform float uAlpha;
+    uniform float uBrightness;
+    out vec4 outColor;
+
+    vec3 gradient(float t){
+      t=clamp(t,0.0,1.0);
+      vec3 c0=vec3(.16,.86,1.0);
+      vec3 c1=vec3(.71,1.0,.41);
+      vec3 c2=vec3(1.0,.28,.84);
+      if(t<.5) return mix(c0,c1,t*2.0);
+      return mix(c1,c2,(t-.5)*2.0);
+    }
+
+    void main(){
+      float aa=1.0-smoothstep(.70,1.0,abs(vSide));
+      vec3 color;
+      if(vKind>.5 && vKind<1.5) color=vec3(.32,1.0,.92);
+      else if(vKind>1.5) color=vec3(1.0,.79,.30);
+      else color=gradient(vScalar);
+      color=mix(color,vec3(1.0,.95,.78),clamp(vEmphasis,0.0,1.0)*.52);
+      outColor=vec4(color*uBrightness,uAlpha*aa);
+    }
+  `);
+
+  const pointProgram = createProgram(`#version 300 es
+    precision highp float;
+    uniform sampler2D uProjected;
+    uniform mat4 uViewProj;
+    uniform float uPointSize;
+    uniform float uPixelRatio;
+    out float vScalar;
+    void main(){
+      vec4 P = texelFetch(uProjected, ivec2(gl_VertexID, 0), 0);
+      vec4 c=uViewProj*vec4(P.xyz,1.0);
+      gl_Position=c;
+      float depthScale=clamp(8.0/max(c.w,.001),.60,1.46);
+      gl_PointSize=uPointSize*uPixelRatio*depthScale;
+      vScalar=P.w;
+    }
+  `, `#version 300 es
+    precision highp float;
+    in float vScalar;
+    uniform float uAlpha;
+    uniform float uCore;
+    out vec4 outColor;
+
+    vec3 gradient(float t){
+      t=clamp(t,0.0,1.0);
+      vec3 c0=vec3(.16,.86,1.0);
+      vec3 c1=vec3(.71,1.0,.41);
+      vec3 c2=vec3(1.0,.28,.84);
+      return t<.5?mix(c0,c1,t*2.0):mix(c1,c2,(t-.5)*2.0);
+    }
+
+    void main(){
+      vec2 p=gl_PointCoord*2.0-1.0;
+      float r=length(p);
+      if(r>1.0) discard;
+      float soft=1.0-smoothstep(.46,1.0,r);
+      float core=1.0-smoothstep(0.0,.44,r);
+      vec3 color=gradient(vScalar)*(1.0+core*uCore);
+      outColor=vec4(color,uAlpha*soft);
+    }
+  `);
+
+  const faceProgram = createProgram(`#version 300 es
+    precision highp float;
+    layout(location=0) in vec3 aPosition;
+    uniform mat4 uViewProj;
+    out vec3 vWorld;
+    void main(){
+      vWorld=aPosition;
+      gl_Position=uViewProj*vec4(aPosition,1.0);
+    }
+  `, `#version 300 es
+    precision highp float;
+    in vec3 vWorld;
+    uniform vec3 uCamera;
+    out vec4 outColor;
+    void main(){
+      vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld)));
+      vec3 viewDir=normalize(uCamera-vWorld);
+      float fresnel=pow(1.0-abs(dot(n,viewDir)),2.0);
+      float light=.32+.68*abs(dot(n,normalize(vec3(.42,.78,.52))));
+      vec3 color=vec3(1.0,.72,.22)*(.48+.52*light)+fresnel*vec3(.23,.15,.04);
+      outColor=vec4(color,.085+.10*fresnel);
+    }
+  `);
+
+  const emptyVAO=gl.createVertexArray();
+
+  // ----------------------------- Geometry buffers -----------------------------
+  let baseVertices=null, rotated=null, projected3=null, colorScalar=null;
+  let mainPacked=null;
+  let V=0, E=0;
+
+  let sliceBase=null, sliceRotated=null, sliceProjected3=null, slicePacked=null;
+  let sliceV=0, sliceE=0;
+
+  let cellBase=new Float32Array(8*MAX_D);
+  let cellRotated=new Float32Array(8*MAX_D);
+  let cellProjected3=new Float32Array(8*3);
+  let cellPacked=new Float32Array(8*4);
+  const faceData = new Float32Array(36 * 3);
+
+  function createProjectionTexture(width){
+    const tex=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,Math.max(1,width),1,0,gl.RGBA,gl.FLOAT,null);
+    return tex;
+  }
+  function resizeProjectionTexture(tex,width){
+    if(tex) gl.deleteTexture(tex);
+    return createProjectionTexture(width);
+  }
+  function uploadProjectionTexture(tex,width,data){
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,Math.max(1,width),1,gl.RGBA,gl.FLOAT,data);
+  }
+
+  let mainProjectionTex=createProjectionTexture(1);
+  let sliceProjectionTex=createProjectionTexture(1);
+  let cellProjectionTex=createProjectionTexture(8);
+
+  const edgeVAO=gl.createVertexArray();
+  gl.bindVertexArray(edgeVAO);
+  const edgeCornerBuffer=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,edgeCornerBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,-1,0,1,1,-1,1,1]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+
+  const pointVAO=gl.createVertexArray();
+
+  const faceVAO=gl.createVertexArray();
+  gl.bindVertexArray(faceVAO);
+  const faceBuffer=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,faceBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER,faceData.byteLength,gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0,3,gl.FLOAT,false,3*4,0);
+  gl.bindVertexArray(null);
+
+  const uniforms={
+    bgResolution:gl.getUniformLocation(backgroundProgram,'uResolution'),
+    bgTime:gl.getUniformLocation(backgroundProgram,'uTime'),
+
+    edgeProjected:gl.getUniformLocation(edgeProgram,'uProjected'),
+    edgeVP:gl.getUniformLocation(edgeProgram,'uViewProj'),
+    edgeResolution:gl.getUniformLocation(edgeProgram,'uResolution'),
+    edgeThickness:gl.getUniformLocation(edgeProgram,'uThickness'),
+    edgeLogicalDims:gl.getUniformLocation(edgeProgram,'uLogicalDims'),
+    edgeStride:gl.getUniformLocation(edgeProgram,'uStride'),
+    edgeAxis:gl.getUniformLocation(edgeProgram,'uEdgeAxis'),
+    edgeFamilyOffset:gl.getUniformLocation(edgeProgram,'uFamilyOffset'),
+    edgeKind:gl.getUniformLocation(edgeProgram,'uKind'),
+    edgeAlpha:gl.getUniformLocation(edgeProgram,'uAlpha'),
+    edgeBrightness:gl.getUniformLocation(edgeProgram,'uBrightness'),
+
+    pointProjected:gl.getUniformLocation(pointProgram,'uProjected'),
+    pointVP:gl.getUniformLocation(pointProgram,'uViewProj'),
+    pointSize:gl.getUniformLocation(pointProgram,'uPointSize'),
+    pointPixelRatio:gl.getUniformLocation(pointProgram,'uPixelRatio'),
+    pointAlpha:gl.getUniformLocation(pointProgram,'uAlpha'),
+    pointCore:gl.getUniformLocation(pointProgram,'uCore'),
+
+    faceVP:gl.getUniformLocation(faceProgram,'uViewProj'),
+    faceCamera:gl.getUniformLocation(faceProgram,'uCamera')
+  };
+
+  // ----------------------------- Matrix math -----------------------------
+  const projectionMatrix=new Float32Array(16);
+  const viewMatrix=new Float32Array(16);
+  const viewProjMatrix=new Float32Array(16);
+  const eye=new Float32Array(3);
+  const CENTER3=new Float32Array([0,0,0]);
+  const UP3=new Float32Array([0,1,0]);
+
+  function mat4Perspective(out,fovy,aspect,near,far){
+    const f=1/Math.tan(fovy/2);
+    out.fill(0);
+    out[0]=f/aspect; out[5]=f;
+    out[10]=(far+near)/(near-far);
+    out[11]=-1;
+    out[14]=(2*far*near)/(near-far);
+    return out;
+  }
+
+  function mat4LookAt(out,e,center,up){
+    let zx=e[0]-center[0],zy=e[1]-center[1],zz=e[2]-center[2];
+    let len=Math.hypot(zx,zy,zz)||1;
+    zx/=len;zy/=len;zz/=len;
+    let xx=up[1]*zz-up[2]*zy;
+    let xy=up[2]*zx-up[0]*zz;
+    let xz=up[0]*zy-up[1]*zx;
+    len=Math.hypot(xx,xy,xz)||1;
+    xx/=len;xy/=len;xz/=len;
+    const yx=zy*xz-zz*xy;
+    const yy=zz*xx-zx*xz;
+    const yz=zx*xy-zy*xx;
+    out[0]=xx;out[1]=yx;out[2]=zx;out[3]=0;
+    out[4]=xy;out[5]=yy;out[6]=zy;out[7]=0;
+    out[8]=xz;out[9]=yz;out[10]=zz;out[11]=0;
+    out[12]=-(xx*e[0]+xy*e[1]+xz*e[2]);
+    out[13]=-(yx*e[0]+yy*e[1]+yz*e[2]);
+    out[14]=-(zx*e[0]+zy*e[1]+zz*e[2]);
+    out[15]=1;
+    return out;
+  }
+
+  function mat4Multiply(out,a,b){
+    for(let c=0;c<4;c++){
+      const b0=b[c*4],b1=b[c*4+1],b2=b[c*4+2],b3=b[c*4+3];
+      out[c*4]=a[0]*b0+a[4]*b1+a[8]*b2+a[12]*b3;
+      out[c*4+1]=a[1]*b0+a[5]*b1+a[9]*b2+a[13]*b3;
+      out[c*4+2]=a[2]*b0+a[6]*b1+a[10]*b2+a[14]*b3;
+      out[c*4+3]=a[3]*b0+a[7]*b1+a[11]*b2+a[15]*b3;
+    }
+    return out;
+  }
+
+  function clipPoint(x,y,z,out){
+    const m=viewProjMatrix;
+    const cx=m[0]*x+m[4]*y+m[8]*z+m[12];
+    const cy=m[1]*x+m[5]*y+m[9]*z+m[13];
+    const cw=m[3]*x+m[7]*y+m[11]*z+m[15];
+    out[0]=cx;out[1]=cy;out[2]=cw;
+  }
+
+  // ----------------------------- Dense projection basis -----------------------------
+  const denseBasis = [new Float64Array(MAX_D),new Float64Array(MAX_D),new Float64Array(MAX_D)];
+  function buildDenseBasis(){
+    for(let d=0;d<MAX_D;d++){
+      denseBasis[0][d]=Math.cos((d+1)*1.117)+.35*Math.sin((d+1)*.47);
+      denseBasis[1][d]=Math.sin((d+1)*1.731)+.28*Math.cos((d+1)*.63);
+      denseBasis[2][d]=Math.cos((d+1)*2.193)+.31*Math.sin((d+1)*1.09);
+    }
+    // Gram-Schmidt.
+    for(let r=0;r<3;r++){
+      for(let q=0;q<r;q++){
+        let dot=0;
+        for(let d=0;d<MAX_D;d++) dot+=denseBasis[r][d]*denseBasis[q][d];
+        for(let d=0;d<MAX_D;d++) denseBasis[r][d]-=dot*denseBasis[q][d];
+      }
+      let norm=0;
+      for(let d=0;d<MAX_D;d++) norm+=denseBasis[r][d]*denseBasis[r][d];
+      norm=Math.sqrt(norm)||1;
+      for(let d=0;d<MAX_D;d++) denseBasis[r][d]/=norm;
+    }
+  }
+  buildDenseBasis();
+
+  // ----------------------------- Exact Qn topology -----------------------------
+  function rebuildTopology(){
+    const n=state.n;
+    V=vertexCount(n);
+    E=edgeCount(n);
+
+    baseVertices=new Float32Array(V*MAX_D);
+    rotated=new Float32Array(V*MAX_D);
+    projected3=new Float32Array(V*3);
+    colorScalar=new Float32Array(V);
+
+    for(let i=0;i<V;i++){
+      for(let d=0;d<n;d++) baseVertices[i*MAX_D+d]=(i&(1<<d))?1:-1;
+    }
+
+    mainPacked=new Float32Array(V*4);
+    mainProjectionTex=resizeProjectionTexture(mainProjectionTex,V);
+
+    if(state.colorAxis>=n) state.colorAxis=n-1;
+    if(state.sliceAxis>=n) state.sliceAxis=n-1;
+    if(state.edgeAxis>=n) state.edgeAxis=-1;
+    state.axisBasis=state.axisBasis.map((a,i)=>a<n?a:Math.min(i,n-1));
+    state.cellAxes=normalizeCellAxes(state.cellAxes,n);
+
+    rebuildSlice();
+    rebuildControlsForN();
+    updateTopologyUI();
+    updatePlaneMatrix();
+    updateProjectionUI();
+  }
+
+  function rebuildSlice(){
+    const n=state.n;
+    if(n<2){sliceV=0;sliceE=0;return;}
+    const sAxis=clamp(state.sliceAxis,0,n-1);
+    sliceV=1<<(n-1);
+    sliceE=(n-1)*(1<<(n-2));
+    sliceBase=new Float32Array(sliceV*MAX_D);
+    sliceRotated=new Float32Array(sliceV*MAX_D);
+    sliceProjected3=new Float32Array(sliceV*3);
+
+    const axes=[];
+    for(let d=0;d<n;d++) if(d!==sAxis) axes.push(d);
+    for(let i=0;i<sliceV;i++){
+      const o=i*MAX_D;
+      sliceBase[o+sAxis]=state.sliceC;
+      for(let q=0;q<axes.length;q++){
+        sliceBase[o+axes[q]]=(i&(1<<q))?1:-1;
+      }
+    }
+
+    slicePacked=new Float32Array(sliceV*4);
+    sliceProjectionTex=resizeProjectionTexture(sliceProjectionTex,sliceV);
+
+    document.getElementById('sliceExplanation').textContent =
+      `At ${n}D, fixing one coordinate produces an exact ${n-1}D hypercube cross-section with ${formatInt(sliceV)} vertices and ${formatInt(sliceE)} edges before projection.`;
+  }
+
+  function normalizeCellAxes(arr,n){
+    const out=[];
+    for(const a of arr) if(a<n && !out.includes(a)) out.push(a);
+    for(let d=0;out.length<3 && d<n;d++) if(!out.includes(d)) out.push(d);
+    return out.slice(0,3);
+  }
+
+  function rebuildCellBase(){
+    const n=state.n;
+    const axes=normalizeCellAxes(state.cellAxes,n);
+    state.cellAxes=axes;
+    cellBase.fill(0);
+    for(let i=0;i<8;i++){
+      const o=i*MAX_D;
+      for(let d=0;d<n;d++) cellBase[o+d]=state.cellSign;
+      cellBase[o+axes[0]]=(i&1)?1:-1;
+      cellBase[o+axes[1]]=(i&2)?1:-1;
+      cellBase[o+axes[2]]=(i&4)?1:-1;
+    }
+  }
+
+  // ----------------------------- ND rotations & projection -----------------------------
+  function applyRotations(source,target,count){
+    target.set(source);
+    const n=state.n;
+    for(let p=0;p<planePairs.length;p++){
+      const [a,b]=planePairs[p];
+      if(b>=n) continue;
+      const angle=state.angles[p];
+      if(Math.abs(angle)<1e-10) continue;
+      const c=Math.cos(angle),s=Math.sin(angle);
+      for(let i=0,o=0;i<count;i++,o+=MAX_D){
+        const x=target[o+a],y=target[o+b];
+        target[o+a]=x*c-y*s;
+        target[o+b]=x*s+y*c;
+      }
+    }
+  }
+
+  function projectVector(arr,o,out,p){
+    const n=state.n;
+    if(state.projection==='axis'){
+      const s=1.12;
+      out[p]=arr[o+state.axisBasis[0]]*s;
+      out[p+1]=arr[o+state.axisBasis[1]]*s;
+      out[p+2]=arr[o+state.axisBasis[2]]*s;
+      return;
+    }
+
+    if(state.projection==='dense'){
+      let x=0,y=0,z=0;
+      for(let d=0;d<n;d++){
+        const v=arr[o+d];
+        x+=v*denseBasis[0][d];
+        y+=v*denseBasis[1][d];
+        z+=v*denseBasis[2][d];
+      }
+      const s=1.10/Math.sqrt(Math.max(1,n/4));
+      out[p]=x*s;out[p+1]=y*s;out[p+2]=z*s;
+      return;
+    }
+
+    // Exact algebraic collapse of the original nested cascade.
+    // Every higher-dimensional perspective step multiplies all lower
+    // coordinates by the same cumulative factor, so only that scalar
+    // needs to be propagated. This changes O(n²) work per vertex to O(n).
+    const dLens=state.nd;
+    const lambda=state.lensStrength;
+    let cascadeScale=1;
+    for(let k=n-1;k>=3;k--){
+      let denom=dLens-lambda*(arr[o+k]*cascadeScale);
+      if(Math.abs(denom)<.15) denom=denom<0?-.15:.15;
+      cascadeScale*=dLens/denom;
+    }
+    const s=1.10*cascadeScale;
+    out[p]=arr[o]*s;
+    out[p+1]=arr[o+1]*s;
+    out[p+2]=arr[o+2]*s;
+  }
+
+  function scalarFor(arr,o){
+    const n=state.n;
+    const a=clamp(state.colorAxis,0,n-1);
+    const bound=Math.sqrt(n);
+    return clamp((arr[o+a]/bound+1)*.5,0,1);
+  }
+
+  function updateProjectedGeometry(){
+    applyRotations(baseVertices,rotated,V);
+    for(let i=0;i<V;i++){
+      const o=i*MAX_D,p=i*3;
+      projectVector(rotated,o,projected3,p);
+      colorScalar[i]=scalarFor(rotated,o);
+    }
+
+    if(state.showSlice){
+      applyRotations(sliceBase,sliceRotated,sliceV);
+      for(let i=0;i<sliceV;i++){
+        projectVector(sliceRotated,i*MAX_D,sliceProjected3,i*3);
+      }
+    }
+
+    if(state.showCell){
+      rebuildCellBase();
+      applyRotations(cellBase,cellRotated,8);
+      for(let i=0;i<8;i++) projectVector(cellRotated,i*MAX_D,cellProjected3,i*3);
+    }
+  }
+
+  function effectiveEdgeStride(){
+    if(state.qualityMode==='high') return Math.max(1,state.edgeStride);
+    if(state.qualityMode==='efficient') return Math.max(state.edgeStride,4);
+    return Math.max(state.edgeStride,state.autoEdgeStride);
+  }
+  function sampledEdgePlan(logicalDims,stride,edgeAxis=-1){
+    stride=Math.max(1,stride);
+    const offset=edgeAxis>=0?((edgeAxis%stride)+stride)%stride:0;
+    const families=offset<logicalDims?Math.ceil((logicalDims-offset)/stride):0;
+    return {offset,families,count:families*(1<<Math.max(0,logicalDims-1))};
+  }
+
+  function uploadProjectedGeometry(){
+    let po=0;
+    for(let i=0;i<V;i++){
+      const p=i*3;
+      mainPacked[po++]=projected3[p];
+      mainPacked[po++]=projected3[p+1];
+      mainPacked[po++]=projected3[p+2];
+      mainPacked[po++]=colorScalar[i];
+    }
+    uploadProjectionTexture(mainProjectionTex,V,mainPacked);
+
+    let sliceRendered=0;
+    if(state.showSlice){
+      po=0;
+      for(let i=0;i<sliceV;i++){
+        const p=i*3;
+        slicePacked[po++]=sliceProjected3[p];
+        slicePacked[po++]=sliceProjected3[p+1];
+        slicePacked[po++]=sliceProjected3[p+2];
+        slicePacked[po++]=.5;
+      }
+      uploadProjectionTexture(sliceProjectionTex,sliceV,slicePacked);
+      sliceRendered=sliceE;
+    }
+
+    if(state.showCell){
+      po=0;
+      for(let i=0;i<8;i++){
+        const p=i*3;
+        cellPacked[po++]=cellProjected3[p];
+        cellPacked[po++]=cellProjected3[p+1];
+        cellPacked[po++]=cellProjected3[p+2];
+        cellPacked[po++]=.5;
+      }
+      uploadProjectionTexture(cellProjectionTex,8,cellPacked);
+      buildCellFaces();
+    }
+
+    const stride=effectiveEdgeStride();
+    const mainPlan=sampledEdgePlan(state.n,stride,state.edgeAxis);
+    return {
+      stride,
+      mainPlan,
+      mainRendered:mainPlan.count,
+      sliceRendered,
+      cellRendered:state.showCell?12:0
+    };
+  }
+
+  function buildCellFaces(){
+    const faces=[
+      [0,1,3,2],[4,5,7,6],
+      [0,1,5,4],[2,3,7,6],
+      [0,2,6,4],[1,3,7,5]
+    ];
+    const tri=[0,1,2,0,2,3];
+    let fo=0;
+    for(const f of faces){
+      for(let t=0;t<6;t++){
+        const id=f[tri[t]],p=id*3;
+        faceData[fo++]=cellProjected3[p];
+        faceData[fo++]=cellProjected3[p+1];
+        faceData[fo++]=cellProjected3[p+2];
+      }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,faceBuffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,faceData);
+  }
+
+  // ----------------------------- UI construction -----------------------------
+  function fillAxisSelect(select,includeAll=false){
+    const prior=select.value;
+    select.innerHTML='';
+    if(includeAll){
+      const o=document.createElement('option');
+      o.value='-1';o.textContent='All edge families';select.appendChild(o);
+    }
+    for(let d=0;d<state.n;d++){
+      const o=document.createElement('option');
+      o.value=String(d);o.textContent=axisLabel(d);select.appendChild(o);
+    }
+    if([...select.options].some(o=>o.value===prior)) select.value=prior;
+  }
+
+  function rebuildControlsForN(){
+    const edgeAxis=document.getElementById('edgeAxis');
+    fillAxisSelect(edgeAxis,true);
+    edgeAxis.value=String(state.edgeAxis);
+
+    const selectors=['axisX','axisY','axisZ','colorAxis','sliceAxis','cellA','cellB','cellC'];
+    selectors.forEach(id=>fillAxisSelect(document.getElementById(id),false));
+
+    document.getElementById('axisX').value=String(state.axisBasis[0]);
+    document.getElementById('axisY').value=String(state.axisBasis[1]);
+    document.getElementById('axisZ').value=String(state.axisBasis[2]);
+    document.getElementById('colorAxis').value=String(state.colorAxis);
+    document.getElementById('sliceAxis').value=String(state.sliceAxis);
+    document.getElementById('cellA').value=String(state.cellAxes[0]);
+    document.getElementById('cellB').value=String(state.cellAxes[1]);
+    document.getElementById('cellC').value=String(state.cellAxes[2]);
+
+    updateSelectedPlaneUI();
+  }
+
+  function buildPlaneMatrix(){
+    const root=document.getElementById('planeMatrix');
+    root.innerHTML='';
+    const corner=document.createElement('div');corner.className='matrix-axis';root.appendChild(corner);
+    for(let c=0;c<MAX_D;c++){
+      const el=document.createElement('div');
+      el.className='matrix-axis';el.textContent=String(c+1);root.appendChild(el);
+    }
+    for(let r=0;r<MAX_D;r++){
+      const rowLabel=document.createElement('div');
+      rowLabel.className='matrix-axis';rowLabel.textContent=String(r+1);root.appendChild(rowLabel);
+      for(let c=0;c<MAX_D;c++){
+        if(c<=r){
+          const blank=document.createElement('div');
+          blank.className='matrix-axis';blank.textContent=c===r?'·':'';
+          root.appendChild(blank);
+        } else {
+          const idx=planeIndex.get(`${r},${c}`);
+          const b=document.createElement('button');
+          b.type='button'; b.className='matrix-plane';
+          b.dataset.planeIndex=String(idx);
+          b.title=`${planeLabel(idx)} rotation`;
+          b.textContent='';
+          root.appendChild(b);
+        }
+      }
+    }
+  }
+  buildPlaneMatrix();
+
+  function updatePlaneMatrix(){
+    document.querySelectorAll('.matrix-plane').forEach(b=>{
+      const idx=Number(b.dataset.planeIndex);
+      const [,bb]=planePairs[idx];
+      b.classList.toggle('active',Math.abs(state.speeds[idx])>.0001);
+      b.classList.toggle('selected',idx===state.selectedPlane);
+      b.classList.toggle('disabled',bb>=state.n);
+    });
+    updateActivePlaneChips();
+  }
+
+  function updateActivePlaneChips(){
+    const root=document.getElementById('activePlaneChips');
+    root.innerHTML='';
+    let shown=0;
+    for(let i=0;i<planePairs.length;i++){
+      const [,b]=planePairs[i];
+      if(b>=state.n || Math.abs(state.speeds[i])<.0001) continue;
+      const chip=document.createElement('span');
+      chip.className='chip';
+      chip.innerHTML=`${planeLabel(i)} <b>${state.speeds[i].toFixed(1)}°/s</b>`;
+      root.appendChild(chip);
+      shown++;
+      if(shown>=18){
+        const more=document.createElement('span');
+        more.className='chip';more.textContent='…';
+        root.appendChild(more);break;
+      }
+    }
+    if(!shown){
+      const chip=document.createElement('span');
+      chip.className='chip';chip.textContent='No active plane velocities';
+      root.appendChild(chip);
+    }
+  }
+
+  function updateSelectedPlaneUI(){
+    let idx=state.selectedPlane;
+    let [a,b]=planePairs[idx];
+    if(b>=state.n){
+      idx=planeIndex.get(`0,${state.n-1}`);
+      state.selectedPlane=idx;[a,b]=planePairs[idx];
+    }
+    const speed=state.speeds[idx];
+    const angle=((state.angles[idx]/DEG)%360+360)%360;
+    document.getElementById('selectedPlaneTitle').textContent=`Selected · ${planeLabel(idx)}`;
+    document.getElementById('selectedPlaneState').textContent=Math.abs(speed)>.0001?'active':'stopped';
+    document.getElementById('selectedSpeed').value=String(speed);
+    document.getElementById('selectedSpeedValue').textContent=`${speed.toFixed(1)}°/s`;
+    document.getElementById('selectedAngle').value=String(angle);
+    document.getElementById('selectedAngleValue').textContent=`${angle.toFixed(1)}°`;
+  }
+
+  function updateTopologyUI(){
+    const n=state.n;
+    const v=vertexCount(n),e=edgeCount(n),p=rotDOF(n),c3=fCount(n,3);
+    document.getElementById('dimValue').textContent=`${n}D`;
+    document.getElementById('liveQName').textContent=`Q${toSubscript(n)}`;
+    document.getElementById('factV').textContent=formatInt(v);
+    document.getElementById('factE').textContent=formatInt(e);
+    document.getElementById('factP').textContent=formatInt(p);
+    document.getElementById('factCells').textContent=formatInt(c3);
+
+    document.getElementById('vertsTop').textContent=formatInt(v);
+    document.getElementById('edgesTop').textContent=formatInt(e);
+    document.getElementById('planesTop').textContent=formatInt(p);
+
+    document.getElementById('dimsPanel').textContent=String(n);
+    document.getElementById('verticesPanel').textContent=formatInt(v);
+    document.getElementById('topologyEdgesPanel').textContent=formatInt(e);
+
+    document.getElementById('modeObject').textContent=`Q${toSubscript(n)} · ${formatInt(v)}V · ${formatInt(e)}E`;
+    document.getElementById('fvectorLabel').textContent=`Q${toSubscript(n)} topology`;
+
+    const c3msg=`A Q${toSubscript(n)} contains ${formatInt(c3)} ordinary 3-cubes in its 3-face structure. This probe isolates one and carries it through the same ${n}D rotations and projection.`;
+    document.getElementById('cellInfo').textContent=c3msg;
+
+    rebuildFVector();
+  }
+
+  function rebuildFVector(){
+    const root=document.getElementById('fvectorTable');
+    root.innerHTML='';
+    const heads=['k','element','count'];
+    heads.forEach(h=>{const e=document.createElement('div');e.className='head';e.textContent=h;root.appendChild(e);});
+    for(let k=0;k<=state.n;k++){
+      const names=['vertices','edges','squares','3-cubes','4-faces','5-faces','6-faces','7-faces','8-faces','9-faces','10-faces','11-faces','12-cell'];
+      const a=document.createElement('div');a.textContent=String(k);
+      const b=document.createElement('div');b.textContent=names[k]||`${k}-faces`;
+      const c=document.createElement('div');c.className='num';c.textContent=formatInt(fCount(state.n,k));
+      root.append(a,b,c);
+    }
+  }
+
+  function updateProjectionUI(){
+    const mode=state.projection;
+    const callout=document.getElementById('projectionCallout');
+    const formula=document.getElementById('projectionFormula');
+    if(mode==='cascade'){
+      callout.textContent='Cascaded perspective removes one hidden coordinate at a time, applying a perspective divide before descending to the next dimension.';
+      formula.innerHTML='for k = n−1 … 3:<br> xⱼ ← xⱼ · dₖ / (dₖ − λxₖ), j &lt; k<br><span class="dim">then keep (x₁,x₂,x₃)</span>';
+    } else if(mode==='axis'){
+      callout.textContent='Axis orthographic projection keeps exactly three selected coordinates after the nD rotation. It is the cleanest way to watch hidden axes rotate into a visible basis.';
+      formula.innerHTML='p₃ = (xₐ, xᵦ, x𝚌)<br><span class="dim">after the full nD rotation</span>';
+    } else {
+      callout.textContent='Dense orthographic projection uses three fixed orthonormal vectors spanning all twelve coordinates, so every active dimension contributes directly to the 3D shadow.';
+      formula.innerHTML='p₃ = Bx, B ∈ ℝ³ˣⁿ<br><span class="dim">rows of B are orthonormal projection directions</span>';
+    }
+    document.getElementById('legendProjection').textContent=mode==='cascade'?'cascaded perspective':mode==='axis'?'axis orthographic':'dense orthographic';
+    document.getElementById('modeProjection').textContent=`${state.n}D→3D`;
+  }
+
+  function updatePerformancePanel(counts){
+    const active=activePlaneCount();
+    const stride=counts?counts.stride:effectiveEdgeStride();
+    document.getElementById('renderedEdgesPanel').textContent=formatInt(counts?counts.mainRendered:sampledEdgePlan(state.n,stride,state.edgeAxis).count);
+    document.getElementById('edgeStridePanel').textContent=`${stride}×`;
+    const bytes=V*4*4 + (state.showSlice?sliceV*4*4:0) + (state.showCell?8*4*4:0);
+    document.getElementById('uploadPanel').textContent=bytes<1024?`${bytes} B`:`${Math.round(bytes/1024)} KB`;
+    document.getElementById('sliceEdgesPanel').textContent=formatInt(state.showSlice?sliceE:0);
+    document.getElementById('activePlanesPanel').textContent=`${active} / ${rotDOF(state.n)}`;
+  }
+
+  function activePlaneCount(){
+    let c=0;
+    for(let i=0;i<planePairs.length;i++){
+      const [,b]=planePairs[i];
+      if(b<state.n && Math.abs(state.speeds[i])>.0001) c++;
+    }
+    return c;
+  }
+
+  function updateLegend(){
+    const presets={
+      drift:['12D drift','Every visible segment is an exact edge of Qₙ. Apparent intersections are caused by collapsing many orthogonal coordinates into three.'],
+      isoclinic:['Isoclinic lattice','Six disjoint coordinate planes rotate at the same rate. These commuting plane rotations produce a highly symmetric multi-plane motion.'],
+      reveal:['Hidden reveal','Higher coordinate directions repeatedly trade components with the first three visible directions, making hidden degrees of freedom dominate the shadow.'],
+      single:[`Pure ${axisLabel(0)}–${axisLabel(Math.max(0,state.n-1))}`,'Only one coordinate plane has angular velocity. This isolates exactly how one hidden coordinate exchanges with a visible coordinate.'],
+      custom:['Custom rotation','The current motion is defined by the active coordinate-plane velocities in the rotation matrix.']
+    };
+    const p=presets[state.activePreset]||presets.custom;
+    document.getElementById('legendTitle').textContent=p[0];
+    document.getElementById('legendCopy').textContent=p[1];
+  }
+
+  // ----------------------------- Presets -----------------------------
+  function zeroAllSpeeds(){
+    state.speeds.fill(0);
+    state.activePreset='custom';
+    updatePlaneMatrix();updateSelectedPlaneUI();updateLegend();
+  }
+
+  function setSpeed(a,b,v){
+    if(a>b){const t=a;a=b;b=t;}
+    const idx=planeIndex.get(`${a},${b}`);
+    if(idx!==undefined) state.speeds[idx]=v;
+  }
+
+  function applyPreset(name){
+    state.speeds.fill(0);
+    const n=state.n;
+
+    if(name==='drift'){
+      const pairs=[[0,1,4],[0,3,12],[1,5,-8],[2,7,9],[3,8,6],[4,10,-5],[6,11,7]];
+      for(const [a,b,v] of pairs) if(a<n && b<n) setSpeed(a,b,v);
+    } else if(name==='isoclinic'){
+      for(let a=0;a+1<n;a+=2) setSpeed(a,a+1,14);
+    } else if(name==='reveal'){
+      const hidden=[];
+      for(let d=3;d<n;d++) hidden.push(d);
+      hidden.forEach((d,i)=>setSpeed(i%3,d,(i%2?1:-1)*(7+(i%5)*1.8)));
+    } else if(name==='single'){
+      setSpeed(0,n-1,18);
+      state.selectedPlane=planeIndex.get(`0,${n-1}`);
+    }
+
+    state.activePreset=name;
+    state.paused=false;
+    syncPlayButton();
+    updatePlaneMatrix();updateSelectedPlaneUI();updateLegend();
+  }
+
+  function sparseRandom(){
+    state.speeds.fill(0);
+    const candidates=[];
+    for(let i=0;i<planePairs.length;i++) if(planePairs[i][1]<state.n) candidates.push(i);
+    for(let k=0;k<Math.min(9,candidates.length);k++){
+      const pick=Math.floor(Math.random()*candidates.length);
+      const idx=candidates.splice(pick,1)[0];
+      state.speeds[idx]=(Math.random()<.5?-1:1)*(5+Math.random()*15);
+    }
+    state.activePreset='custom';
+    updatePlaneMatrix();updateSelectedPlaneUI();updateLegend();
+  }
+
+  // ----------------------------- Event wiring -----------------------------
+  document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===button));
+    document.querySelectorAll('.tab-page').forEach(page=>page.classList.toggle('active',page.id===`tab-${button.dataset.tab}`));
+  }));
+
+  document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>applyPreset(button.dataset.preset)));
+
+  const playBtn=document.getElementById('playBtn');
+  function syncPlayButton(){
+    playBtn.textContent=state.paused?'▶':'Ⅱ';
+    playBtn.classList.toggle('active',!state.paused);
+    playBtn.setAttribute('aria-label',state.paused?'Play animation':'Pause animation');
+  }
+  function togglePause(){state.paused=!state.paused;syncPlayButton();}
+  playBtn.addEventListener('click',togglePause);
+
+  document.getElementById('resetBtn').addEventListener('click',resetAll);
+  document.getElementById('panelBtn').addEventListener('click',()=>document.getElementById('panel').classList.toggle('hidden'));
+  document.getElementById('fullscreenBtn').addEventListener('click',async()=>{
+    try{
+      if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    }catch(_){}
+  });
+
+  let captureRequested=false;
+  document.getElementById('shotBtn').addEventListener('click',()=>{ captureRequested=true; });
+  function captureCurrentFrame(){
+    gl.finish();
+    canvas.toBlob(blob=>{
+      if(!blob) return;
+      const a=document.createElement('a');
+      const url=URL.createObjectURL(blob);
+      a.download=`Q${state.n}_hypercube_snapshot.png`;
+      a.href=url;a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    },'image/png');
+  }
+
+  document.getElementById('stateBtn').addEventListener('click',()=>{
+    const payload={
+      object:`Q${state.n}`,
+      dimensions:state.n,
+      projection:state.projection,
+      axisBasis:state.axisBasis.map(i=>i+1),
+      colorAxis:state.colorAxis+1,
+      camera:{yaw:state.yaw,pitch:state.pitch,radius:state.radius,fov:state.fov},
+      slice:state.showSlice?{axis:state.sliceAxis+1,c:state.sliceC}:null,
+      cellProbe:state.showCell?{axes:state.cellAxes.map(i=>i+1),fixedSign:state.cellSign}:null,
+      rotations:planePairs.map((p,i)=>({
+        plane:[p[0]+1,p[1]+1],
+        angleDegrees:state.angles[i]/DEG,
+        velocityDegreesPerSecond:state.speeds[i]
+      })).filter(r=>Math.abs(r.angleDegrees)>.0001 || Math.abs(r.velocityDegreesPerSecond)>.0001)
+    };
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.download=`Q${state.n}_observatory_state.json`;
+    a.href=URL.createObjectURL(blob);
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  });
+
+  document.getElementById('dimRange').addEventListener('input',e=>{
+    state.n=Number(e.target.value);
+    rebuildTopology();
+    applyPreset(state.activePreset==='custom'?'drift':state.activePreset);
+  });
+
+  document.getElementById('globalSpeed').addEventListener('input',e=>{
+    state.globalSpeed=Number(e.target.value);
+    document.getElementById('globalSpeedValue').textContent=`${state.globalSpeed.toFixed(2)}×`;
+  });
+
+  document.getElementById('edgeAxis').addEventListener('change',e=>{state.edgeAxis=Number(e.target.value);});
+  document.getElementById('edgeSample').addEventListener('change',e=>{state.edgeStride=Number(e.target.value);updatePerformancePanel();});
+  document.getElementById('pointsToggle').addEventListener('change',e=>{state.showPoints=e.target.checked;});
+  document.getElementById('hoverToggle').addEventListener('change',e=>{state.showHover=e.target.checked;if(!state.showHover)hideTooltip();});
+
+  document.getElementById('planeMatrix').addEventListener('click',e=>{
+    const b=e.target.closest('.matrix-plane');
+    if(!b) return;
+    state.selectedPlane=Number(b.dataset.planeIndex);
+    updatePlaneMatrix();updateSelectedPlaneUI();
+  });
+
+  document.getElementById('selectedSpeed').addEventListener('input',e=>{
+    const v=Number(e.target.value);
+    state.speeds[state.selectedPlane]=v;
+    state.activePreset='custom';
+    document.getElementById('selectedSpeedValue').textContent=`${v.toFixed(1)}°/s`;
+    document.getElementById('selectedPlaneState').textContent=Math.abs(v)>.0001?'active':'stopped';
+    updatePlaneMatrix();updateLegend();
+  });
+
+  document.getElementById('selectedAngle').addEventListener('input',e=>{
+    const v=Number(e.target.value);
+    state.angles[state.selectedPlane]=v*DEG;
+    state.paused=true;state.activePreset='custom';
+    document.getElementById('selectedAngleValue').textContent=`${v.toFixed(1)}°`;
+    syncPlayButton();updateLegend();
+  });
+
+  document.getElementById('togglePlaneBtn').addEventListener('click',()=>{
+    const i=state.selectedPlane;
+    state.speeds[i]=Math.abs(state.speeds[i])>.0001?0:14;
+    state.activePreset='custom';
+    updatePlaneMatrix();updateSelectedPlaneUI();updateLegend();
+  });
+  document.getElementById('zeroPlanesBtn').addEventListener('click',zeroAllSpeeds);
+  document.getElementById('randomPlanesBtn').addEventListener('click',sparseRandom);
+
+  document.getElementById('projectionMode').addEventListener('change',e=>{
+    state.projection=e.target.value;updateProjectionUI();
+  });
+  document.getElementById('ndRange').addEventListener('input',e=>{
+    state.nd=Number(e.target.value);
+    document.getElementById('ndValue').textContent=state.nd.toFixed(2);
+  });
+  document.getElementById('lensStrength').addEventListener('input',e=>{
+    state.lensStrength=Number(e.target.value);
+    document.getElementById('lensStrengthValue').textContent=state.lensStrength.toFixed(2);
+  });
+
+  ['axisX','axisY','axisZ'].forEach((id,i)=>document.getElementById(id).addEventListener('change',e=>{
+    const next=[...state.axisBasis];next[i]=Number(e.target.value);
+    if(new Set(next).size<3){
+      e.target.value=String(state.axisBasis[i]);
+      return;
+    }
+    state.axisBasis=next;
+  }));
+
+  document.getElementById('colorAxis').addEventListener('change',e=>{state.colorAxis=Number(e.target.value);});
+  document.getElementById('fovRange').addEventListener('input',e=>{
+    state.fov=Number(e.target.value);document.getElementById('fovValue').textContent=`${state.fov.toFixed(0)}°`;
+  });
+  document.getElementById('zoomRange').addEventListener('input',e=>{
+    state.radius=Number(e.target.value);document.getElementById('zoomValue').textContent=state.radius.toFixed(2);
+  });
+
+  document.getElementById('sliceToggle').addEventListener('change',e=>{
+    state.showSlice=e.target.checked;updatePerformancePanel();
+  });
+  document.getElementById('sliceAxis').addEventListener('change',e=>{
+    state.sliceAxis=Number(e.target.value);rebuildSlice();
+  });
+  document.getElementById('sliceRange').addEventListener('input',e=>{
+    state.sliceC=Number(e.target.value);
+    document.getElementById('sliceValue').textContent=state.sliceC.toFixed(2);
+    state.showSlice=true;document.getElementById('sliceToggle').checked=true;
+    rebuildSlice();
+  });
+
+  document.getElementById('cellToggle').addEventListener('change',e=>{state.showCell=e.target.checked;});
+  ['cellA','cellB','cellC'].forEach((id,i)=>document.getElementById(id).addEventListener('change',e=>{
+    const next=[...state.cellAxes];next[i]=Number(e.target.value);
+    if(new Set(next).size<3){
+      e.target.value=String(state.cellAxes[i]);return;
+    }
+    state.cellAxes=next;
+  }));
+  document.getElementById('cellSign').addEventListener('change',e=>{state.cellSign=Number(e.target.value);});
+
+  document.getElementById('qualityMode').addEventListener('change',e=>{
+    state.qualityMode=e.target.value;
+    document.body.classList.toggle('efficient-ui',state.qualityMode==='efficient' || (state.qualityMode==='auto' && DEVICE_HINT.constrained));
+    if(state.qualityMode==='efficient'){
+      state.renderScale=Math.min(window.devicePixelRatio||1,.9);
+      state.autoEdgeStride=Math.max(state.autoEdgeStride,4);
+    } else if(state.qualityMode==='high'){
+      state.renderScale=Math.min(window.devicePixelRatio||1,1.75);
+      state.autoEdgeStride=1;
+    } else {
+      state.renderScale=Math.min(window.devicePixelRatio||1,DEVICE_HINT.constrained?1.0:1.35);
+      state.autoEdgeStride=DEVICE_HINT.constrained?4:1;
+    }
+    updatePerformancePanel();
+    resize(true);
+  });
+
+  // ----------------------------- Orbit / zoom / hover -----------------------------
+  const pointers=new Map();
+  const pointerState={x:0,y:0,inside:false,dragging:false};
+  let pinchDistance=0;
+  let hoverPending=false,lastHoverUpdate=0;
+
+  canvas.addEventListener('pointerdown',e=>{
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    canvas.setPointerCapture(e.pointerId);
+    pointerState.dragging=true;canvas.classList.add('dragging');
+    if(pointers.size===2){
+      const a=[...pointers.values()];
+      pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+    }
+  });
+
+  canvas.addEventListener('pointermove',e=>{
+    pointerState.x=e.clientX;pointerState.y=e.clientY;pointerState.inside=true;
+    if(!pointers.has(e.pointerId)){
+      hoverPending=true;return;
+    }
+    const prev=pointers.get(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){
+      state.yaw-=(e.clientX-prev.x)*.006;
+      state.pitch=clamp(state.pitch-(e.clientY-prev.y)*.006,-1.42,1.42);
+    } else if(pointers.size===2){
+      const a=[...pointers.values()];
+      const dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+      if(pinchDistance>0) state.radius=clamp(state.radius*(pinchDistance/dist),4,18);
+      pinchDistance=dist;
+      document.getElementById('zoomRange').value=String(state.radius);
+      document.getElementById('zoomValue').textContent=state.radius.toFixed(2);
+    }
+  });
+
+  function endPointer(e){
+    pointers.delete(e.pointerId);
+    if(!pointers.size){
+      pointerState.dragging=false;canvas.classList.remove('dragging');pinchDistance=0;
+    }
+  }
+  canvas.addEventListener('pointerup',endPointer);
+  canvas.addEventListener('pointercancel',endPointer);
+  canvas.addEventListener('pointerleave',()=>{pointerState.inside=false;if(!pointerState.dragging)hideTooltip();});
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    state.radius=clamp(state.radius*Math.exp(e.deltaY*.001),4,18);
+    document.getElementById('zoomRange').value=String(state.radius);
+    document.getElementById('zoomValue').textContent=state.radius.toFixed(2);
+  },{passive:false});
+
+  const tooltip=document.getElementById('tooltip');
+  function hideTooltip(){tooltip.classList.remove('visible');}
+
+  const clipTmp=new Float32Array(3);
+  function updateHover(x,y){
+    if(!state.showHover || pointerState.dragging || pointers.size) return;
+    const rect=canvas.getBoundingClientRect();
+    let best=-1,bestD=18*18;
+    for(let i=0;i<V;i++){
+      const p=i*3;
+      clipPoint(projected3[p],projected3[p+1],projected3[p+2],clipTmp);
+      const w=clipTmp[2];
+      if(w<=0) continue;
+      const sx=rect.left+(clipTmp[0]/w*.5+.5)*rect.width;
+      const sy=rect.top+(-clipTmp[1]/w*.5+.5)*rect.height;
+      const dx=sx-x,dy=sy-y,d2=dx*dx+dy*dy;
+      if(d2<bestD){bestD=d2;best=i;}
+    }
+    if(best<0){hideTooltip();return;}
+    const o=best*MAX_D;
+    const coords=[];
+    for(let d=0;d<state.n;d++) coords.push(baseVertices[o+d]>0?'+1':'−1');
+    const bits=best.toString(2).padStart(state.n,'0');
+    document.getElementById('tooltipTitle').textContent=`Vertex ${bits}`;
+    document.getElementById('tooltipCoords').textContent=`(${coords.join(', ')})`;
+    document.getElementById('tooltipMeta').textContent=
+      `degree = ${state.n} · transformed ${axisLabel(state.colorAxis)} = ${rotated[o+state.colorAxis].toFixed(3)} · every incident edge changes exactly one coordinate`;
+    tooltip.style.left=`${Math.min(x,window.innerWidth-355)}px`;
+    tooltip.style.top=`${Math.min(y,window.innerHeight-130)}px`;
+    tooltip.classList.add('visible');
+  }
+
+  document.addEventListener('keydown',e=>{
+    if(e.target.matches('input,select,button')) return;
+    if(e.code==='Space'){e.preventDefault();togglePause();}
+    else if(e.key.toLowerCase()==='r') resetAll();
+    else if(e.key.toLowerCase()==='s'){
+      state.showSlice=!state.showSlice;document.getElementById('sliceToggle').checked=state.showSlice;
+    }
+    else if(e.key.toLowerCase()==='c'){
+      state.showCell=!state.showCell;document.getElementById('cellToggle').checked=state.showCell;
+    }
+    else if(e.key.toLowerCase()==='t') openTour();
+  });
+
+  // ----------------------------- Guided tour -----------------------------
+  const tourSteps=[
+    {
+      title:'From a cube to Q₁₂',
+      body:'Start with the dimensional ladder. Qₙ has 2ⁿ vertices and n·2ⁿ⁻¹ edges. At Q₁₂ that becomes 4,096 vertices and 24,576 exact edges—still generated by the same rule as an ordinary cube.',
+      apply(){state.n=12;document.getElementById('dimRange').value='12';rebuildTopology();applyPreset('drift');state.projection='cascade';document.getElementById('projectionMode').value='cascade';updateProjectionUI();}
+    },
+    {
+      title:'Rotation lives in coordinate planes',
+      body:'SO(12) has 66 rotational degrees of freedom. We isolate X₁–X₁₂ so you can watch a coordinate that is initially hidden exchange continuously with a visible one.',
+      apply(){applyPreset('single');state.projection='axis';document.getElementById('projectionMode').value='axis';updateProjectionUI();}
+    },
+    {
+      title:'Many planes can rotate together',
+      body:'Now six disjoint coordinate planes rotate at equal angular velocity. Because these particular planes do not share axes, their rotations commute and create a highly symmetric multi-plane motion.',
+      apply(){applyPreset('isoclinic');state.projection='dense';document.getElementById('projectionMode').value='dense';updateProjectionUI();}
+    },
+    {
+      title:'Projection is the lossy step',
+      body:'Dense orthographic projection mixes all active dimensions into three orthonormal viewing directions. The 12D object remains rigid; only the shadow loses information.',
+      apply(){state.showSlice=false;document.getElementById('sliceToggle').checked=false;state.showCell=false;document.getElementById('cellToggle').checked=false;}
+    },
+    {
+      title:'Cut Q₁₂ with a hyperplane',
+      body:'The cyan graph is the exact coordinate slice X₁₂ = 0. Before projection it is Q₁₁: 2,048 vertices and 11,264 edges embedded inside the 12D cube.',
+      apply(){state.showSlice=true;state.sliceAxis=11;state.sliceC=0;document.getElementById('sliceToggle').checked=true;document.getElementById('sliceAxis').value='11';document.getElementById('sliceRange').value='0';document.getElementById('sliceValue').textContent='0.00';rebuildSlice();}
+    },
+    {
+      title:'Find an ordinary cube inside twelve dimensions',
+      body:'The amber volume is one 3-dimensional cubical face. Three coordinates vary through ±1 while every other active coordinate is fixed. Q₁₂ contains 112,640 such 3-cubes in its face structure.',
+      apply(){state.showSlice=false;document.getElementById('sliceToggle').checked=false;state.showCell=true;state.cellAxes=[0,1,2];state.cellSign=-1;document.getElementById('cellToggle').checked=true;}
+    }
+  ];
+
+  function openTour(){
+    if(state.tourStep<0){
+      state.tourRestore={
+        n:state.n,paused:state.paused,projection:state.projection,
+        showSlice:state.showSlice,showCell:state.showCell,
+        sliceAxis:state.sliceAxis,sliceC:state.sliceC,
+        cellAxes:[...state.cellAxes],cellSign:state.cellSign,
+        angles:Array.from(state.angles),speeds:Array.from(state.speeds),
+        activePreset:state.activePreset
+      };
+      state.tourStep=0;
+    }
+    document.getElementById('coach').classList.add('visible');
+    applyTourStep();
+  }
+
+  function applyTourStep(){
+    const step=tourSteps[state.tourStep];
+    step.apply();
+    document.getElementById('coachStep').textContent=`Step ${state.tourStep+1} of ${tourSteps.length}`;
+    document.getElementById('coachTitle').textContent=step.title;
+    document.getElementById('coachBody').textContent=step.body;
+    document.getElementById('coachPrev').disabled=state.tourStep===0;
+    document.getElementById('coachNext').textContent=state.tourStep===tourSteps.length-1?'Finish':'Next';
+  }
+
+  function closeTour(restore=true){
+    document.getElementById('coach').classList.remove('visible');
+    if(restore && state.tourRestore){
+      const r=state.tourRestore;
+      state.n=r.n;state.paused=r.paused;state.projection=r.projection;
+      state.showSlice=r.showSlice;state.showCell=r.showCell;
+      state.sliceAxis=r.sliceAxis;state.sliceC=r.sliceC;
+      state.cellAxes=[...r.cellAxes];state.cellSign=r.cellSign;
+      state.angles.set(r.angles);state.speeds.set(r.speeds);state.activePreset=r.activePreset;
+      document.getElementById('dimRange').value=String(state.n);
+      document.getElementById('projectionMode').value=state.projection;
+      document.getElementById('sliceToggle').checked=state.showSlice;
+      document.getElementById('cellToggle').checked=state.showCell;
+      rebuildTopology();syncPlayButton();updatePlaneMatrix();updateSelectedPlaneUI();updateLegend();
+    }
+    state.tourStep=-1;state.tourRestore=null;
+  }
+
+  document.getElementById('tourBtn').addEventListener('click',openTour);
+  document.getElementById('tourBtn2').addEventListener('click',openTour);
+  document.getElementById('coachClose').addEventListener('click',()=>closeTour(true));
+  document.getElementById('coachPrev').addEventListener('click',()=>{if(state.tourStep>0){state.tourStep--;applyTourStep();}});
+  document.getElementById('coachNext').addEventListener('click',()=>{
+    if(state.tourStep<tourSteps.length-1){state.tourStep++;applyTourStep();}
+    else closeTour(false);
+  });
+
+  // ----------------------------- Basis compass -----------------------------
+  const basisRoot=document.getElementById('basisLines');
+  const basisEls=[];
+  for(let d=0;d<MAX_D;d++){
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    const text=document.createElementNS('http://www.w3.org/2000/svg','text');
+    line.setAttribute('x1','105');line.setAttribute('y1','88');
+    line.classList.add('basis-line');
+    text.classList.add('basis-label');
+    text.textContent=String(d+1);
+    const hue=185+d*(140/(MAX_D-1));
+    line.setAttribute('stroke',`hsl(${hue} 90% 70%)`);
+    text.setAttribute('fill',`hsl(${hue} 90% 76%)`);
+    basisRoot.appendChild(line);basisRoot.appendChild(text);
+    basisEls.push({line,text});
+  }
+
+  const basisSource=new Float32Array((MAX_D+1)*MAX_D);
+  const basisRotated=new Float32Array((MAX_D+1)*MAX_D);
+  const basisProjected=new Float32Array((MAX_D+1)*3);
+  const basisClip0=new Float32Array(3),basisClip1=new Float32Array(3);
+  function updateBasisCompass(){
+    basisSource.fill(0);
+    for(let d=0;d<MAX_D;d++){
+      if(d<state.n) basisSource[(d+1)*MAX_D+d]=1;
+    }
+    applyRotations(basisSource,basisRotated,MAX_D+1);
+    for(let i=0;i<MAX_D+1;i++) projectVector(basisRotated,i*MAX_D,basisProjected,i*3);
+
+    clipPoint(basisProjected[0],basisProjected[1],basisProjected[2],basisClip0);
+    const ox=basisClip0[0]/Math.max(.0001,basisClip0[2]);
+    const oy=basisClip0[1]/Math.max(.0001,basisClip0[2]);
+
+    for(let d=0;d<MAX_D;d++){
+      const p=(d+1)*3;
+      clipPoint(basisProjected[p],basisProjected[p+1],basisProjected[p+2],basisClip1);
+      const x=basisClip1[0]/Math.max(.0001,basisClip1[2]);
+      const y=basisClip1[1]/Math.max(.0001,basisClip1[2]);
+      let dx=(x-ox)*100,dy=-(y-oy)*100;
+      const len=Math.hypot(dx,dy);
+      const target=d<state.n?clamp(len,8,55):4;
+      if(len>1e-5){dx=dx/len*target;dy=dy/len*target;}else{dx=0;dy=0;}
+      const x2=105+dx,y2=88+dy;
+      basisEls[d].line.setAttribute('x2',x2.toFixed(2));
+      basisEls[d].line.setAttribute('y2',y2.toFixed(2));
+      const labelLen=target+7;
+      const lx=len>1e-5?105+dx/Math.max(target,.001)*labelLen:105;
+      const ly=len>1e-5?88+dy/Math.max(target,.001)*labelLen:88;
+      basisEls[d].text.setAttribute('x',lx.toFixed(2));
+      basisEls[d].text.setAttribute('y',ly.toFixed(2));
+      basisEls[d].line.classList.toggle('hidden-axis',d>=state.n);
+      basisEls[d].text.style.opacity=d<state.n?'1':'.16';
+    }
+  }
+
+  // ----------------------------- Resize / performance -----------------------------
+  let resizePending=true;
+  function resize(force=false){
+    const rect=canvas.getBoundingClientRect();
+    const width=Math.max(1,Math.round(rect.width*state.renderScale));
+    const height=Math.max(1,Math.round(rect.height*state.renderScale));
+    if(force || canvas.width!==width || canvas.height!==height){
+      canvas.width=width;canvas.height=height;
+      gl.viewport(0,0,width,height);
+      resizePending=false;
+      const txt=`${width}×${height}`;
+      document.getElementById('resolutionPanel').textContent=txt;
+    }
+  }
+  window.addEventListener('resize',()=>{resizePending=true;});
+  const ro=new ResizeObserver(()=>{resizePending=true;});ro.observe(canvas);
+
+  let fps=60,fpsFrames=0,fpsElapsed=0,lowFpsSeconds=0,highFpsSeconds=0;
+  function updateFps(dt){
+    fpsFrames++;fpsElapsed+=dt;
+    if(fpsElapsed>=.75){
+      fps=fpsFrames/fpsElapsed;fpsFrames=0;fpsElapsed=0;
+      document.getElementById('fpsTop').textContent=String(Math.round(fps));
+      document.getElementById('fpsPanel').textContent=`${Math.round(fps)} fps`;
+      const dot=document.getElementById('statusDot');
+      dot.style.background=fps>=52?'var(--lime)':fps>=35?'var(--amber)':'var(--danger)';
+
+      if(state.qualityMode==='auto'){
+        if(fps<46){lowFpsSeconds+=.75;highFpsSeconds=0;}
+        else if(fps>58){highFpsSeconds+=.75;lowFpsSeconds=0;}
+        else{lowFpsSeconds=0;highFpsSeconds=0;}
+        const maxScale=Math.min(window.devicePixelRatio||1,DEVICE_HINT.constrained?1.10:1.45);
+        if(lowFpsSeconds>=1.5){
+          if(state.renderScale>.68){
+            state.renderScale=Math.max(.68,state.renderScale-.12);resize(true);
+          } else if(state.autoEdgeStride<8){
+            state.autoEdgeStride=Math.min(8,state.autoEdgeStride*2);
+          }
+          lowFpsSeconds=0;
+        } else if(highFpsSeconds>=4.5){
+          if(state.autoEdgeStride>1) state.autoEdgeStride=Math.max(1,state.autoEdgeStride/2);
+          else if(state.renderScale<maxScale){state.renderScale=Math.min(maxScale,state.renderScale+.08);resize(true);}
+          highFpsSeconds=0;
+        }
+      }
+    }
+  }
+
+  // ----------------------------- Camera & drawing -----------------------------
+  function updateCamera(){
+    const cp=Math.cos(state.pitch);
+    eye[0]=state.radius*cp*Math.sin(state.yaw);
+    eye[1]=state.radius*Math.sin(state.pitch);
+    eye[2]=state.radius*cp*Math.cos(state.yaw);
+    mat4Perspective(projectionMatrix,state.fov*DEG,canvas.width/canvas.height,.08,100);
+    mat4LookAt(viewMatrix,eye,CENTER3,UP3);
+    mat4Multiply(viewProjMatrix,projectionMatrix,viewMatrix);
+  }
+
+  function drawBackground(time){
+    gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+    gl.bindVertexArray(emptyVAO);gl.useProgram(backgroundProgram);
+    gl.uniform2f(uniforms.bgResolution,canvas.width,canvas.height);
+    gl.uniform1f(uniforms.bgTime,time);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+
+  function drawCellFaces(){
+    if(!state.showCell) return;
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+    gl.disable(gl.CULL_FACE);
+    gl.bindVertexArray(faceVAO);gl.useProgram(faceProgram);
+    gl.uniformMatrix4fv(uniforms.faceVP,false,viewProjMatrix);
+    gl.uniform3fv(uniforms.faceCamera,eye);
+    gl.drawArrays(gl.TRIANGLES,0,36);
+  }
+
+  function bindProjectionTexture(tex,unit=0){
+    gl.activeTexture(gl.TEXTURE0+unit);
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+  }
+
+  function drawEdgeSet(tex,count,logicalDims,stride,kind,edgeAxis,familyOffset=0){
+    if(count<=0) return;
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+    gl.bindVertexArray(edgeVAO);gl.useProgram(edgeProgram);
+    bindProjectionTexture(tex,0);
+    gl.uniform1i(uniforms.edgeProjected,0);
+    gl.uniformMatrix4fv(uniforms.edgeVP,false,viewProjMatrix);
+    gl.uniform2f(uniforms.edgeResolution,canvas.width,canvas.height);
+    gl.uniform1i(uniforms.edgeLogicalDims,logicalDims);
+    gl.uniform1i(uniforms.edgeStride,stride);
+    gl.uniform1i(uniforms.edgeAxis,edgeAxis);
+    gl.uniform1i(uniforms.edgeFamilyOffset,familyOffset);
+    gl.uniform1f(uniforms.edgeKind,kind);
+
+    gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+    gl.uniform1f(uniforms.edgeThickness,5.4*state.renderScale);
+    gl.uniform1f(uniforms.edgeAlpha,.075);
+    gl.uniform1f(uniforms.edgeBrightness,1.32);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count);
+
+    gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1f(uniforms.edgeThickness,1.05*state.renderScale);
+    gl.uniform1f(uniforms.edgeAlpha,.62);
+    gl.uniform1f(uniforms.edgeBrightness,1.06);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count);
+  }
+
+  function drawAllEdges(counts){
+    drawEdgeSet(mainProjectionTex,counts.mainRendered,state.n,counts.stride,0,state.edgeAxis,counts.mainPlan.offset);
+    if(state.showSlice) drawEdgeSet(sliceProjectionTex,counts.sliceRendered,state.n-1,1,1,-1,0);
+    if(state.showCell) drawEdgeSet(cellProjectionTex,12,3,1,2,-1,0);
+  }
+
+  function drawPoints(){
+    if(!state.showPoints) return;
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+    gl.bindVertexArray(pointVAO);gl.useProgram(pointProgram);
+    bindProjectionTexture(mainProjectionTex,0);
+    gl.uniform1i(uniforms.pointProjected,0);
+    gl.uniformMatrix4fv(uniforms.pointVP,false,viewProjMatrix);
+    gl.uniform1f(uniforms.pointPixelRatio,state.renderScale);
+
+    gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+    gl.uniform1f(uniforms.pointSize,16);
+    gl.uniform1f(uniforms.pointAlpha,.11);
+    gl.uniform1f(uniforms.pointCore,.82);
+    gl.drawArrays(gl.POINTS,0,V);
+
+    gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1f(uniforms.pointSize,4.2);
+    gl.uniform1f(uniforms.pointAlpha,.88);
+    gl.uniform1f(uniforms.pointCore,.65);
+    gl.drawArrays(gl.POINTS,0,V);
+  }
+
+  // ----------------------------- Reset -----------------------------
+  function resetAll(){
+    state.n=12;
+    state.globalSpeed=1;
+    state.angles.fill(0);
+    state.projection='cascade';
+    state.nd=5.2;state.lensStrength=.42;
+    state.axisBasis=[0,1,2];state.colorAxis=11;
+    state.yaw=.73;state.pitch=.31;state.radius=9.4;state.fov=45;
+    state.showPoints=true;state.showHover=true;
+    state.edgeAxis=-1;state.edgeStride=1;state.autoEdgeStride=DEVICE_HINT.constrained?4:1;
+    state.showSlice=false;state.sliceAxis=11;state.sliceC=0;
+    state.showCell=false;state.cellAxes=[0,1,2];state.cellSign=-1;
+    state.paused=false;
+
+    document.getElementById('dimRange').value='12';
+    document.getElementById('globalSpeed').value='1';
+    document.getElementById('globalSpeedValue').textContent='1.00×';
+    document.getElementById('projectionMode').value='cascade';
+    document.getElementById('ndRange').value='5.2';
+    document.getElementById('ndValue').textContent='5.20';
+    document.getElementById('lensStrength').value='.42';
+    document.getElementById('lensStrengthValue').textContent='0.42';
+    document.getElementById('fovRange').value='45';
+    document.getElementById('fovValue').textContent='45°';
+    document.getElementById('zoomRange').value='9.4';
+    document.getElementById('zoomValue').textContent='9.40';
+    document.getElementById('pointsToggle').checked=true;
+    document.getElementById('hoverToggle').checked=true;
+    document.getElementById('edgeSample').value='1';
+    document.getElementById('sliceToggle').checked=false;
+    document.getElementById('sliceRange').value='0';
+    document.getElementById('sliceValue').textContent='0.00';
+    document.getElementById('cellToggle').checked=false;
+    document.getElementById('cellSign').value='-1';
+
+    rebuildTopology();
+    applyPreset('drift');
+    syncPlayButton();
+    updateProjectionUI();
+    closeTour(false);
+  }
+
+  // ----------------------------- Main loop -----------------------------
+  let previousTime=performance.now();
+  let lastUiUpdate=0,lastBasisUpdate=0,lastRenderedAt=0;
+  function targetFrameRate(){
+    if(state.qualityMode==='efficient') return 30;
+    if(state.qualityMode==='high') return 60;
+    return DEVICE_HINT.constrained?45:60;
+  }
+  function frame(now){
+    requestAnimationFrame(frame);
+    const minFrameMs=1000/targetFrameRate();
+    if(now-lastRenderedAt<minFrameMs && !captureRequested) return;
+    const dt=Math.min(.05,(now-previousTime)/1000);
+    previousTime=now;lastRenderedAt=now;
+    if(resizePending) resize();
+
+    if(!state.paused){
+      for(let i=0;i<planePairs.length;i++){
+        if(planePairs[i][1]>=state.n) continue;
+        const speed=state.speeds[i]*state.globalSpeed;
+        if(Math.abs(speed)>.0001) state.angles[i]=(state.angles[i]+speed*DEG*dt)%TAU;
+      }
+    }
+
+    updateCamera();
+    updateProjectedGeometry();
+    const counts=uploadProjectedGeometry();
+
+    gl.clearDepth(1);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    drawBackground(now/1000);
+    drawCellFaces();
+    drawAllEdges(counts);
+    drawPoints();
+    gl.bindVertexArray(null);
+
+    if(hoverPending && now-lastHoverUpdate>42 && !pointerState.dragging){
+      updateHover(pointerState.x,pointerState.y);hoverPending=false;lastHoverUpdate=now;
+    }
+    if(now-lastBasisUpdate>100){updateBasisCompass();lastBasisUpdate=now;}
+    if(now-lastUiUpdate>180){
+      updateSelectedPlaneUI();
+      updatePerformancePanel(counts);
+      lastUiUpdate=now;
+    }
+    if(captureRequested){captureRequested=false;captureCurrentFrame();}
+
+    updateFps(dt);
+  }
+
+  // ----------------------------- Initial state -----------------------------
+  rebuildTopology();
+  applyPreset('drift');
+  updateProjectionUI();
+  updateLegend();
+  syncPlayButton();
+  resize(true);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

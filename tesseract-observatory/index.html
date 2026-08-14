@@ -1,0 +1,1847 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050816" />
+  <title>Tesseract Observatory — An Interactive 4D Hypercube</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050816;
+      --panel: rgba(8, 14, 34, 0.78);
+      --panel-strong: rgba(8, 14, 34, 0.94);
+      --line: rgba(145, 174, 255, 0.18);
+      --line-strong: rgba(159, 186, 255, 0.34);
+      --text: #edf4ff;
+      --muted: #9aabd0;
+      --cyan: #4de7ff;
+      --magenta: #ff4ed7;
+      --lime: #b5ff68;
+      --amber: #ffd56a;
+      --danger: #ff718d;
+      --radius: 18px;
+      --shadow: 0 20px 70px rgba(0, 0, 0, 0.38);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--text); }
+    body { user-select: none; }
+    button, input, select { font: inherit; }
+    button, select, input[type="range"] { touch-action: manipulation; }
+
+    #glCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      outline: none;
+    }
+    #glCanvas.dragging { cursor: grabbing; }
+
+    .vignette,
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .vignette {
+      background:
+        radial-gradient(circle at 50% 48%, transparent 36%, rgba(2, 4, 12, 0.28) 72%, rgba(1, 2, 8, 0.78) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.12), transparent 20%, transparent 78%, rgba(0, 0, 0, 0.25));
+    }
+    .grain {
+      opacity: 0.12;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .glass {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(18px) saturate(125%);
+      -webkit-backdrop-filter: blur(18px) saturate(125%);
+    }
+
+    #topbar {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) auto minmax(240px, 1fr);
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .brand {
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      pointer-events: auto;
+    }
+    .mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      background:
+        linear-gradient(145deg, rgba(77, 231, 255, 0.22), rgba(255, 78, 215, 0.18)),
+        rgba(10, 18, 43, 0.9);
+      border: 1px solid rgba(123, 221, 255, 0.35);
+      box-shadow: inset 0 0 22px rgba(77, 231, 255, 0.08), 0 8px 30px rgba(0, 0, 0, 0.26);
+      font-weight: 900;
+      letter-spacing: -0.08em;
+      color: #e9fbff;
+    }
+    .brand-copy { min-width: 0; }
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      line-height: 1.2;
+    }
+    .brand h1 {
+      margin: 2px 0 0;
+      font-size: clamp(16px, 2vw, 22px);
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 16px;
+      pointer-events: auto;
+    }
+
+    .perf-strip {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: 15px;
+      pointer-events: auto;
+      font-variant-numeric: tabular-nums;
+    }
+    .perf-item { display: grid; gap: 1px; min-width: 54px; }
+    .perf-item span:first-child { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+    .perf-item strong { font-size: 12px; font-weight: 750; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 14px rgba(181, 255, 104, .8);
+    }
+
+    .icon-button,
+    .text-button {
+      color: var(--text);
+      border: 1px solid rgba(154, 181, 255, 0.18);
+      background: rgba(17, 27, 57, 0.72);
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+    }
+    .icon-button:hover,
+    .text-button:hover { transform: translateY(-1px); border-color: rgba(107, 221, 255, .45); background: rgba(28, 44, 83, .82); }
+    .icon-button:active,
+    .text-button:active { transform: translateY(0); }
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      padding: 0;
+    }
+    .icon-button.active { color: #071322; background: linear-gradient(135deg, var(--cyan), #9affdf); border-color: transparent; font-weight: 900; }
+    .text-button {
+      min-height: 38px;
+      border-radius: 12px;
+      padding: 0 13px;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .01em;
+    }
+    .text-button.primary { color: #05101e; background: linear-gradient(135deg, var(--cyan), #8dffd4); border-color: transparent; }
+    .text-button.secondary { background: rgba(15, 26, 58, 0.76); }
+    .text-button.small { min-height: 31px; padding: 0 10px; font-size: 11px; border-radius: 10px; }
+
+    #panel {
+      position: fixed;
+      top: 82px;
+      left: 16px;
+      bottom: 76px;
+      z-index: 9;
+      width: min(372px, calc(100vw - 32px));
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      transform: translateX(0);
+      transition: transform .28s cubic-bezier(.2,.75,.25,1), opacity .25s ease;
+    }
+    #panel.hidden { transform: translateX(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 14, 34, 0.58);
+    }
+    .tab {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 5px;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .tab:hover { color: var(--text); background: rgba(89, 126, 215, 0.11); }
+    .tab.active { color: #081120; background: linear-gradient(135deg, rgba(77,231,255,.96), rgba(181,255,104,.93)); }
+
+    .panel-scroll {
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(114, 158, 255, 0.35) transparent;
+    }
+    .tab-page { display: none; padding: 16px; }
+    .tab-page.active { display: block; }
+
+    .section { padding: 14px 0; border-bottom: 1px solid rgba(135, 164, 235, 0.11); }
+    .section:first-child { padding-top: 0; }
+    .section:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .section-title h2, .section-title h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+    .section-title span { color: var(--muted); font-size: 10px; }
+    .section p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .section strong { color: var(--text); }
+
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset {
+      min-height: 60px;
+      border: 1px solid rgba(144, 178, 255, .16);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(19, 31, 69, .72), rgba(11, 18, 41, .72));
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      padding: 10px;
+      transition: border-color .16s ease, transform .16s ease;
+    }
+    .preset:hover { border-color: rgba(77,231,255,.42); transform: translateY(-1px); }
+    .preset strong { display: block; font-size: 11px; }
+    .preset span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.35; }
+
+    .control-row { display: grid; grid-template-columns: 42px minmax(0,1fr) 54px; align-items: center; gap: 9px; margin: 10px 0; }
+    .plane-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 25px;
+      border-radius: 8px;
+      border: 1px solid rgba(135,171,255,.2);
+      background: rgba(19, 31, 67, .62);
+      font-weight: 850;
+      font-size: 10px;
+      letter-spacing: .08em;
+      cursor: pointer;
+    }
+    .value { color: var(--cyan); text-align: right; font-size: 10px; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+    .select-row,
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 10px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    select {
+      min-width: 140px;
+      color: var(--text);
+      background: rgba(16, 27, 60, .9);
+      border: 1px solid rgba(139, 171, 255, .23);
+      border-radius: 10px;
+      padding: 8px 10px;
+      outline: none;
+    }
+    select:focus { border-color: rgba(77,231,255,.55); }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex: 0 0 auto;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch span {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(63, 78, 119, .72);
+      border: 1px solid rgba(148, 177, 255, .18);
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    .switch span::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #dbe6ff;
+      transition: .18s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,.3);
+    }
+    .switch input:checked + span { background: linear-gradient(135deg, rgba(77,231,255,.95), rgba(181,255,104,.9)); }
+    .switch input:checked + span::after { transform: translateX(18px); background: #071220; }
+
+    .formula {
+      margin-top: 10px;
+      border: 1px solid rgba(129, 164, 250, .18);
+      border-radius: 13px;
+      padding: 12px;
+      background: rgba(5, 10, 29, .62);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      color: #d9faff;
+      font-size: 11px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .formula .dim { color: var(--muted); }
+
+    .fact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fact-card {
+      min-height: 80px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(138, 170, 244, .15);
+      background: linear-gradient(145deg, rgba(20, 34, 75, .63), rgba(8, 15, 36, .74));
+    }
+    .fact-card strong { display: block; font-size: 23px; line-height: 1; letter-spacing: -.04em; }
+    .fact-card span { display: block; margin-top: 7px; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+    .fact-card em { display: block; margin-top: 5px; color: #c7d5f4; font-size: 9px; font-style: normal; line-height: 1.4; }
+
+    .callout {
+      border-left: 2px solid var(--cyan);
+      background: rgba(13, 29, 60, .55);
+      border-radius: 0 12px 12px 0;
+      padding: 10px 11px;
+      color: #c6d6f5;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .callout.warn { border-left-color: var(--amber); }
+
+    .color-legend { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 10px; }
+    .gradient-bar { height: 8px; border-radius: 999px; background: linear-gradient(90deg, #27d8ff, #b5ff68 50%, #ff4ed7); box-shadow: 0 0 18px rgba(77,231,255,.16); }
+
+    .live-table { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font-size: 11px; }
+    .live-table span:nth-child(odd) { color: var(--muted); }
+    .live-table span:nth-child(even) { color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+
+    #basisCard {
+      position: fixed;
+      right: 16px;
+      top: 82px;
+      z-index: 8;
+      width: 184px;
+      border-radius: 18px;
+      padding: 11px;
+    }
+    #basisCard header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #basisCard h2 { margin: 0; font-size: 10px; text-transform: uppercase; letter-spacing: .13em; }
+    #basisCard p { margin: 2px 0 0; color: var(--muted); font-size: 9px; line-height: 1.35; }
+    #basisCompass { width: 100%; height: auto; display: block; margin-top: 8px; overflow: visible; }
+    .axis-line { stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 5px currentColor); }
+    .axis-label { font-size: 10px; font-weight: 900; dominant-baseline: middle; text-anchor: middle; }
+
+    #legendCard {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      z-index: 8;
+      width: min(274px, calc(100vw - 32px));
+      border-radius: 17px;
+      padding: 12px;
+    }
+    .legend-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .legend-title strong { font-size: 11px; }
+    .legend-title span { color: var(--muted); font-size: 9px; }
+    .legend-copy { color: var(--muted); font-size: 10px; line-height: 1.45; margin-top: 8px; }
+
+    #bottomBar {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .hint-strip,
+    .mode-strip {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 15px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .kbd { min-width: 24px; height: 22px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 6px; color: #dbe8ff; background: rgba(26,40,78,.82); border: 1px solid rgba(150,181,255,.2); box-shadow: inset 0 -1px 0 rgba(0,0,0,.25); font-size: 9px; font-weight: 800; }
+    .mode-strip strong { color: var(--cyan); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; }
+
+    #tooltip {
+      position: fixed;
+      z-index: 30;
+      min-width: 210px;
+      max-width: 280px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      pointer-events: none;
+      transform: translate(14px, 14px);
+      opacity: 0;
+      transition: opacity .12s ease;
+    }
+    #tooltip.visible { opacity: 1; }
+    #tooltip strong { display: block; font-size: 11px; }
+    #tooltip .coords { margin-top: 5px; font-family: "SFMono-Regular", Consolas, monospace; color: var(--cyan); font-size: 10px; }
+    #tooltip .tip-meta { margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.4; }
+
+    #coach {
+      position: fixed;
+      z-index: 22;
+      left: 50%;
+      bottom: 78px;
+      width: min(520px, calc(100vw - 32px));
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      border-radius: 18px;
+      padding: 14px;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    #coach.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .coach-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .coach-step { color: var(--cyan); font-size: 9px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    #coach h2 { margin: 3px 0 0; font-size: 18px; letter-spacing: -.025em; }
+    #coach p { margin: 7px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .coach-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    #fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: #050816;
+    }
+    #fallback article { max-width: 620px; padding: 24px; border-radius: 20px; }
+    #fallback h1 { margin-top: 0; }
+    #fallback p { color: var(--muted); line-height: 1.6; }
+
+    @media (max-width: 920px) {
+      #topbar { grid-template-columns: 1fr auto; }
+      .top-actions { justify-self: end; }
+      .perf-strip { display: none; }
+      #basisCard { top: auto; bottom: 76px; width: 158px; }
+      #legendCard { display: none; }
+    }
+
+    @media (max-width: 680px) {
+      #topbar { left: 10px; right: 10px; top: max(10px, env(safe-area-inset-top)); }
+      .brand .eyebrow { display: none; }
+      .brand h1 { max-width: 170px; font-size: 15px; }
+      .mark { width: 38px; height: 38px; }
+      .top-actions { gap: 5px; padding: 4px; }
+      .top-actions .text-button { display: none; }
+      #panel { top: 68px; left: 10px; bottom: 68px; width: calc(100vw - 20px); }
+      #basisCard { display: none; }
+      #bottomBar { left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); }
+      .hint-strip { display: none; }
+      .mode-strip { margin-left: auto; }
+      #coach { bottom: 68px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="glCanvas" aria-label="Interactive 4D tesseract projection. Drag to orbit, scroll to zoom, and use the controls panel to change 4D rotations."></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <header id="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">Q₄</div>
+      <div class="brand-copy">
+        <div class="eyebrow">Dimensional Geometry Lab</div>
+        <h1>Tesseract Observatory</h1>
+      </div>
+    </div>
+
+    <div class="top-actions glass" aria-label="Primary controls">
+      <button class="icon-button active" id="playBtn" title="Pause or play (Space)" aria-label="Pause animation">Ⅱ</button>
+      <button class="icon-button" id="resetBtn" title="Reset view (R)" aria-label="Reset view">↺</button>
+      <button class="text-button primary" id="tourBtn">Guided tour</button>
+      <button class="icon-button" id="panelBtn" title="Show or hide controls" aria-label="Show or hide controls">☰</button>
+      <button class="icon-button" id="fullscreenBtn" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
+    </div>
+
+    <div class="perf-strip glass" aria-label="Live performance">
+      <div class="status-dot" id="statusDot"></div>
+      <div class="perf-item"><span>FPS</span><strong id="fpsTop">60</strong></div>
+      <div class="perf-item"><span>Render</span><strong id="resolutionTop">—</strong></div>
+      <div class="perf-item"><span>Path</span><strong>O(V+E+F)</strong></div>
+    </div>
+  </header>
+
+  <aside id="panel" class="glass" aria-label="Tesseract controls and educational information">
+    <nav class="tabs" aria-label="Information sections">
+      <button class="tab active" data-tab="controls">Controls</button>
+      <button class="tab" data-tab="anatomy">Anatomy</button>
+      <button class="tab" data-tab="projection">Projection</button>
+      <button class="tab" data-tab="performance">Performance</button>
+    </nav>
+
+    <div class="panel-scroll">
+      <section class="tab-page active" id="tab-controls">
+        <div class="section">
+          <div class="section-title"><h2>Rotation presets</h2><span>Exact 4D transforms</span></div>
+          <div class="preset-grid">
+            <button class="preset" data-preset="classic"><strong>Cube within cube</strong><span>Familiar perspective, nearly static.</span></button>
+            <button class="preset" data-preset="isoclinic"><strong>Isoclinic spin</strong><span>Equal rotation in two orthogonal planes.</span></button>
+            <button class="preset" data-preset="single"><strong>Pure XW rotation</strong><span>Watch W become visible through X.</span></button>
+            <button class="preset" data-preset="six"><strong>Six-plane drift</strong><span>Every independent plane is active.</span></button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Angular velocity</h2><span>degrees per second</span></div>
+          <div id="planeControls"></div>
+          <p>Four dimensions have <strong>six independent rotation planes</strong>: XY, XZ, XW, YZ, YW and ZW. Click a plane label to stop only that plane.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Manual plane scrub</h2><span>pause for inspection</span></div>
+          <div class="select-row">
+            <label for="scrubPlane">Active plane</label>
+            <select id="scrubPlane">
+              <option value="xy">XY</option><option value="xz">XZ</option><option value="xw" selected>XW</option>
+              <option value="yz">YZ</option><option value="yw">YW</option><option value="zw">ZW</option>
+            </select>
+          </div>
+          <div class="control-row" style="grid-template-columns: 1fr 58px;">
+            <input id="angleScrub" type="range" min="0" max="360" step="0.1" value="38" aria-label="Manual rotation angle" />
+            <span class="value" id="angleScrubValue">38.0°</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Layers</h2><span>fixed-cost passes</span></div>
+          <div class="toggle-row"><span>Translucent square faces</span><label class="switch"><input type="checkbox" id="facesToggle" checked><span></span></label></div>
+          <div class="toggle-row"><span>3D hyperplane cross-section</span><label class="switch"><input type="checkbox" id="sliceToggle"><span></span></label></div>
+          <div class="control-row" style="grid-template-columns: 44px minmax(0,1fr) 50px;">
+            <span class="plane-label">Wₛ</span>
+            <input id="sliceRange" type="range" min="-1" max="1" step="0.01" value="0" aria-label="Cross-section W coordinate" />
+            <span class="value" id="sliceValue">0.00</span>
+          </div>
+          <div class="toggle-row"><span>Show coordinate hover</span><label class="switch"><input type="checkbox" id="hoverToggle" checked><span></span></label></div>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-anatomy">
+        <div class="section">
+          <div class="section-title"><h2>Exact boundary anatomy</h2><span>4-cube f-vector</span></div>
+          <div class="fact-grid">
+            <div class="fact-card"><strong>16</strong><span>Vertices</span><em>2⁴ sign combinations</em></div>
+            <div class="fact-card"><strong>32</strong><span>Edges</span><em>one coordinate changes</em></div>
+            <div class="fact-card"><strong>24</strong><span>Square faces</span><em>six plane choices × four offsets</em></div>
+            <div class="fact-card"><strong>8</strong><span>Cubic cells</span><em>one coordinate fixed at ±1</em></div>
+          </div>
+          <div class="formula">f<sub>k</sub> = C(4,k) · 2<sup>4−k</sup><br><span class="dim">k = 0,1,2,3 gives 16, 32, 24, 8</span></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Inspect a cubic cell</h2><span>one of eight boundary volumes</span></div>
+          <div class="select-row">
+            <label for="cellSelect">Highlight</label>
+            <select id="cellSelect">
+              <option value="none">No cell</option>
+              <option value="0,-1">x = −1</option><option value="0,1">x = +1</option>
+              <option value="1,-1">y = −1</option><option value="1,1">y = +1</option>
+              <option value="2,-1">z = −1</option><option value="2,1">z = +1</option>
+              <option value="3,-1">w = −1</option><option value="3,1">w = +1</option>
+            </select>
+          </div>
+          <p>A tesseract’s boundary is made of <strong>eight ordinary cubes</strong>. The “inner” and “outer” cubes in a familiar drawing are only two of those cells after projection.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Generalized Euler relation</h2><span>boundary topology</span></div>
+          <div class="formula">16 − 32 + 24 − 8 = 0</div>
+          <div class="callout">The boundary of a tesseract is a closed 3-manifold topologically equivalent to the 3-sphere S³, assembled from eight cubes. The alternating sum above is its Euler characteristic.</div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>What the colors mean</h2><span>rotated W coordinate</span></div>
+          <div class="color-legend"><span>−W</span><div class="gradient-bar"></div><span>+W</span></div>
+          <p>Cyan, lime and magenta encode the current transformed W value. This is not a physical color; it is a dimensional depth cue.</p>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-projection">
+        <div class="section">
+          <div class="section-title"><h2>4D → 3D lens</h2><span>mathematically exact</span></div>
+          <div class="formula">p₃ = (x, y, z) · d₄ / (d₄ − w)</div>
+          <p>After the tesseract rotates in 4D, its W coordinate controls a perspective divide, analogous to how a 3D camera uses depth to project onto a 2D screen.</p>
+          <div class="select-row">
+            <label for="projectionMode">Projection</label>
+            <select id="projectionMode"><option value="perspective">4D perspective</option><option value="orthographic">4D orthographic</option></select>
+          </div>
+          <div class="control-row" style="grid-template-columns: 44px minmax(0,1fr) 54px;">
+            <span class="plane-label">d₄</span>
+            <input id="d4Range" type="range" min="2.25" max="8" step="0.01" value="3.6" aria-label="4D camera distance" />
+            <span class="value" id="d4Value">3.60</span>
+          </div>
+          <div class="callout warn">No monitor can display four spatial dimensions directly. The geometry and rotations are exact; tube thickness, glow and color are explanatory rendering choices.</div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>3D camera</h2><span>your view of the projection</span></div>
+          <div class="control-row" style="grid-template-columns: 44px minmax(0,1fr) 54px;">
+            <span class="plane-label">FOV</span>
+            <input id="fovRange" type="range" min="28" max="75" step="1" value="45" aria-label="3D camera field of view" />
+            <span class="value" id="fovValue">45°</span>
+          </div>
+          <div class="control-row" style="grid-template-columns: 44px minmax(0,1fr) 54px;">
+            <span class="plane-label">Zoom</span>
+            <input id="zoomRange" type="range" min="4" max="15" step="0.05" value="8.2" aria-label="3D camera distance" />
+            <span class="value" id="zoomValue">8.20</span>
+          </div>
+          <p>Drag the scene to orbit the 3D projection. Scroll or pinch to zoom. This camera is separate from the 4D projection lens.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Cross-section</h2><span>a real 3D slice</span></div>
+          <p>Intersecting the unrotated tesseract with a plane <strong>w = constant</strong> for −1 ≤ w ≤ 1 produces a cube. The cyan slice is rotated and projected by the same pipeline as the full object.</p>
+          <div class="formula">[−1,1]⁴ ∩ {w = c} = [−1,1]³ × {c}<br><span class="dim">−1 ≤ c ≤ 1</span></div>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-performance">
+        <div class="section">
+          <div class="section-title"><h2>Live renderer</h2><span>consumer-device profile</span></div>
+          <div class="live-table">
+            <span>Frame rate</span><span id="fpsPanel">60 fps</span>
+            <span>Internal resolution</span><span id="resolutionPanel">—</span>
+            <span>Geometry draw calls</span><span id="drawCallsPanel">6</span>
+            <span>Vertices transformed</span><span id="vertsPanel">16 + 0 slice</span>
+            <span>Edges emitted</span><span id="edgesPanel">32 + 0 slice</span>
+            <span>GPU API</span><span>WebGL 2</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Quality governor</h2><span>adaptive pixel cost</span></div>
+          <div class="select-row"><label for="qualityMode">Mode</label><select id="qualityMode"><option value="auto">Adaptive</option><option value="efficient">Efficient</option><option value="high">High fidelity</option></select></div>
+          <p>Adaptive mode changes only pixel density. It never changes the tesseract topology or mathematical projection.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Complexity budget</h2><span>no scene graph</span></div>
+          <div class="formula">per frame: O(V + E + F)<br><span class="dim">V=16, E=32, F=24; all buffers are reused</span></div>
+          <p>The CPU rotates and projects each vertex once, then streams fixed-size typed arrays. Edges are expanded into anti-aliased screen-space ribbons with GPU instancing. Glow is a second constant-cost pass, not a full-screen blur.</p>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><h2>Why it stays light</h2><span>bounded work</span></div>
+          <div class="callout">No physics engine, no mesh subdivision, no recursive ray tracing, no external framework and no runtime asset downloads. The procedural background is the dominant pixel cost, so the governor scales resolution before geometry.</div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <section id="basisCard" class="glass" aria-label="Projected four-dimensional basis compass">
+    <header><div><h2>4D basis compass</h2><p>Projected direction after rotation</p></div></header>
+    <svg id="basisCompass" viewBox="0 0 160 142" role="img" aria-label="Projected X, Y, Z, and W basis directions">
+      <circle cx="80" cy="70" r="3" fill="#dbeaff" opacity=".85" />
+      <circle cx="80" cy="70" r="42" fill="none" stroke="rgba(145,174,255,.13)" stroke-dasharray="2 5" />
+      <line id="axis-x" class="axis-line" x1="80" y1="70" x2="118" y2="70" stroke="#ff718d" />
+      <line id="axis-y" class="axis-line" x1="80" y1="70" x2="80" y2="30" stroke="#b5ff68" />
+      <line id="axis-z" class="axis-line" x1="80" y1="70" x2="53" y2="95" stroke="#64a8ff" />
+      <line id="axis-w" class="axis-line" x1="80" y1="70" x2="105" y2="97" stroke="#ff4ed7" />
+      <text id="label-x" class="axis-label" x="124" y="70" fill="#ff9aac">X</text>
+      <text id="label-y" class="axis-label" x="80" y="23" fill="#caff91">Y</text>
+      <text id="label-z" class="axis-label" x="47" y="101" fill="#8bc0ff">Z</text>
+      <text id="label-w" class="axis-label" x="111" y="103" fill="#ff82e4">W</text>
+      <text x="80" y="134" text-anchor="middle" fill="#7f91ba" font-size="8">W appears only when rotation mixes it into XYZ</text>
+    </svg>
+  </section>
+
+  <section id="legendCard" class="glass" aria-label="Current visual explanation">
+    <div class="legend-title"><strong id="legendTitle">Six-plane drift</strong><span id="legendProjection">4D perspective</span></div>
+    <div class="legend-copy" id="legendCopy">The nested-cube appearance is a projection artifact. Every glowing segment is one of the tesseract’s 32 equal 4D edges.</div>
+  </section>
+
+  <footer id="bottomBar">
+    <div class="hint-strip glass"><span class="kbd">Drag</span> orbit <span class="kbd">Wheel</span> zoom <span class="kbd">Space</span> pause <span class="kbd">R</span> reset <span class="kbd">F</span> faces</div>
+    <div class="mode-strip glass"><span>Topology</span><strong>16 · 32 · 24 · 8</strong><span>Fixed</span></div>
+  </footer>
+
+  <div id="tooltip" class="glass" role="status" aria-live="polite">
+    <strong id="tooltipTitle">Vertex</strong>
+    <div class="coords" id="tooltipCoords"></div>
+    <div class="tip-meta" id="tooltipMeta"></div>
+  </div>
+
+  <section id="coach" class="glass" aria-live="polite">
+    <div class="coach-top">
+      <div><div class="coach-step" id="coachStep">Step 1 of 5</div><h2 id="coachTitle">A cube is only the beginning</h2></div>
+      <button class="icon-button" id="coachClose" aria-label="Close guided tour">×</button>
+    </div>
+    <p id="coachBody"></p>
+    <div class="coach-actions"><button class="text-button secondary small" id="coachPrev">Previous</button><button class="text-button primary small" id="coachNext">Next</button></div>
+  </section>
+
+  <div id="fallback">
+    <article class="glass">
+      <h1>WebGL 2 is required</h1>
+      <p>This visualizer uses GPU instancing and shader-based line expansion. Open it in a current version of Chrome, Edge, Firefox or Safari with hardware acceleration enabled.</p>
+    </article>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const canvas = document.getElementById('glCanvas');
+    const gl = canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: true,
+      depth: true,
+      stencil: false,
+      premultipliedAlpha: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false
+    });
+
+    if (!gl) {
+      document.getElementById('fallback').style.display = 'grid';
+      return;
+    }
+
+    const TAU = Math.PI * 2;
+    const DEG = Math.PI / 180;
+    const PLANE_KEYS = ['xy', 'xz', 'xw', 'yz', 'yw', 'zw'];
+    const PLANE_AXES = { xy: [0,1], xz: [0,2], xw: [0,3], yz: [1,2], yw: [1,3], zw: [2,3] };
+    const AXIS_NAMES = ['X','Y','Z','W'];
+    const COLORS = {
+      cyan: [0.16, 0.86, 1.0],
+      lime: [0.71, 1.0, 0.41],
+      magenta: [1.0, 0.28, 0.84],
+      highlight: [1.0, 0.78, 0.28],
+      white: [0.94, 0.98, 1.0],
+      slice: [0.32, 1.0, 0.92]
+    };
+
+    const state = {
+      paused: false,
+      showFaces: true,
+      showSlice: false,
+      showHover: true,
+      sliceW: 0,
+      projection: 'perspective',
+      d4: 3.6,
+      fov: 45,
+      yaw: 0.72,
+      pitch: 0.31,
+      radius: 8.2,
+      angles: { xy: 0.22, xz: -0.12, xw: 0.66, yz: 0.18, yw: -0.46, zw: 0.31 },
+      speeds: { xy: 4, xz: -2, xw: 14, yz: -4, yw: 9, zw: 6 },
+      activePreset: 'six',
+      scrubPlane: 'xw',
+      highlightedCell: null,
+      hoveredVertex: -1,
+      qualityMode: 'auto',
+      renderScale: Math.min(window.devicePixelRatio || 1, 1.5),
+      tourStep: -1,
+      tourRestore: null
+    };
+
+    // ---------- Exact tesseract topology ----------
+    const baseVertices = new Float32Array(16 * 4);
+    for (let i = 0; i < 16; i++) {
+      for (let d = 0; d < 4; d++) baseVertices[i * 4 + d] = (i & (1 << d)) ? 1 : -1;
+    }
+
+    const edges = [];
+    for (let i = 0; i < 16; i++) {
+      for (let d = 0; d < 4; d++) {
+        const j = i ^ (1 << d);
+        if (i < j) edges.push([i, j, d]);
+      }
+    }
+
+    const faces = [];
+    for (let a = 0; a < 4; a++) {
+      for (let b = a + 1; b < 4; b++) {
+        const fixed = [0,1,2,3].filter(d => d !== a && d !== b);
+        for (let mask = 0; mask < 4; mask++) {
+          const coords = [-1,-1,-1,-1];
+          coords[fixed[0]] = (mask & 1) ? 1 : -1;
+          coords[fixed[1]] = (mask & 2) ? 1 : -1;
+          const order = [[-1,-1],[1,-1],[1,1],[-1,1]];
+          const ids = order.map(pair => {
+            coords[a] = pair[0]; coords[b] = pair[1];
+            let idx = 0;
+            for (let d = 0; d < 4; d++) if (coords[d] > 0) idx |= (1 << d);
+            return idx;
+          });
+          faces.push(ids);
+        }
+      }
+    }
+
+    const sliceEdges = [];
+    for (let i = 0; i < 8; i++) {
+      for (let d = 0; d < 3; d++) {
+        const j = i ^ (1 << d);
+        if (i < j) sliceEdges.push([i, j]);
+      }
+    }
+
+    // ---------- Reused typed arrays: no per-frame geometry allocation ----------
+    const rotated4 = new Float32Array(16 * 4);
+    const projected3 = new Float32Array(16 * 3);
+    const vertexColors = new Float32Array(16 * 3);
+    const sliceRotated4 = new Float32Array(8 * 4);
+    const sliceProjected3 = new Float32Array(8 * 3);
+    const edgeInstanceData = new Float32Array((32 + 12) * 13);
+    const pointData = new Float32Array((16 + 8) * 8);
+    const faceData = new Float32Array(24 * 6 * 6);
+    const screenVertices = new Float32Array(16 * 3);
+    const basisRotated = new Float32Array(5 * 4);
+    const basisProjected = new Float32Array(5 * 3);
+    const basisClip0 = new Float32Array(3);
+    const basisClip1 = new Float32Array(3);
+    const basisVector4 = new Float32Array(4);
+    const rotationCos = new Float32Array(6);
+    const rotationSin = new Float32Array(6);
+    const CENTER3 = new Float32Array([0,0,0]);
+    const UP3 = new Float32Array([0,1,0]);
+    const coarsePointer = window.matchMedia('(pointer: coarse)');
+
+    // ---------- Shader helpers ----------
+    function compileShader(type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        const message = gl.getShaderInfoLog(shader) || 'Unknown shader compile error';
+        gl.deleteShader(shader);
+        throw new Error(message);
+      }
+      return shader;
+    }
+
+    function createProgram(vsSource, fsSource) {
+      const program = gl.createProgram();
+      const vs = compileShader(gl.VERTEX_SHADER, vsSource);
+      const fs = compileShader(gl.FRAGMENT_SHADER, fsSource);
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        const message = gl.getProgramInfoLog(program) || 'Unknown program link error';
+        gl.deleteProgram(program);
+        throw new Error(message);
+      }
+      return program;
+    }
+
+    const backgroundProgram = createProgram(`#version 300 es
+      precision highp float;
+      const vec2 P[3] = vec2[3](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+      void main(){ gl_Position = vec4(P[gl_VertexID], 0.999, 1.0); }
+    `, `#version 300 es
+      precision highp float;
+      uniform vec2 uResolution;
+      uniform float uTime;
+      out vec4 outColor;
+      float hash21(vec2 p){
+        p = fract(p * vec2(123.34, 345.45));
+        p += dot(p, p + 34.345);
+        return fract(p.x * p.y);
+      }
+      void main(){
+        vec2 uv = (2.0 * gl_FragCoord.xy - uResolution.xy) / min(uResolution.x, uResolution.y);
+        float r = length(uv);
+        float haze = 0.5 + 0.5 * sin(uv.x * 1.6 + sin(uv.y * 1.9 - uTime * 0.025));
+        haze *= 0.5 + 0.5 * sin(uv.y * 2.2 - uv.x * 0.8 + uTime * 0.018);
+        vec3 deep = vec3(0.012, 0.022, 0.071);
+        vec3 edge = vec3(0.028, 0.052, 0.126);
+        vec3 color = mix(deep, edge, clamp(1.0 - r * 0.38, 0.0, 1.0));
+        color += vec3(0.008, 0.018, 0.042) * haze * exp(-r * 0.48);
+
+        vec2 cell = gl_FragCoord.xy / 72.0;
+        vec2 id = floor(cell);
+        vec2 gv = fract(cell) - 0.5;
+        vec2 jitter = vec2(hash21(id + 2.1), hash21(id + 7.7)) - 0.5;
+        float h = hash21(id);
+        float star = smoothstep(0.065, 0.0, length(gv - jitter * 0.62)) * step(0.955, h);
+        color += star * mix(vec3(0.28,0.55,1.0), vec3(0.85,0.95,1.0), h) * (0.35 + 0.65 * h);
+
+        float ringPhase = abs(fract(log2(r + 0.18) * 2.0 - uTime * 0.008) - 0.5);
+        float rings = exp(-ringPhase * 48.0) * smoothstep(1.7, 0.15, r) * 0.018;
+        color += vec3(0.12, 0.28, 0.48) * rings;
+        outColor = vec4(color, 1.0);
+      }
+    `);
+
+    const edgeProgram = createProgram(`#version 300 es
+      precision highp float;
+      layout(location=0) in vec2 aCorner;
+      layout(location=1) in vec3 aStart;
+      layout(location=2) in vec3 aEnd;
+      layout(location=3) in vec3 aColor0;
+      layout(location=4) in vec3 aColor1;
+      layout(location=5) in float aEmphasis;
+      uniform mat4 uViewProj;
+      uniform vec2 uResolution;
+      uniform float uThickness;
+      out vec3 vColor;
+      out float vSide;
+      void main(){
+        vec4 c0 = uViewProj * vec4(aStart, 1.0);
+        vec4 c1 = uViewProj * vec4(aEnd, 1.0);
+        vec2 p0 = c0.xy / max(c0.w, 0.0001);
+        vec2 p1 = c1.xy / max(c1.w, 0.0001);
+        vec2 s0 = (p0 * 0.5 + 0.5) * uResolution;
+        vec2 s1 = (p1 * 0.5 + 0.5) * uResolution;
+        vec2 delta = s1 - s0;
+        float len = max(length(delta), 0.001);
+        vec2 normalPx = vec2(-delta.y, delta.x) / len;
+        float thickness = uThickness * mix(1.0, 1.42, clamp(aEmphasis, 0.0, 1.0));
+        vec2 offsetNdc = normalPx * thickness * 2.0 / uResolution;
+        vec4 c = mix(c0, c1, aCorner.x);
+        c.xy += offsetNdc * c.w * aCorner.y;
+        gl_Position = c;
+        vec3 base = mix(aColor0, aColor1, aCorner.x);
+        vColor = mix(base, vec3(1.0, 0.94, 0.76), clamp(aEmphasis, 0.0, 1.0) * 0.58);
+        vSide = aCorner.y;
+      }
+    `, `#version 300 es
+      precision highp float;
+      in vec3 vColor;
+      in float vSide;
+      uniform float uAlpha;
+      uniform float uBrightness;
+      out vec4 outColor;
+      void main(){
+        float aa = 1.0 - smoothstep(0.72, 1.0, abs(vSide));
+        outColor = vec4(vColor * uBrightness, uAlpha * aa);
+      }
+    `);
+
+    const pointProgram = createProgram(`#version 300 es
+      precision highp float;
+      layout(location=0) in vec3 aPosition;
+      layout(location=1) in vec3 aColor;
+      layout(location=2) in float aScale;
+      layout(location=3) in float aEmphasis;
+      uniform mat4 uViewProj;
+      uniform float uPointSize;
+      uniform float uPixelRatio;
+      out vec3 vColor;
+      out float vEmphasis;
+      void main(){
+        vec4 c = uViewProj * vec4(aPosition, 1.0);
+        gl_Position = c;
+        float depthScale = clamp(8.0 / max(c.w, 0.001), 0.62, 1.42);
+        gl_PointSize = uPointSize * uPixelRatio * aScale * depthScale * mix(1.0, 1.35, aEmphasis);
+        vColor = mix(aColor, vec3(1.0, 0.97, 0.82), aEmphasis * 0.62);
+        vEmphasis = aEmphasis;
+      }
+    `, `#version 300 es
+      precision highp float;
+      in vec3 vColor;
+      in float vEmphasis;
+      uniform float uAlpha;
+      uniform float uCore;
+      out vec4 outColor;
+      void main(){
+        vec2 p = gl_PointCoord * 2.0 - 1.0;
+        float r = length(p);
+        if (r > 1.0) discard;
+        float soft = 1.0 - smoothstep(0.48, 1.0, r);
+        float core = 1.0 - smoothstep(0.0, 0.48, r);
+        vec3 color = vColor * (1.0 + core * uCore + vEmphasis * 0.22);
+        outColor = vec4(color, uAlpha * soft);
+      }
+    `);
+
+    const faceProgram = createProgram(`#version 300 es
+      precision highp float;
+      layout(location=0) in vec3 aPosition;
+      layout(location=1) in vec3 aColor;
+      uniform mat4 uViewProj;
+      out vec3 vWorld;
+      out vec3 vColor;
+      void main(){
+        vWorld = aPosition;
+        vColor = aColor;
+        gl_Position = uViewProj * vec4(aPosition, 1.0);
+      }
+    `, `#version 300 es
+      precision highp float;
+      in vec3 vWorld;
+      in vec3 vColor;
+      uniform vec3 uCamera;
+      uniform float uAlpha;
+      out vec4 outColor;
+      void main(){
+        vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+        vec3 viewDir = normalize(uCamera - vWorld);
+        float fresnel = pow(1.0 - abs(dot(n, viewDir)), 2.1);
+        float light = 0.3 + 0.7 * abs(dot(n, normalize(vec3(0.42, 0.78, 0.52))));
+        float alpha = uAlpha * (0.22 + 0.78 * fresnel);
+        vec3 color = vColor * (0.48 + 0.52 * light) + fresnel * vec3(0.12, 0.24, 0.34);
+        outColor = vec4(color, alpha);
+      }
+    `);
+
+    const emptyVAO = gl.createVertexArray();
+
+    // ---------- Edge instancing buffers ----------
+    const edgeVAO = gl.createVertexArray();
+    gl.bindVertexArray(edgeVAO);
+    const edgeCornerBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, edgeCornerBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,-1, 0,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    const edgeDataBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, edgeDataBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, edgeInstanceData.byteLength, gl.DYNAMIC_DRAW);
+    const edgeStride = 13 * 4;
+    const edgeAttrs = [
+      [1,3,0], [2,3,3*4], [3,3,6*4], [4,3,9*4], [5,1,12*4]
+    ];
+    for (const [loc,size,offset] of edgeAttrs) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, edgeStride, offset);
+      gl.vertexAttribDivisor(loc, 1);
+    }
+
+    // ---------- Point buffers ----------
+    const pointVAO = gl.createVertexArray();
+    gl.bindVertexArray(pointVAO);
+    const pointBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pointBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, pointData.byteLength, gl.DYNAMIC_DRAW);
+    const pointStride = 8 * 4;
+    const pointAttrs = [[0,3,0],[1,3,3*4],[2,1,6*4],[3,1,7*4]];
+    for (const [loc,size,offset] of pointAttrs) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, pointStride, offset);
+    }
+
+    // ---------- Face buffers ----------
+    const faceVAO = gl.createVertexArray();
+    gl.bindVertexArray(faceVAO);
+    const faceBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, faceBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, faceData.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 6*4, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 6*4, 3*4);
+    gl.bindVertexArray(null);
+
+    const uniforms = {
+      bgResolution: gl.getUniformLocation(backgroundProgram, 'uResolution'),
+      bgTime: gl.getUniformLocation(backgroundProgram, 'uTime'),
+      edgeVP: gl.getUniformLocation(edgeProgram, 'uViewProj'),
+      edgeResolution: gl.getUniformLocation(edgeProgram, 'uResolution'),
+      edgeThickness: gl.getUniformLocation(edgeProgram, 'uThickness'),
+      edgeAlpha: gl.getUniformLocation(edgeProgram, 'uAlpha'),
+      edgeBrightness: gl.getUniformLocation(edgeProgram, 'uBrightness'),
+      pointVP: gl.getUniformLocation(pointProgram, 'uViewProj'),
+      pointSize: gl.getUniformLocation(pointProgram, 'uPointSize'),
+      pointPixelRatio: gl.getUniformLocation(pointProgram, 'uPixelRatio'),
+      pointAlpha: gl.getUniformLocation(pointProgram, 'uAlpha'),
+      pointCore: gl.getUniformLocation(pointProgram, 'uCore'),
+      faceVP: gl.getUniformLocation(faceProgram, 'uViewProj'),
+      faceCamera: gl.getUniformLocation(faceProgram, 'uCamera'),
+      faceAlpha: gl.getUniformLocation(faceProgram, 'uAlpha')
+    };
+
+    // ---------- Matrix math ----------
+    const projectionMatrix = new Float32Array(16);
+    const viewMatrix = new Float32Array(16);
+    const viewProjMatrix = new Float32Array(16);
+    const eye = new Float32Array(3);
+
+    function mat4Perspective(out, fovy, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovy / 2);
+      out.fill(0);
+      out[0] = f / aspect;
+      out[5] = f;
+      out[10] = (far + near) / (near - far);
+      out[11] = -1;
+      out[14] = (2 * far * near) / (near - far);
+      return out;
+    }
+
+    function mat4LookAt(out, e, center, up) {
+      let zx = e[0] - center[0], zy = e[1] - center[1], zz = e[2] - center[2];
+      let len = Math.hypot(zx, zy, zz) || 1;
+      zx /= len; zy /= len; zz /= len;
+      let xx = up[1] * zz - up[2] * zy;
+      let xy = up[2] * zx - up[0] * zz;
+      let xz = up[0] * zy - up[1] * zx;
+      len = Math.hypot(xx, xy, xz) || 1;
+      xx /= len; xy /= len; xz /= len;
+      const yx = zy * xz - zz * xy;
+      const yy = zz * xx - zx * xz;
+      const yz = zx * xy - zy * xx;
+      out[0]=xx; out[1]=yx; out[2]=zx; out[3]=0;
+      out[4]=xy; out[5]=yy; out[6]=zy; out[7]=0;
+      out[8]=xz; out[9]=yz; out[10]=zz; out[11]=0;
+      out[12]=-(xx*e[0]+xy*e[1]+xz*e[2]);
+      out[13]=-(yx*e[0]+yy*e[1]+yz*e[2]);
+      out[14]=-(zx*e[0]+zy*e[1]+zz*e[2]);
+      out[15]=1;
+      return out;
+    }
+
+    function mat4Multiply(out, a, b) {
+      for (let c = 0; c < 4; c++) {
+        const b0=b[c*4], b1=b[c*4+1], b2=b[c*4+2], b3=b[c*4+3];
+        out[c*4]   = a[0]*b0 + a[4]*b1 + a[8]*b2 + a[12]*b3;
+        out[c*4+1] = a[1]*b0 + a[5]*b1 + a[9]*b2 + a[13]*b3;
+        out[c*4+2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
+        out[c*4+3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+      }
+      return out;
+    }
+
+    function transformClip(m, x, y, z, out, offset=0) {
+      out[offset]   = m[0]*x + m[4]*y + m[8]*z + m[12];
+      out[offset+1] = m[1]*x + m[5]*y + m[9]*z + m[13];
+      out[offset+2] = m[3]*x + m[7]*y + m[11]*z + m[15]; // clip W
+    }
+
+    // ---------- 4D math ----------
+    function updateRotationTrig() {
+      for (let i=0; i<PLANE_KEYS.length; i++) {
+        const angle = state.angles[PLANE_KEYS[i]];
+        rotationCos[i] = Math.cos(angle);
+        rotationSin[i] = Math.sin(angle);
+      }
+    }
+
+    function rotate4Components(x, y, z, w, out, offset) {
+      let a, b, c, s;
+      c=rotationCos[0]; s=rotationSin[0]; a=x*c-y*s; b=x*s+y*c; x=a; y=b;
+      c=rotationCos[1]; s=rotationSin[1]; a=x*c-z*s; b=x*s+z*c; x=a; z=b;
+      c=rotationCos[2]; s=rotationSin[2]; a=x*c-w*s; b=x*s+w*c; x=a; w=b;
+      c=rotationCos[3]; s=rotationSin[3]; a=y*c-z*s; b=y*s+z*c; y=a; z=b;
+      c=rotationCos[4]; s=rotationSin[4]; a=y*c-w*s; b=y*s+w*c; y=a; w=b;
+      c=rotationCos[5]; s=rotationSin[5]; a=z*c-w*s; b=z*s+w*c; z=a; w=b;
+      out[offset]=x; out[offset+1]=y; out[offset+2]=z; out[offset+3]=w;
+    }
+
+    function project4To3(x, y, z, w, out, offset) {
+      const factor = state.projection === 'perspective' ? state.d4 / (state.d4 - w) : 1.0;
+      const scale = 1.12;
+      out[offset] = x * factor * scale;
+      out[offset+1] = y * factor * scale;
+      out[offset+2] = z * factor * scale;
+    }
+
+    function colorForW(w, out, offset) {
+      const t = Math.max(0, Math.min(1, (w + 2) * 0.25));
+      let a, b, u;
+      if (t < 0.5) { a = COLORS.cyan; b = COLORS.lime; u = t * 2; }
+      else { a = COLORS.lime; b = COLORS.magenta; u = (t - 0.5) * 2; }
+      out[offset] = a[0] + (b[0]-a[0])*u;
+      out[offset+1] = a[1] + (b[1]-a[1])*u;
+      out[offset+2] = a[2] + (b[2]-a[2])*u;
+    }
+
+    function vertexInHighlightedCell(index) {
+      if (!state.highlightedCell) return false;
+      const [dim, sign] = state.highlightedCell;
+      return baseVertices[index*4 + dim] === sign;
+    }
+
+    function updateGeometry() {
+      for (let i = 0; i < 16; i++) {
+        const s = i*4, p = i*3;
+        rotate4Components(baseVertices[s], baseVertices[s+1], baseVertices[s+2], baseVertices[s+3], rotated4, s);
+        project4To3(rotated4[s], rotated4[s+1], rotated4[s+2], rotated4[s+3], projected3, p);
+        colorForW(rotated4[s+3], vertexColors, p);
+      }
+
+      let edgeCount = 0;
+      let eo = 0;
+      for (let e = 0; e < edges.length; e++) {
+        const [a,b] = edges[e];
+        const ap=a*3, bp=b*3;
+        const incidentHover = state.hoveredVertex === a || state.hoveredVertex === b;
+        const cellEdge = vertexInHighlightedCell(a) && vertexInHighlightedCell(b);
+        edgeInstanceData[eo++] = projected3[ap]; edgeInstanceData[eo++] = projected3[ap+1]; edgeInstanceData[eo++] = projected3[ap+2];
+        edgeInstanceData[eo++] = projected3[bp]; edgeInstanceData[eo++] = projected3[bp+1]; edgeInstanceData[eo++] = projected3[bp+2];
+        edgeInstanceData[eo++] = vertexColors[ap]; edgeInstanceData[eo++] = vertexColors[ap+1]; edgeInstanceData[eo++] = vertexColors[ap+2];
+        edgeInstanceData[eo++] = vertexColors[bp]; edgeInstanceData[eo++] = vertexColors[bp+1]; edgeInstanceData[eo++] = vertexColors[bp+2];
+        edgeInstanceData[eo++] = incidentHover ? 1 : (cellEdge ? 0.82 : 0);
+        edgeCount++;
+      }
+
+      if (state.showSlice) {
+        for (let i=0;i<8;i++) {
+          const x=(i&1)?1:-1, y=(i&2)?1:-1, z=(i&4)?1:-1;
+          rotate4Components(x,y,z,state.sliceW,sliceRotated4,i*4);
+          const s=i*4,p=i*3;
+          project4To3(sliceRotated4[s],sliceRotated4[s+1],sliceRotated4[s+2],sliceRotated4[s+3],sliceProjected3,p);
+        }
+        for (let e=0;e<sliceEdges.length;e++) {
+          const [a,b]=sliceEdges[e], ap=a*3,bp=b*3;
+          edgeInstanceData[eo++]=sliceProjected3[ap]; edgeInstanceData[eo++]=sliceProjected3[ap+1]; edgeInstanceData[eo++]=sliceProjected3[ap+2];
+          edgeInstanceData[eo++]=sliceProjected3[bp]; edgeInstanceData[eo++]=sliceProjected3[bp+1]; edgeInstanceData[eo++]=sliceProjected3[bp+2];
+          edgeInstanceData[eo++]=COLORS.slice[0]; edgeInstanceData[eo++]=COLORS.slice[1]; edgeInstanceData[eo++]=COLORS.slice[2];
+          edgeInstanceData[eo++]=COLORS.slice[0]; edgeInstanceData[eo++]=COLORS.slice[1]; edgeInstanceData[eo++]=COLORS.slice[2];
+          edgeInstanceData[eo++]=1;
+          edgeCount++;
+        }
+      }
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, edgeDataBuffer);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, edgeInstanceData.subarray(0, edgeCount*13));
+
+      let pointCount=0, po=0;
+      for (let i=0;i<16;i++) {
+        const p=i*3;
+        pointData[po++]=projected3[p]; pointData[po++]=projected3[p+1]; pointData[po++]=projected3[p+2];
+        pointData[po++]=vertexColors[p]; pointData[po++]=vertexColors[p+1]; pointData[po++]=vertexColors[p+2];
+        pointData[po++]=1;
+        pointData[po++]=state.hoveredVertex===i ? 1 : (vertexInHighlightedCell(i) ? .78 : 0);
+        pointCount++;
+      }
+      if (state.showSlice) {
+        for (let i=0;i<8;i++) {
+          const p=i*3;
+          pointData[po++]=sliceProjected3[p]; pointData[po++]=sliceProjected3[p+1]; pointData[po++]=sliceProjected3[p+2];
+          pointData[po++]=COLORS.slice[0]; pointData[po++]=COLORS.slice[1]; pointData[po++]=COLORS.slice[2];
+          pointData[po++]=.72; pointData[po++]=.5;
+          pointCount++;
+        }
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, pointBuffer);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, pointData.subarray(0, pointCount*8));
+
+      if (state.showFaces) {
+        let fo=0;
+        const triOrder=[0,1,2,0,2,3];
+        for (let f=0;f<faces.length;f++) {
+          const ids=faces[f];
+          const cellFace = state.highlightedCell && ids.every(vertexInHighlightedCell);
+          for (let t=0;t<6;t++) {
+            const id=ids[triOrder[t]], p=id*3;
+            faceData[fo++]=projected3[p]; faceData[fo++]=projected3[p+1]; faceData[fo++]=projected3[p+2];
+            if (cellFace) {
+              faceData[fo++]=COLORS.highlight[0]; faceData[fo++]=COLORS.highlight[1]; faceData[fo++]=COLORS.highlight[2];
+            } else {
+              faceData[fo++]=vertexColors[p]; faceData[fo++]=vertexColors[p+1]; faceData[fo++]=vertexColors[p+2];
+            }
+          }
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, faceBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, faceData);
+      }
+
+      return { edgeCount, pointCount };
+    }
+
+    // ---------- UI setup ----------
+    const planeControls = document.getElementById('planeControls');
+    for (const key of PLANE_KEYS) {
+      const row = document.createElement('div');
+      row.className = 'control-row';
+      row.innerHTML = `<button class="plane-label" data-stop-plane="${key}" title="Stop ${key.toUpperCase()} rotation">${key.toUpperCase()}</button>
+        <input type="range" min="-40" max="40" step="0.1" value="${state.speeds[key]}" data-plane="${key}" aria-label="${key.toUpperCase()} angular velocity">
+        <span class="value" data-plane-value="${key}">${state.speeds[key].toFixed(1)}°/s</span>`;
+      planeControls.appendChild(row);
+    }
+
+    function syncPlaneControls() {
+      for (const key of PLANE_KEYS) {
+        const input = document.querySelector(`[data-plane="${key}"]`);
+        const value = document.querySelector(`[data-plane-value="${key}"]`);
+        input.value = state.speeds[key];
+        value.textContent = `${state.speeds[key].toFixed(1)}°/s`;
+      }
+      const angle = ((state.angles[state.scrubPlane] / DEG) % 360 + 360) % 360;
+      document.getElementById('angleScrub').value = angle;
+      document.getElementById('angleScrubValue').textContent = `${angle.toFixed(1)}°`;
+    }
+
+    planeControls.addEventListener('input', (event) => {
+      const key = event.target.dataset.plane;
+      if (!key) return;
+      state.speeds[key] = Number(event.target.value);
+      document.querySelector(`[data-plane-value="${key}"]`).textContent = `${state.speeds[key].toFixed(1)}°/s`;
+      state.activePreset = 'custom';
+      updateLegend();
+    });
+    planeControls.addEventListener('click', (event) => {
+      const key = event.target.dataset.stopPlane;
+      if (!key) return;
+      state.speeds[key] = 0;
+      syncPlaneControls();
+      state.activePreset = 'custom';
+      updateLegend();
+    });
+
+    const presetData = {
+      classic: {
+        angles:{xy:.18,xz:-.08,xw:.62,yz:.12,yw:-.43,zw:.28},
+        speeds:{xy:0,xz:0,xw:0,yz:0,yw:0,zw:0},
+        title:'Cube within cube',
+        copy:'This familiar silhouette is a 4D perspective projection. The apparent inner and outer cubes are not smaller and larger objects in 4D.'
+      },
+      isoclinic: {
+        angles:{xy:.1,xz:-.2,xw:.38,yz:.38,yw:-.12,zw:.2},
+        speeds:{xy:0,xz:0,xw:18,yz:18,yw:0,zw:0},
+        title:'Isoclinic spin',
+        copy:'XW and YZ rotate at equal rates in orthogonal planes. Isoclinic rotations are uniquely four-dimensional and move every direction through the same angle.'
+      },
+      single: {
+        angles:{xy:.1,xz:-.08,xw:0,yz:.12,yw:0,zw:0},
+        speeds:{xy:0,xz:0,xw:22,yz:0,yw:0,zw:0},
+        title:'Pure XW rotation',
+        copy:'Only the XW plane moves. Watch W-depth continuously trade places with the visible X direction.'
+      },
+      six: {
+        angles:{xy:.22,xz:-.12,xw:.66,yz:.18,yw:-.46,zw:.31},
+        speeds:{xy:4,xz:-2,xw:14,yz:-4,yw:9,zw:6},
+        title:'Six-plane drift',
+        copy:'All six independent 4D rotation planes are active. The object remains rigid even when its 3D projection appears to fold through itself.'
+      }
+    };
+
+    function applyPreset(name) {
+      const p = presetData[name];
+      if (!p) return;
+      Object.assign(state.angles, p.angles);
+      Object.assign(state.speeds, p.speeds);
+      state.activePreset = name;
+      state.paused = name === 'classic';
+      syncPlayButton();
+      syncPlaneControls();
+      updateLegend();
+    }
+
+    document.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click', () => applyPreset(button.dataset.preset)));
+
+    document.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === button));
+      document.querySelectorAll('.tab-page').forEach(page => page.classList.toggle('active', page.id === `tab-${button.dataset.tab}`));
+    }));
+
+    const playBtn = document.getElementById('playBtn');
+    function syncPlayButton() {
+      playBtn.textContent = state.paused ? '▶' : 'Ⅱ';
+      playBtn.classList.toggle('active', !state.paused);
+      playBtn.setAttribute('aria-label', state.paused ? 'Play animation' : 'Pause animation');
+    }
+    function togglePause() { state.paused = !state.paused; syncPlayButton(); }
+    playBtn.addEventListener('click', togglePause);
+
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    document.getElementById('panelBtn').addEventListener('click', () => document.getElementById('panel').classList.toggle('hidden'));
+    document.getElementById('fullscreenBtn').addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (_) {}
+    });
+
+    document.getElementById('scrubPlane').addEventListener('change', event => {
+      state.scrubPlane = event.target.value;
+      syncPlaneControls();
+    });
+    document.getElementById('angleScrub').addEventListener('input', event => {
+      state.angles[state.scrubPlane] = Number(event.target.value) * DEG;
+      state.paused = true;
+      state.activePreset = 'custom';
+      syncPlayButton();
+      document.getElementById('angleScrubValue').textContent = `${Number(event.target.value).toFixed(1)}°`;
+      updateLegend();
+    });
+
+    document.getElementById('facesToggle').addEventListener('change', event => { state.showFaces = event.target.checked; });
+    document.getElementById('sliceToggle').addEventListener('change', event => { state.showSlice = event.target.checked; updatePerformancePanel(); });
+    document.getElementById('sliceRange').addEventListener('input', event => {
+      state.sliceW = Number(event.target.value);
+      state.showSlice = true;
+      document.getElementById('sliceToggle').checked = true;
+      document.getElementById('sliceValue').textContent = state.sliceW.toFixed(2);
+      updatePerformancePanel();
+    });
+    document.getElementById('hoverToggle').addEventListener('change', event => {
+      state.showHover = event.target.checked;
+      if (!state.showHover) hideTooltip();
+    });
+    document.getElementById('cellSelect').addEventListener('change', event => {
+      if (event.target.value === 'none') state.highlightedCell = null;
+      else {
+        const [d,s] = event.target.value.split(',').map(Number);
+        state.highlightedCell = [d,s];
+      }
+    });
+    document.getElementById('projectionMode').addEventListener('change', event => { state.projection = event.target.value; updateLegend(); });
+    document.getElementById('d4Range').addEventListener('input', event => { state.d4 = Number(event.target.value); document.getElementById('d4Value').textContent = state.d4.toFixed(2); });
+    document.getElementById('fovRange').addEventListener('input', event => { state.fov = Number(event.target.value); document.getElementById('fovValue').textContent = `${state.fov.toFixed(0)}°`; });
+    document.getElementById('zoomRange').addEventListener('input', event => { state.radius = Number(event.target.value); document.getElementById('zoomValue').textContent = state.radius.toFixed(2); });
+    document.getElementById('qualityMode').addEventListener('change', event => {
+      state.qualityMode = event.target.value;
+      if (state.qualityMode === 'efficient') state.renderScale = Math.min(window.devicePixelRatio || 1, 1.0);
+      else if (state.qualityMode === 'high') state.renderScale = Math.min(window.devicePixelRatio || 1, 2.0);
+      else state.renderScale = Math.min(window.devicePixelRatio || 1, 1.5);
+      resize(true);
+    });
+
+    function resetAll() {
+      state.yaw=.72; state.pitch=.31; state.radius=8.2; state.d4=3.6; state.fov=45;
+      state.projection='perspective'; state.showFaces=true; state.showSlice=false; state.sliceW=0; state.highlightedCell=null;
+      document.getElementById('projectionMode').value='perspective';
+      document.getElementById('facesToggle').checked=true;
+      document.getElementById('sliceToggle').checked=false;
+      document.getElementById('sliceRange').value=0;
+      document.getElementById('sliceValue').textContent='0.00';
+      document.getElementById('d4Range').value=3.6;
+      document.getElementById('d4Value').textContent='3.60';
+      document.getElementById('fovRange').value=45;
+      document.getElementById('fovValue').textContent='45°';
+      document.getElementById('zoomRange').value=8.2;
+      document.getElementById('zoomValue').textContent='8.20';
+      document.getElementById('cellSelect').value='none';
+      applyPreset('six');
+      closeTour(false);
+      updatePerformancePanel();
+    }
+
+    function updateLegend() {
+      const preset = presetData[state.activePreset];
+      document.getElementById('legendTitle').textContent = preset ? preset.title : 'Custom rotation';
+      document.getElementById('legendCopy').textContent = preset ? preset.copy : 'The six plane velocities are independently controlled. The 4D edge lengths remain invariant under every rotation.';
+      document.getElementById('legendProjection').textContent = state.projection === 'perspective' ? '4D perspective' : '4D orthographic';
+    }
+
+    // ---------- Guided tour ----------
+    const tourSteps = [
+      {
+        title:'A cube is only the beginning',
+        body:'A tesseract is the four-dimensional analogue of a cube. It has 16 vertices, 32 edges, 24 square faces and 8 cubic boundary cells. The familiar “cube inside a cube” is only one projection.',
+        apply(){ applyPreset('classic'); state.showFaces=true; state.showSlice=false; document.getElementById('facesToggle').checked=true; document.getElementById('sliceToggle').checked=false; }
+      },
+      {
+        title:'Rotation happens in planes',
+        body:'In 3D we name rotation by an axis. More fundamentally, rotation acts in a plane. Four dimensions contain six independent planes. Here only XW rotates, making hidden W-depth flow into visible X.',
+        apply(){ applyPreset('single'); state.paused=false; syncPlayButton(); }
+      },
+      {
+        title:'A uniquely 4D isoclinic rotation',
+        body:'The XW and YZ planes now rotate at equal rates. Every direction turns through the same angle—behavior with no direct 3D equivalent.',
+        apply(){ applyPreset('isoclinic'); state.paused=false; syncPlayButton(); }
+      },
+      {
+        title:'Cut the tesseract with a 3D plane',
+        body:'The cyan object is the exact cross-section w = 0. It is an ordinary cube embedded through the tesseract’s center, then carried through the same 4D rotation and projection.',
+        apply(){ applyPreset('six'); state.showSlice=true; state.sliceW=0; document.getElementById('sliceToggle').checked=true; document.getElementById('sliceRange').value=0; document.getElementById('sliceValue').textContent='0.00'; updatePerformancePanel(); }
+      },
+      {
+        title:'Projection is not deformation',
+        body:'The tesseract is rigid in 4D. Apparent stretching, intersections and nested volumes arise from perspective projection, just as a 3D cube can look trapezoidal in a photograph. Change d₄ in the Projection tab to alter only the lens.',
+        apply(){ state.showSlice=false; document.getElementById('sliceToggle').checked=false; applyPreset('six'); state.paused=false; syncPlayButton(); updatePerformancePanel(); }
+      }
+    ];
+
+    function openTour() {
+      if (state.tourStep < 0) {
+        state.tourRestore = {
+          paused:state.paused, showFaces:state.showFaces, showSlice:state.showSlice, sliceW:state.sliceW,
+          projection:state.projection, d4:state.d4, angles:{...state.angles}, speeds:{...state.speeds}, activePreset:state.activePreset
+        };
+        state.tourStep=0;
+      }
+      document.getElementById('coach').classList.add('visible');
+      applyTourStep();
+    }
+    function applyTourStep() {
+      const step=tourSteps[state.tourStep];
+      step.apply();
+      document.getElementById('coachStep').textContent=`Step ${state.tourStep+1} of ${tourSteps.length}`;
+      document.getElementById('coachTitle').textContent=step.title;
+      document.getElementById('coachBody').textContent=step.body;
+      document.getElementById('coachPrev').disabled=state.tourStep===0;
+      document.getElementById('coachNext').textContent=state.tourStep===tourSteps.length-1?'Finish':'Next';
+    }
+    function closeTour(restore=true) {
+      document.getElementById('coach').classList.remove('visible');
+      if (restore && state.tourRestore) {
+        const r=state.tourRestore;
+        state.paused=r.paused; state.showFaces=r.showFaces; state.showSlice=r.showSlice; state.sliceW=r.sliceW;
+        state.projection=r.projection; state.d4=r.d4; state.activePreset=r.activePreset;
+        Object.assign(state.angles,r.angles); Object.assign(state.speeds,r.speeds);
+        document.getElementById('facesToggle').checked=state.showFaces;
+        document.getElementById('sliceToggle').checked=state.showSlice;
+        document.getElementById('projectionMode').value=state.projection;
+        document.getElementById('d4Range').value=state.d4;
+        document.getElementById('d4Value').textContent=state.d4.toFixed(2);
+        syncPlayButton(); syncPlaneControls(); updateLegend(); updatePerformancePanel();
+      }
+      state.tourStep=-1; state.tourRestore=null;
+    }
+    document.getElementById('tourBtn').addEventListener('click', openTour);
+    document.getElementById('coachClose').addEventListener('click', () => closeTour(true));
+    document.getElementById('coachPrev').addEventListener('click', () => { if (state.tourStep>0){ state.tourStep--; applyTourStep(); } });
+    document.getElementById('coachNext').addEventListener('click', () => {
+      if (state.tourStep < tourSteps.length-1) { state.tourStep++; applyTourStep(); }
+      else closeTour(false);
+    });
+
+    // ---------- Pointer orbit, pinch and hover ----------
+    const pointers = new Map();
+    let lastPointerX=0, lastPointerY=0, pinchDistance=0;
+    const pointerState = { x:0, y:0, inside:false, dragging:false };
+
+    canvas.addEventListener('pointerdown', event => {
+      pointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
+      canvas.setPointerCapture(event.pointerId);
+      pointerState.dragging=true;
+      canvas.classList.add('dragging');
+      lastPointerX=event.clientX; lastPointerY=event.clientY;
+      if (pointers.size===2) {
+        const arr=[...pointers.values()];
+        pinchDistance=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);
+      }
+    });
+    canvas.addEventListener('pointermove', event => {
+      pointerState.x=event.clientX; pointerState.y=event.clientY; pointerState.inside=true;
+      if (!pointers.has(event.pointerId)) return;
+      const prior=pointers.get(event.pointerId);
+      pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if (pointers.size===1) {
+        const dx=event.clientX-prior.x, dy=event.clientY-prior.y;
+        state.yaw -= dx*.006;
+        state.pitch = Math.max(-1.42,Math.min(1.42,state.pitch-dy*.006));
+      } else if (pointers.size===2) {
+        const arr=[...pointers.values()];
+        const dist=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);
+        if (pinchDistance>0) state.radius=Math.max(4,Math.min(15,state.radius*(pinchDistance/dist)));
+        pinchDistance=dist;
+        document.getElementById('zoomRange').value=state.radius;
+        document.getElementById('zoomValue').textContent=state.radius.toFixed(2);
+      }
+      lastPointerX=event.clientX; lastPointerY=event.clientY;
+    });
+    function endPointer(event) {
+      pointers.delete(event.pointerId);
+      if (!pointers.size) { pointerState.dragging=false; canvas.classList.remove('dragging'); pinchDistance=0; }
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+    canvas.addEventListener('pointerleave', () => { pointerState.inside=false; if (!pointerState.dragging) hideTooltip(); });
+    canvas.addEventListener('wheel', event => {
+      event.preventDefault();
+      state.radius=Math.max(4,Math.min(15,state.radius*Math.exp(event.deltaY*.001)));
+      document.getElementById('zoomRange').value=state.radius;
+      document.getElementById('zoomValue').textContent=state.radius.toFixed(2);
+    }, {passive:false});
+
+    document.addEventListener('keydown', event => {
+      if (event.target.matches('input,select,button')) return;
+      if (event.code==='Space') { event.preventDefault(); togglePause(); }
+      else if (event.key.toLowerCase()==='r') resetAll();
+      else if (event.key.toLowerCase()==='f') { state.showFaces=!state.showFaces; document.getElementById('facesToggle').checked=state.showFaces; }
+      else if (event.key.toLowerCase()==='t') openTour();
+    });
+
+    // ---------- Tooltip and basis compass ----------
+    const tooltip=document.getElementById('tooltip');
+    function hideTooltip(){
+      if (state.hoveredVertex !== -1 || tooltip.classList.contains('visible')) {
+        state.hoveredVertex=-1;
+        tooltip.classList.remove('visible');
+      }
+    }
+    function updateHover() {
+      if (!state.showHover || !pointerState.inside || pointerState.dragging || pointers.size || coarsePointer.matches) {
+        if (!pointerState.dragging) hideTooltip();
+        return;
+      }
+      const rect=canvas.getBoundingClientRect();
+      let best=-1, bestD=24*24;
+      for (let i=0;i<16;i++) {
+        const p=i*3;
+        transformClip(viewProjMatrix,projected3[p],projected3[p+1],projected3[p+2],screenVertices,p);
+        const w=screenVertices[p+2];
+        if (w<=0) continue;
+        const sx=rect.left+(screenVertices[p]/w*.5+.5)*rect.width;
+        const sy=rect.top+(-screenVertices[p+1]/w*.5+.5)*rect.height;
+        const dx=sx-pointerState.x,dy=sy-pointerState.y,d=dx*dx+dy*dy;
+        if (d<bestD){bestD=d;best=i;}
+      }
+      if (best<0){hideTooltip();return;}
+      state.hoveredVertex=best;
+      const o=best*4;
+      const signs=[];
+      for(let d=0;d<4;d++) signs.push(baseVertices[o+d]>0?'+1':'−1');
+      document.getElementById('tooltipTitle').textContent=`Vertex ${best.toString(2).padStart(4,'0')}`;
+      document.getElementById('tooltipCoords').textContent=`(x,y,z,w) = (${signs.join(', ')})`;
+      document.getElementById('tooltipMeta').textContent=`Rotated W = ${rotated4[o+3].toFixed(3)} · incident edges = 4`;
+      tooltip.style.left=`${Math.min(pointerState.x,window.innerWidth-295)}px`;
+      tooltip.style.top=`${Math.min(pointerState.y,window.innerHeight-130)}px`;
+      tooltip.classList.add('visible');
+    }
+
+    const basisEls = ['x','y','z','w'].map(k => ({line:document.getElementById(`axis-${k}`),label:document.getElementById(`label-${k}`)}));
+    function updateBasisCompass() {
+      rotate4Components(0,0,0,0,basisRotated,0);
+      project4To3(0,0,0,0,basisProjected,0);
+      for(let d=0;d<4;d++){
+        basisVector4.fill(0); basisVector4[d]=1;
+        rotate4Components(basisVector4[0],basisVector4[1],basisVector4[2],basisVector4[3],basisRotated,(d+1)*4);
+        const s=(d+1)*4,p=(d+1)*3;
+        project4To3(basisRotated[s],basisRotated[s+1],basisRotated[s+2],basisRotated[s+3],basisProjected,p);
+      }
+      const centerX=80, centerY=70;
+      transformClip(viewProjMatrix,basisProjected[0],basisProjected[1],basisProjected[2],basisClip0,0);
+      const ox=basisClip0[0]/basisClip0[2], oy=basisClip0[1]/basisClip0[2];
+      for(let d=0;d<4;d++){
+        const p=(d+1)*3;
+        transformClip(viewProjMatrix,basisProjected[p],basisProjected[p+1],basisProjected[p+2],basisClip1,0);
+        const x=basisClip1[0]/basisClip1[2], y=basisClip1[1]/basisClip1[2];
+        let dx=(x-ox)*90, dy=-(y-oy)*90;
+        const len=Math.hypot(dx,dy);
+        const target=Math.max(8,Math.min(48,len));
+        if(len>1e-5){dx=dx/len*target;dy=dy/len*target;}else{dx=0;dy=0;}
+        const x2=centerX+dx,y2=centerY+dy;
+        basisEls[d].line.setAttribute('x2',x2.toFixed(2));basisEls[d].line.setAttribute('y2',y2.toFixed(2));
+        const labelLen=target+8;
+        const lx=len>1e-5?centerX+dx/target*labelLen:centerX;
+        const ly=len>1e-5?centerY+dy/target*labelLen:centerY+10+d*5;
+        basisEls[d].label.setAttribute('x',lx.toFixed(2));basisEls[d].label.setAttribute('y',ly.toFixed(2));
+      }
+    }
+
+    // ---------- Resize and quality governor ----------
+    let resizePending=true;
+    function resize(force=false) {
+      const rect=canvas.getBoundingClientRect();
+      const width=Math.max(1,Math.round(rect.width*state.renderScale));
+      const height=Math.max(1,Math.round(rect.height*state.renderScale));
+      if(force || canvas.width!==width || canvas.height!==height){
+        canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);resizePending=false;
+        const text=`${width}×${height}`;
+        document.getElementById('resolutionTop').textContent=text;
+        document.getElementById('resolutionPanel').textContent=text;
+      }
+    }
+    window.addEventListener('resize',()=>{resizePending=true;});
+    const resizeObserver=new ResizeObserver(()=>{resizePending=true;});
+    resizeObserver.observe(canvas);
+
+    let fps=60, fpsFrames=0, fpsElapsed=0, lowFpsSeconds=0, highFpsSeconds=0;
+    function updateFps(dt) {
+      fpsFrames++;fpsElapsed+=dt;
+      if(fpsElapsed>=.75){
+        fps=fpsFrames/fpsElapsed;fpsFrames=0;fpsElapsed=0;
+        document.getElementById('fpsTop').textContent=Math.round(fps);
+        document.getElementById('fpsPanel').textContent=`${Math.round(fps)} fps`;
+        const dot=document.getElementById('statusDot');
+        dot.style.background=fps>=52?'var(--lime)':fps>=35?'var(--amber)':'var(--danger)';
+        if(state.qualityMode==='auto'){
+          if(fps<48){lowFpsSeconds+=.75;highFpsSeconds=0;}else if(fps>58){highFpsSeconds+=.75;lowFpsSeconds=0;}else{lowFpsSeconds=0;highFpsSeconds=0;}
+          const maxScale=Math.min(window.devicePixelRatio||1,1.65);
+          if(lowFpsSeconds>=1.5 && state.renderScale>.65){state.renderScale=Math.max(.65,state.renderScale-.15);lowFpsSeconds=0;resize(true);}
+          else if(highFpsSeconds>=4.5 && state.renderScale<maxScale){state.renderScale=Math.min(maxScale,state.renderScale+.1);highFpsSeconds=0;resize(true);}
+        }
+      }
+    }
+
+    function updatePerformancePanel() {
+      document.getElementById('drawCallsPanel').textContent=state.showFaces?'6':'5';
+      document.getElementById('vertsPanel').textContent=`16 + ${state.showSlice?8:0} slice`;
+      document.getElementById('edgesPanel').textContent=`32 + ${state.showSlice?12:0} slice`;
+    }
+
+    // ---------- Rendering ----------
+    function updateCamera() {
+      const cp=Math.cos(state.pitch);
+      eye[0]=state.radius*cp*Math.sin(state.yaw);
+      eye[1]=state.radius*Math.sin(state.pitch);
+      eye[2]=state.radius*cp*Math.cos(state.yaw);
+      mat4Perspective(projectionMatrix,state.fov*DEG,canvas.width/canvas.height,.08,80);
+      mat4LookAt(viewMatrix,eye,CENTER3,UP3);
+      mat4Multiply(viewProjMatrix,projectionMatrix,viewMatrix);
+    }
+
+    function drawBackground(time) {
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.bindVertexArray(emptyVAO);
+      gl.useProgram(backgroundProgram);
+      gl.uniform2f(uniforms.bgResolution,canvas.width,canvas.height);
+      gl.uniform1f(uniforms.bgTime,time);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+    }
+
+    function drawFaces() {
+      if(!state.showFaces)return;
+      gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+      gl.disable(gl.CULL_FACE);
+      gl.bindVertexArray(faceVAO);gl.useProgram(faceProgram);
+      gl.uniformMatrix4fv(uniforms.faceVP,false,viewProjMatrix);
+      gl.uniform3fv(uniforms.faceCamera,eye);
+      gl.uniform1f(uniforms.faceAlpha,.072);
+      gl.drawArrays(gl.TRIANGLES,0,24*6);
+    }
+
+    function drawEdges(edgeCount) {
+      gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+      gl.bindVertexArray(edgeVAO);gl.useProgram(edgeProgram);
+      gl.uniformMatrix4fv(uniforms.edgeVP,false,viewProjMatrix);
+      gl.uniform2f(uniforms.edgeResolution,canvas.width,canvas.height);
+
+      gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+      gl.uniform1f(uniforms.edgeThickness,6.6*state.renderScale);
+      gl.uniform1f(uniforms.edgeAlpha,.16);
+      gl.uniform1f(uniforms.edgeBrightness,1.25);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,edgeCount);
+
+      gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1f(uniforms.edgeThickness,1.45*state.renderScale);
+      gl.uniform1f(uniforms.edgeAlpha,.94);
+      gl.uniform1f(uniforms.edgeBrightness,1.08);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,edgeCount);
+    }
+
+    function drawPoints(pointCount) {
+      gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+      gl.bindVertexArray(pointVAO);gl.useProgram(pointProgram);
+      gl.uniformMatrix4fv(uniforms.pointVP,false,viewProjMatrix);
+      gl.uniform1f(uniforms.pointPixelRatio,state.renderScale);
+
+      gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+      gl.uniform1f(uniforms.pointSize,28);
+      gl.uniform1f(uniforms.pointAlpha,.18);
+      gl.uniform1f(uniforms.pointCore,.75);
+      gl.drawArrays(gl.POINTS,0,pointCount);
+
+      gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1f(uniforms.pointSize,9.2);
+      gl.uniform1f(uniforms.pointAlpha,.98);
+      gl.uniform1f(uniforms.pointCore,.7);
+      gl.drawArrays(gl.POINTS,0,pointCount);
+    }
+
+    let previousTime=performance.now();
+    let lastAngleUiUpdate=0;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt=Math.min(.05,(now-previousTime)/1000);previousTime=now;
+      if(resizePending)resize();
+      if(!state.paused){
+        for(const key of PLANE_KEYS) state.angles[key]=(state.angles[key]+state.speeds[key]*DEG*dt)%TAU;
+        if (now-lastAngleUiUpdate > 90) {
+          const scrubAngle=((state.angles[state.scrubPlane]/DEG)%360+360)%360;
+          document.getElementById('angleScrub').value=scrubAngle;
+          document.getElementById('angleScrubValue').textContent=`${scrubAngle.toFixed(1)}°`;
+          lastAngleUiUpdate=now;
+        }
+      }
+      updateRotationTrig();
+      updateCamera();
+      updateHover();
+      const counts=updateGeometry(); // hover emphasis is incorporated after hit testing from prior projection
+      updateBasisCompass();
+
+      gl.clearDepth(1);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      drawBackground(now/1000);
+      drawFaces();
+      drawEdges(counts.edgeCount);
+      drawPoints(counts.pointCount);
+      gl.bindVertexArray(null);
+      updateFps(dt);
+    }
+
+    updateLegend();
+    updatePerformancePanel();
+    syncPlaneControls();
+    syncPlayButton();
+    resize(true);
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

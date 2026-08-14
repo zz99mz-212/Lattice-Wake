@@ -1,0 +1,1 @@
+{"base":"valid-contract.json","mutation":{"path":"jobs.0.dependencies.0","value":"missing-job"},"expected_error":"unknown/self dependency"}

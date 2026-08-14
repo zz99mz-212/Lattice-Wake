@@ -1,0 +1,1 @@
+{"base":"valid-contract.json","mutation":{"path":"jobs.0.candidates.1","copy":"jobs.0.candidates.0"},"expected_error":"duplicate executor candidate"}

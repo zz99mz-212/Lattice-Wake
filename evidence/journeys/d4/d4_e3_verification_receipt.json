@@ -1,0 +1,80 @@
+{
+  "schema": "latticewake.d4.e3-verification-receipt/v1",
+  "verdict": "fail",
+  "evidence_level": "E2 (integrated runtime only); E3 not achieved",
+  "requirements": [
+    "Goal.md 18.3 D4 player journey",
+    "Goal.md 18.4 keyboard/controller/high-contrast/reduced-motion/reduced-fidelity E3 completion",
+    "Goal.md 12.8 accessibility baseline"
+  ],
+  "authority_and_consumer": {
+    "native_authority": {
+      "path": "/tmp/latticewake-current-full/libarena_simulation.so",
+      "sha256": "fa1dbaeaffa2cc2c5af64a0f5915b8f3460ec6ba9b38056e1bfe0331f9b78c20",
+      "mtime": "2026-08-13T04:00:35.189886111-06:00"
+    },
+    "managed_consumer": {
+      "isolated_build_path": "/tmp/d4-e3-managed-current-YKsTvD/src/gui/Latticewake.Game/bin/Debug/net8.0/Latticewake.Game.dll",
+      "sha256": "8e061633214fcbc4a69e9395410952af527c0783a6f4564fda779473208272de",
+      "source_snapshot": "current src/gui and tests/gui copied to /tmp before focused build"
+    }
+  },
+  "device": {
+    "os": "Linux 7.0.0-28-generic x86_64",
+    "session": "Xwayland DISPLAY=:0",
+    "cpu": "AMD Ryzen 7 2700X Eight-Core Processor (16 logical CPUs)",
+    "gpu": "AMD Radeon RX 6600 (radeonsi, Navi 23)",
+    "driver": "Mesa 25.2.8, OpenGL 4.6, direct rendering=yes",
+    "settings": "1280x720 SDL2 window, default presentation settings; native ABI v4; fixed 60 Hz scheduler"
+  },
+  "positive_evidence": [
+    {
+      "command": "ARENA_NATIVE_LIBRARY=/tmp/latticewake-current-full/libarena_simulation.so dotnet /tmp/latticewake-d4-e3-managed-current/tests/gui/Latticewake.Game.Tests/bin/Debug/net8.0/Latticewake.Game.Tests.dll",
+      "result": "exit 0; all 12 focused managed/native checks passed, including v4 semantic preview lifecycle, X11 SDL Safe-frame surface, windowed fixed-clock journey, presentation isolation, renderer recreation, and missing-library fail-closed control"
+    },
+    {
+      "command": "cd /tmp/latticewake-current-full && ./d4_vertical_slice_test && ./simulation_c_api_parity_test && ./persistence_artifact_test && ./climate_sim_integration_test && ./gameplay_climate_test",
+      "result": "exit 0; focused native vertical-slice, C ABI/kernel parity, persistence, and climate targets passed"
+    },
+    {
+      "command": "X11 SDL windowed run with XTest keyboard sequence Right, P, Escape, P, Enter, Q, W, D",
+      "result": "real SDL consumer reached +x1, cancellation message, canonical transit phase 2, x4 arrival (0,0,0,1), Q combat/status change (ghost vitality 6000 to 4970; combat events 3), Route Pulse, and Bandage before later failure"
+    }
+  ],
+  "negative_controls": [
+    {
+      "control": "missing native library",
+      "result": "managed harness passed: diagnostic fails closed rather than creating a managed universe"
+    },
+    {
+      "control": "seam cancellation",
+      "result": "managed harness and X11 run confirmed cancellation submitted no seam command; headless smoke's copied hash remained unchanged"
+    },
+    {
+      "control": "presentation-only settings",
+      "result": "PTY H/M/G toggled high contrast, reduced motion, and reduced fidelity while remaining at observation tick 0; managed harness also passed canonical-snapshot isolation"
+    },
+    {
+      "control": "same ordinary command stream twice",
+      "result": "PTY q,d,x receipt/observation projections hashed identically twice: e790103efd628a6700a873d06a29eeb9e39464bffd5b70c1e4173d5ea985af29; this is E2 harness evidence, not a real-player E3 result"
+    },
+    {
+      "control": "invalid Bandage in real X11 SDL journey",
+      "result": "pressing D before the combat state gave noncommitted native receipt at tick 17 (malformed-payload/causality-rejected), then process exited 4: 'v4 fixed tick target 19 does not match the next canonical tick'"
+    }
+  ],
+  "performance": {
+    "windowed_auto_close_runs": 10,
+    "auto_close_ms": 500,
+    "elapsed_seconds": { "p50": 0.85, "p95": 0.90, "p99": 0.90 },
+    "max_rss_kib": { "p50": 135132, "p95": 137664, "p99": 137664 },
+    "scope": "process wall time and maximum RSS only; no frame-time telemetry or renderer-kind telemetry is exposed by the current app"
+  },
+  "blocking_findings": [
+    "A noncommitted fixed-tick receipt leaves the native canonical tick unchanged, while FixedSimulationClock has already incremented its scheduled target. The next submission is invalid and the windowed app exits. This is reproduced by ordinary SDL D input and is an in-scope player-journey blocker.",
+    "The real window input map has no bindings for high contrast, reduced motion, or reduced fidelity. The console-only H/M/G mapping does not reach WindowedGameJourney; its displayed controls nevertheless advertise presentation controls.",
+    "Controller and touch are only public adapter methods/mappings. PumpEvents does not ingest SDL controller or touch events, and no device journey was available. This is not controller/touch E3 evidence.",
+    "The player-facing managed/native ABI exposes no save, cold-load, replay, restart, fountain, inverse-return, anchor, boss, or climate-cue journey endpoint. Native persistence/climate tests are E1/E2 evidence only."
+  ],
+  "smallest_follow_up": "Make fixed-tick failure recovery preserve/resynchronize the current native target and issuer state, then add an X11 negative test that submits an invalid Bandage and continues with a legal Wait. Wire actual window accessibility controls and SDL controller/touch events, then repeat separate keyboard/controller/accessibility completion journeys with save/cold-load/replay UI available."
+}

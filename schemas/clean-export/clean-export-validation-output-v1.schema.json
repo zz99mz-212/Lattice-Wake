@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://latticewake.example/schemas/clean-export/clean-export-validation-output-v1.schema.json",
+  "title": "Latticewake clean-export validation output v1",
+  "description": "A deterministic validation record, not an exported repository or legal release approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "manifest", "receipt"],
+  "properties": {
+    "schema": { "const": "latticewake/clean-export-validation-output/v1" },
+    "manifest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "requirements", "candidate_file_count", "candidate_bytes", "resource_caps", "files"],
+      "properties": {
+        "schema": { "const": "latticewake/clean-export-candidate-plan/v1" }, "requirements": { "type": "array", "uniqueItems": true }, "candidate_file_count": { "type": "integer", "minimum": 0 }, "candidate_bytes": { "type": "integer", "minimum": 0 },
+        "resource_caps": { "type": "object", "additionalProperties": false, "required": ["max_files", "max_file_bytes", "max_total_bytes"], "properties": { "max_files": { "type": "integer" }, "max_file_bytes": { "type": "integer" }, "max_total_bytes": { "type": "integer" } } },
+        "files": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["origin_id", "destination_path", "source_digest", "admission_class", "authorship_class", "bytes", "required_notices"], "properties": { "origin_id": { "type": "string" }, "destination_path": { "type": "string" }, "source_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "admission_class": { "type": "string" }, "authorship_class": { "type": "string" }, "bytes": { "type": "integer", "minimum": 0 }, "required_notices": { "type": "array", "items": { "type": "string" } } } } }
+      }
+    },
+    "receipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "requirements", "decision", "schema_sha256", "complete_manifest_sha256", "validator_source_sha256", "forbidden_identity_policy_sha256", "deny_hash_set_sha256", "output_plan_sha256"],
+      "properties": {
+        "schema": { "const": "latticewake/clean-export-validation-receipt/v1" }, "requirements": { "type": "array", "uniqueItems": true }, "decision": { "const": "validated" },
+        "schema_sha256": { "$ref": "#/$defs/sha256" }, "complete_manifest_sha256": { "$ref": "#/$defs/sha256" }, "validator_source_sha256": { "$ref": "#/$defs/sha256" }, "forbidden_identity_policy_sha256": { "$ref": "#/$defs/sha256" }, "deny_hash_set_sha256": { "$ref": "#/$defs/sha256" }, "output_plan_sha256": { "$ref": "#/$defs/sha256" }
+      }
+    }
+  },
+  "$defs": { "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+}

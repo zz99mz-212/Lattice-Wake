@@ -1,0 +1,287 @@
+#version 450
+#extension GL_ARB_gpu_shader_int64 : require
+#extension GL_EXT_shader_atomic_int64 : require
+
+// Optional Scene3D presentation accelerator.  The source projection frame is
+// immutable; this kernel only produces RGBA/depth presentation buffers.  Each
+// record carries disclosed X/Y/Z as IEEE-754 bit pairs.  Z participates in the
+// comfort-view transform and depth key, so the shader is not a 2D billboard
+// path disguised as 3D.
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+const uint KIND_LINE = 0u;
+const uint KIND_DISC = 1u;
+const uint KIND_DIAMOND = 2u;
+const uint KIND_PORTAL = 3u;
+const uint DEPTH_CLEAR = 0xffffffffu;
+
+struct PrimitiveRecord {
+  uint kind;
+  uint rgba;
+  uint stable_id_lo;
+  uint stable_id_hi;
+  uint ax_lo;
+  uint ax_hi;
+  uint ay_lo;
+  uint ay_hi;
+  uint az_lo;
+  uint az_hi;
+  uint bx_lo;
+  uint bx_hi;
+  uint by_lo;
+  uint by_hi;
+  uint bz_lo;
+  uint bz_hi;
+  int radius;
+  int screen_offset_x;
+  int screen_offset_y;
+  uint depth_bias;
+  int screen_offset_b_x;
+  int screen_offset_b_y;
+  uint depth_bias_b;
+  uint pattern;
+};
+
+layout(std430, set = 0, binding = 0) readonly buffer PrimitiveRecords {
+  PrimitiveRecord records[];
+};
+
+layout(std430, set = 0, binding = 1) buffer WinnerKeys {
+  uint64_t winners[];
+};
+
+layout(std430, set = 0, binding = 2) writeonly buffer Pixels {
+  uint pixels[];
+};
+
+layout(std430, set = 0, binding = 3) writeonly buffer Depths {
+  uint depths[];
+};
+
+layout(push_constant) uniform PushConstants {
+  uint width;
+  uint height;
+  uint record_count;
+  uint mode;
+  uint camera_projection;
+  uint camera_view;
+  uint near_plane_units;
+  uint far_plane_units;
+  uint orthographic_span_units;
+  uint accessibility_patterns;
+} pc;
+
+struct ProjectedPixel {
+  int x;
+  int y;
+  uint depth;
+};
+
+double decode_double(uint low, uint high) {
+  return packDouble2x32(uvec2(low, high));
+}
+
+ProjectedPixel project_point(uint xlo, uint xhi, uint ylo, uint yhi,
+                             uint zlo, uint zhi) {
+  double x = decode_double(xlo, xhi);
+  double y = decode_double(ylo, yhi);
+  double z = decode_double(zlo, zhi);
+  double view_x = x;
+  double view_y = y;
+  double view_z = z;
+  if (pc.camera_view == 1u) {
+    view_x = x - z * 0.5lf;
+    view_y = y - z * 0.25lf;
+    view_z = z + x * 0.125lf + y * 0.125lf;
+  }
+  double center_x = double(pc.width) * 0.5lf;
+  double center_y = double(pc.height) * 0.5lf;
+  double scale = double(min(pc.width, pc.height)) /
+                 double(pc.orthographic_span_units);
+  double distance = 32.0lf;
+  // CameraProjection is a wire contract: Orthographic=0, Perspective=1.
+  if (pc.camera_projection == 1u) {
+    distance = 32.0lf + view_z;
+    if (distance <= double(pc.near_plane_units) ||
+        distance >= double(pc.far_plane_units)) {
+      return ProjectedPixel(0, 0, DEPTH_CLEAR);
+    }
+    scale *= 32.0lf / distance;
+  } else {
+    double depth_basis = view_z + 32.0lf;
+    if (depth_basis < -32.0lf || depth_basis > 224.0lf) {
+      return ProjectedPixel(0, 0, DEPTH_CLEAR);
+    }
+    distance = depth_basis + 64.0lf;
+  }
+  int sx = int(center_x + view_x * scale);
+  int sy = int(center_y - view_y * scale);
+  uint depth = uint(clamp(distance * 65536.0lf, 1.0lf, 4294967294.0lf));
+  return ProjectedPixel(sx, sy, depth);
+}
+
+bool pattern_sample(uint pattern, int x, int y) {
+  int absolute_x = abs(x);
+  int absolute_y = abs(y);
+  if (pattern == 1u) {
+    return ((x * 3 + y * 5) & 3) != 0;
+  } else if (pattern == 2u) {
+    return ((abs(x - y) / 2) & 1) == 0;
+  } else if (pattern == 3u || pattern == 8u) {
+    return ((x + y) & 3) < 2;
+  } else if (pattern == 4u) {
+    return (x & 2) == 0 || (y & 2) == 0;
+  } else if (pattern == 5u) {
+    return (absolute_x % 3) == 0 && (absolute_y % 3) == 0;
+  } else if (pattern == 6u) {
+    return (y & 1) == 0 || (x & 3) == 0;
+  } else if (pattern == 7u) {
+    return ((absolute_x + absolute_y) & 2) == 0;
+  } else if (pattern == 9u) {
+    return (x & 3) == 0 || (y & 3) == 0 || ((x - y) & 7) == 0;
+  }
+  return true;
+}
+
+void shade_candidate(PrimitiveRecord record, int x, int y, uint depth,
+                     uint sequence) {
+  if (x < 0 || y < 0 || x >= int(pc.width) || y >= int(pc.height)) {
+    return;
+  }
+  if (pc.accessibility_patterns != 0u &&
+      !pattern_sample(record.pattern, x, y)) {
+    return;
+  }
+  uint pixel_index = uint(y) * pc.width + uint(x);
+  // Smaller depth wins; at equal depth the later CPU draw sequence wins.
+  uint64_t key = (uint64_t(~depth) << 32) | uint64_t(sequence + 1u);
+  atomicMax(winners[pixel_index], key);
+}
+
+void raster_line(PrimitiveRecord record, ProjectedPixel a, ProjectedPixel b,
+                 uint sequence) {
+  int dx = abs(b.x - a.x);
+  int sx = a.x < b.x ? 1 : -1;
+  int dy = -abs(b.y - a.y);
+  int sy = a.y < b.y ? 1 : -1;
+  int error = dx + dy;
+  int x = a.x;
+  int y = a.y;
+  uint steps = uint(max(dx, -dy) + 1);
+  int64_t depth_delta = int64_t(b.depth) - int64_t(a.depth);
+  for (uint step = 0u; step < steps; ++step) {
+    int64_t interpolated = int64_t(a.depth) +
+      (depth_delta * int64_t(step)) / int64_t(max(1u, steps - 1u));
+    uint depth = uint(clamp(interpolated, int64_t(1),
+                            int64_t(4294967294ul)));
+    shade_candidate(record, x, y, depth, sequence);
+    if (x == b.x && y == b.y) {
+      break;
+    }
+    int twice = 2 * error;
+    if (twice >= dy) {
+      error += dy;
+      x += sx;
+    }
+    if (twice <= dx) {
+      error += dx;
+      y += sy;
+    }
+  }
+}
+
+void raster_disc(PrimitiveRecord record, ProjectedPixel point, uint sequence) {
+  int radius_squared = record.radius * record.radius;
+  for (int dy = -record.radius; dy <= record.radius; ++dy) {
+    for (int dx = -record.radius; dx <= record.radius; ++dx) {
+      if (dx * dx + dy * dy <= radius_squared) {
+        shade_candidate(record, point.x + dx, point.y + dy, point.depth,
+                        sequence);
+      }
+    }
+  }
+}
+
+void raster_diamond(PrimitiveRecord record, ProjectedPixel point,
+                    uint sequence) {
+  for (int dy = -record.radius; dy <= record.radius; ++dy) {
+    for (int dx = -record.radius; dx <= record.radius; ++dx) {
+      if (abs(dx) + abs(dy) <= record.radius) {
+        shade_candidate(record, point.x + dx, point.y + dy, point.depth,
+                        sequence);
+      }
+    }
+  }
+}
+
+void raster_portal(PrimitiveRecord record, ProjectedPixel point,
+                   uint sequence) {
+  for (int dy = -record.radius; dy <= record.radius; ++dy) {
+    for (int dx = -record.radius; dx <= record.radius; ++dx) {
+      if (abs(dx) == record.radius || abs(dy) == record.radius) {
+        shade_candidate(record, point.x + dx, point.y + dy, point.depth,
+                        sequence);
+      }
+    }
+  }
+}
+
+void raster_record(uint sequence) {
+  PrimitiveRecord record = records[sequence];
+  ProjectedPixel a = project_point(record.ax_lo, record.ax_hi,
+                                   record.ay_lo, record.ay_hi,
+                                   record.az_lo, record.az_hi);
+  if (a.depth == DEPTH_CLEAR) {
+    return;
+  }
+  a.x += record.screen_offset_x;
+  a.y += record.screen_offset_y;
+  a.depth = a.depth > record.depth_bias ? a.depth - record.depth_bias : a.depth;
+  if (record.kind == KIND_LINE) {
+    ProjectedPixel b = project_point(record.bx_lo, record.bx_hi,
+                                     record.by_lo, record.by_hi,
+                                     record.bz_lo, record.bz_hi);
+    if (b.depth != DEPTH_CLEAR) {
+      b.x += record.screen_offset_b_x;
+      b.y += record.screen_offset_b_y;
+      b.depth = b.depth > record.depth_bias_b
+                    ? b.depth - record.depth_bias_b
+                    : b.depth;
+      raster_line(record, a, b, sequence);
+    }
+  } else if (record.kind == KIND_DISC) {
+    raster_disc(record, a, sequence);
+  } else if (record.kind == KIND_DIAMOND) {
+    raster_diamond(record, a, sequence);
+  } else {
+    raster_portal(record, a, sequence);
+  }
+}
+
+void shade_pixel(uint pixel_index) {
+  uint64_t key = winners[pixel_index];
+  uint x = pixel_index % pc.width;
+  uint y = pixel_index / pc.width;
+  if (key == uint64_t(0)) {
+    bool grid = ((x / 16u) + (y / 16u)) % 2u == 0u;
+    pixels[pixel_index] = grid ? 0xff1b100au : 0xff221610u;
+    depths[pixel_index] = DEPTH_CLEAR;
+    return;
+  }
+  uint sequence = uint(key & uint64_t(0xfffffffful)) - 1u;
+  uint color = records[sequence].rgba;
+  pixels[pixel_index] = color;
+  depths[pixel_index] = ~uint(key >> 32);
+}
+
+void main() {
+  uint index = gl_GlobalInvocationID.x;
+  if (pc.mode == 0u) {
+    if (index < pc.record_count) {
+      raster_record(index);
+    }
+  } else if (index < pc.width * pc.height) {
+    shade_pixel(index);
+  }
+}

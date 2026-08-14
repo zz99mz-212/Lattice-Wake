@@ -1,0 +1,1588 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=0.78in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning,shapes.geometric}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{ragged2e}
+
+\definecolor{wakeNavy}{HTML}{111827}
+\definecolor{wakeBlue}{HTML}{2563EB}
+\definecolor{wakeCyan}{HTML}{06B6D4}
+\definecolor{wakeGold}{HTML}{F59E0B}
+\definecolor{wakeRed}{HTML}{DC2626}
+\definecolor{wakeGreen}{HTML}{059669}
+\definecolor{wakeMist}{HTML}{EEF2FF}
+\definecolor{wakeInk}{HTML}{1F2937}
+\definecolor{wakeGray}{HTML}{6B7280}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=wakeBlue,
+  urlcolor=wakeCyan,
+  pdftitle={Latticewake: A Dimensional Survival Action-Strategy Whitepaper},
+  pdfauthor={Michael B. Zimmerman},
+  pdfsubject={Product vision, technical architecture, evidence, and production strategy}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{wakeGray}{LATTICEWAKE}}
+\fancyhead[R]{\small\textcolor{wakeGray}{Vision \& Evidence Whitepaper}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\titleformat{\section}{\Large\bfseries\color{wakeNavy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{wakeBlue}}{\thesubsection}{0.7em}{}
+\setlist[itemize]{leftmargin=1.35em,itemsep=0.25em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.55em,itemsep=0.25em,topsep=0.35em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.62em}
+\renewcommand{\arraystretch}{1.23}
+
+\newcommand{\statuspill}[2]{\tikz[baseline=(x.base)]\node[rounded corners=2pt,fill=#1!12,text=#1,inner xsep=4pt,inner ysep=2pt](x){\scriptsize\bfseries #2};}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[wakeNavy] (current page.south west) rectangle (current page.north east);
+  \foreach \r/\o in {7.6/25,6.0/35,4.4/50,2.8/70} {
+    \draw[wakeCyan,opacity=\o/100,line width=1.2pt]
+      ($(current page.center)+(0,0.8)$) circle (\r cm);
+  }
+  \draw[wakeGold,line width=2.2pt,-{Latex[length=4mm]}]
+    ($(current page.center)+(-5.2,-1.8)$)
+      .. controls (-1.0,-0.8) and (1.0,3.7) ..
+    ($(current page.center)+(5.0,1.9)$);
+  \fill[wakeGold] ($(current page.center)+(-5.2,-1.8)$) circle (2.3pt);
+  \fill[wakeCyan] ($(current page.center)+(0.0,0.8)$) circle (3.1pt);
+\end{tikzpicture}
+
+\vspace*{1.05in}
+{\Huge\bfseries\color{white} LATTICEWAKE\par}
+\vspace{0.2in}
+{\LARGE\color{wakeCyan} Dimensional Survival Action-Strategy\par}
+\vspace{0.45in}
+{\Large\color{white} Product vision, technical architecture,\par
+and evidence-led production strategy\par}
+
+\vfill
+\begin{minipage}{0.78\textwidth}
+\color{white}
+\large A universe in disagreement with its own history. A player who can cross the seams. Every route is a promise---and every promise has a consequence.
+\end{minipage}
+
+\vfill
+{\color{wakeMist}
+Whitepaper edition 0.2 \textbullet{} 14 August 2026\par
+Copyright 2026 Michael B. Zimmerman\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\section*{Executive proposition}
+
+Latticewake is a single-player action-strategy game about reading impossible routes before enemies do---and living with what those routes change. Its defining wager is that a fourth spatial axis can feel tactical and intuitive when taught through a truthful 3D view. The next proof is one complete D4 expedition, not the full twelve-dimensional campaign.
+
+The long-term product combines immediate combat, expedition survival, persistent strategy, a universe that remembers causal choices, and a curriculum that grows from D4 to D12 one operational idea at a time. Its potential differentiation is cumulative: a player-tested language for hidden-axis navigation, an original world built around that mechanic, deterministic durability, and a governed production system capable of expanding variety without surrendering authorship or reliability.
+
+For the team, the mandate is equally clear: prove the playable spine before financing breadth. For potential partners, the opportunity is to help establish a new category of spatial mastery around an ownable world and an architecture designed to scale without changing the rules underneath the player.
+
+\section*{Document posture}
+\addcontentsline{toc}{section}{Document posture}
+
+This paper serves two audiences at once. For potential partners and investors, it explains why Latticewake could become a distinctive product. For the internal team, it records the contracts that keep the ambition executable.
+
+It is deliberately evidence-aware. Status prose uses the charter's evidence
+ladder: E0 for source presence, E1 for focused correctness, E2 for integrated
+runtime plus failure controls, E3 for device or player journey, E4 for matched
+performance, and E5 for a release-ready artifact. Design targets are labeled
+as targets rather than decorated with an evidence badge they have not earned.
+
+The document makes no market-size forecast, benchmark claim, or release-readiness claim. Resource numbers are engineering hypotheses until matched measurements exist. The status statements below are a dated snapshot of the current private worksite and must be rechecked before external use.
+
+\section*{Evidence snapshot --- 14 August 2026}
+\addcontentsline{toc}{section}{Evidence snapshot --- 14 August 2026}
+
+The Goal charter is the executable authority; this whitepaper is a readable
+product and technical synthesis. The current snapshot contains meaningful
+integrated D4--D6 evidence, but it is not a claim that the complete V1
+campaign or release package exists. Evidence is intentionally separated by
+what it proves:
+
+The prompt inventory is the owner-review working record in the dated
+architecture reconciliation file. It maps the
+owner's requests for deeper lore, karma and deception, procedural worlds,
+training, high-fidelity graphics, consumer/prosumer scaling, wave/material
+science, marketing retention, and touch/ordinary-input journeys into charter
+requirements and evidence levels. It covers the active thread and prior intent
+preserved in repository authorities; it does not claim access to absent chat
+text. A later imported transcript must be reconciled by digest. Repeated
+requests strengthen one requirement rather than creating duplicate authorities.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash\bfseries}p{0.24\textwidth} >{\RaggedRight\arraybackslash}p{0.46\textwidth} >{\RaggedRight\arraybackslash}X}
+\toprule
+Evidence area & Current result & Boundary \\
+\midrule
+Native validation & The current Debug graph reports 149/149 registered CTests passing. & Focused and integrated source evidence; not a packaged player journey or release proof. Prior 142- and 145-test receipts remain historical evidence for their exact trees. \\
+Content and science & The current authored content/lore/science suite reports 86/86 passing. & Enemy-champion codex, material-decay runtime binding, acoustic presentation, and phenomenon presentation remain proposal or admission work where stated by their receipts. \\
+MixedSeven D4 & \texttt{SingleAuthorityV10} derives seven resident lanes from the actor roster, exact transit mapping, encounter, and issuer owners; it runs lawful fallbacks, coordinates, health, finite boss phases, ordinary Q combat, save/replay, and a 1,248-byte read-only native/managed semantic copy. & Bounded native E2 for one authored roster. D5--D12 single-authority expansion, physical E3, generated diversity, full kits, and fun evidence remain open. \\
+D5 campaign & A same-handle native/managed path preserves the source-bound D4 anchor, Kindly Null false-witness claim, Gloam Concord confrontation, irreversible Bind Witness or Seal Wake aftermath, save/replay, cold continuation, and plural D5 accountability view. & This is a morally conflicting slice, not the general faction-war, temptation, or consequence graph. \\
+D6 progression & The public semantic ABI and managed journey disclose six-axis topology, route selection, cooldown/arrival timing, energy debit, cutover, content-addressed export, cold import, and byte-identical re-export. Linux AtomicStore adds failure-atomic F4/F5/F9 save/restart recovery. & Owner-only-directory automated Linux E2; Windows, installed-device crash recovery, D6 combat/threat, wider survival economy, physical E3, and package E5 remain open. \\
+Graphics & A named Radeon RX 6600/RADV fixture passes exact CPU/Vulkan pixel/depth parity. & The matched receipt selects CPU: GPU compile-amortized total-path p95 is 112,460,353 ns versus CPU 6,261,354 ns. This is not GPU-primary or high-fidelity production proof. \\
+Release identity & The settled private ledger covers 753 candidates / 11,469,077 bytes; all 753 are structurally reviewed/admitted with 0 pending and 0 rejected. The clean-export/package-policy suite reports 38/38, and an independently verified materialized source candidate passes 142/142 native CTests plus a zero-warning/error managed Release build. & This is source-candidate integrity and build evidence only: no legal clearance, package, public marketing release, or release-ready artifact is claimed. \\
+\bottomrule
+\end{tabularx}
+\caption{Status claims are tied to the 14 August 2026 Goal snapshot and are not substitutes for the required higher evidence tiers.}
+\end{table}
+
+The current worksite also retains thirteen private, digest-bound concept assets
+and adjacent provenance records for later review. They are private marketing
+inputs, not shipped assets or proof of gameplay fidelity. The current clean
+export and package-policy snapshot reports 38/38 focused checks. The final
+clean-export plan receipt is
+\texttt{943ecf32\allowbreak ad8471a0\allowbreak 8f501cd3\allowbreak 3f4cc4f7\allowbreak 6980fc3e\allowbreak 311cd7f6\allowbreak 1b46e54f\allowbreak 3eb519b3};
+the materialized source-tree digest is
+\texttt{f1be21c5\allowbreak a0a75c81\allowbreak 7320d6ff\allowbreak f6851c79\allowbreak 022c483f\allowbreak 538aff5e\allowbreak e20d3e61\allowbreak 43bd0983}.
+These are structural receipts, not legal, package, or release clearance.
+
+\tableofcontents
+\clearpage
+
+\section{The proposition}
+
+Latticewake is an offline-first survival action-strategy game set in a universe whose playable spatial structure grows from four to twelve dimensions while remaining understandable through a carefully designed 3D view.
+
+The player is a \textbf{Wayfarer}: a route navigator able to cross axial folds that ordinary travelers cannot survive. Each expedition begins at a fountain safehold, pushes into a dangerous world lattice, reads incomplete signals, makes tactical use of hidden-axis routes, confronts Echoes and rival champions, and returns with changes that persist. Opening a route can rescue a city and expose it to invasion. Closing one can contain a threat and strand an ally. Time may pass at different rates on either side of a seam. A victory is therefore more than a cleared encounter; it is a durable edit to the universe's future.
+
+The product thesis is simple:
+
+\begin{quote}
+\large\color{wakeNavy}\bfseries
+Make higher-dimensional strategy feel learnable, physical, and consequential---then let players master it one surprising decision at a time.
+\end{quote}
+
+This is not a promise to render an incomprehensible hypervolume. Canonical coordinates, topology, time, and causality live in the simulation. The player receives a truthful 3D observation: local geometry, a selected coordinate-plane frame, hidden-axis contours, destination previews, route ribbons, threat confidence, and accessible alternatives. Complexity grows through route composition and consequence rather than through twelve movement keys.
+
+\subsection{Why the concept can matter}
+
+The opportunity is to unite four forms of player value that are usually separated:
+
+\begin{itemize}
+  \item \textbf{Immediate agency:} readable movement, combat, escape, ability timing, and team tactics.
+  \item \textbf{Spatial discovery:} routes that only exist because another axis can be entered lawfully.
+  \item \textbf{Strategic consequence:} worlds remember repaired infrastructure, wounds, alliances, closed passages, rescued actors, and causal debts.
+  \item \textbf{Long mastery:} each dimensional tier teaches one new way to reason, from a single hidden axis at D4 to coordinated route planning across all twelve axes.
+\end{itemize}
+
+The defensible product opportunity is not ``more dimensions'' as a slogan. It is the integration of operational topology, a legible projection language, deterministic consequence, original worldbuilding, and tools that can produce lawful variety without turning authorship over to a black box. That integration is a thesis to prove through player comprehension, retention, production efficiency, originality review, and reliable delivery.
+
+\section{The player fantasy}
+
+\subsection{A first expedition}
+
+You wake beneath a fountain whose light is also a promise: within its boundary, routes hold and wounds stabilize. The local map shows three familiar directions. A fourth leaves only evidence---a shimmer crossing a wall, an Echo vanishing from one corridor and emerging somewhere impossible, a delayed distress signal whose arrival time does not match its apparent distance.
+
+You choose a Wayfarer champion, one signature ability, and a field supply. Beyond the safehold, you secure lattice matter, read pressure along a hidden axis, and learn that the direct road to a trapped companion is already lost. A fold preview offers another route. It identifies the coordinate plane, energy cost, predicted arrival, local time rate, known threats, uncertainty, and whether return is possible. You may cancel without changing the world. Commit, and transit becomes canonical: you are no longer at the origin, not yet at the destination, and cannot act from both.
+
+On the far side, an Echo uses the same route law against you. Combat is attritional rather than binary. Vitality, stability, wounds, cooldowns, supplies, and time interact. You return through an exact inverse fold, survive a boss-anchor phase, bank progress at the fountain, and close the game. On cold load, the world and its consequences resume exactly. A verified replay should reproduce the same canonical hashes independent of camera motion, render cadence, audio device, worker count, or optional acceleration.
+
+That is the thin playable promise. It is intentionally smaller than the full campaign and more important than broad content expansion.
+
+\subsection{The first thirty minutes}
+
+The opening is designed as a sequence of discoveries, not a lecture.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.13\textwidth} X X}
+\toprule
+Time & What the player does & What the player learns \\
+\midrule
+0--5 min & Wakes at Garden Gate, meets a companion signal, moves through a safe local route, adjusts controls and presentation. & The fountain is home; movement and comfort settings are trustworthy. \\
+5--10 min & Leaves the safehold, gathers lattice matter, encounters a wounded traveler, and sees an Echo cross an apparently solid boundary. & The world is readable in 3D, but visible space is not the whole route network. \\
+10--15 min & Uses a plane compass, traces an $x_4$ contour, and previews a fold without committing. & A fourth axis has a name, a direction, a cost, and a reversible decision point. \\
+15--20 min & Crosses the fold, experiences a local time-rate change, and uses one ability during an Echo encounter. & Transit and time are rules shared by player and opponent. \\
+20--25 min & Chooses between a rescue and an unstable anchor, then returns by an inverse route. & Objectives have opportunity costs; a fold is a strategic tool, not a teleport effect. \\
+25--30 min & Confronts a boss telegraph, reaches the fountain, banks a resource, saves, and sees the first world consequence. & The campaign remembers, and retreat with knowledge can be progress. \\
+\bottomrule
+\end{tabularx}
+\caption{The opening curriculum aims to produce confidence before complexity. Exact timing remains a playtest variable.}
+\end{table}
+
+The first surprise is spatial. The second is temporal. The third is moral: the quickest route does not necessarily create the future the player wants. By the end of the session, the player should have made one informed dimensional decision, survived one consequential encounter, and formed one question about the larger universe.
+
+\subsection{Three nested loops}
+
+\textbf{The encounter loop} runs over seconds: observe, position, predict, commit an intent, respond to a counter, and recover. Abilities and supplies matter because routes, fields, proper time, and line of observation change their value.
+
+\textbf{The expedition loop} runs over minutes: prepare at a fountain, enter a district, gather matter and information, pursue objectives, manage wounds and time, decide how far to push, extract, and bank progress. A failed expedition can leave a bounded scar, but it must also reveal a new plan.
+
+\textbf{The campaign loop} runs over hours: stabilize or close routes, shape factions, recruit or lose persistent actors, revisit changed worlds, complete dimensional mastery objectives, and migrate into a successor universe with one additional axis. Each loop feeds the others. A combat choice can change an expedition route; an expedition can alter a faction economy; a campaign decision can determine which encounter is possible seasons later.
+
+\subsection{Survival, economy, and the meaning of a fountain}
+
+Survival is expressed through several legible resources rather than one instant-failure state:
+
+\begin{itemize}
+  \item \textbf{Vitality} measures bodily capacity to continue.
+  \item \textbf{Stability} measures resistance to axial shear, causal displacement, and certain Echo effects.
+  \item \textbf{Lattice energy} pays for folds, instruments, and powers that reshape local route conditions.
+  \item \textbf{Supplies} support field recovery, temporary protection, probes, and expedition-specific tools.
+  \item \textbf{Wounds} persist as typed conditions with treatment, risk, and tactical meaning; bleeding advances on a declared clock.
+\end{itemize}
+
+Fountains are the campaign's human-scale centers. They are safeholds, workshops, archives, markets, recruitment spaces, respawn anchors, and social stages. Their protection is a canonical boundary that opponents cannot ignore just because an encounter director wants pressure. Fountain stock must come from lawful sources: gathered matter, restored trade, faction investment, salvaged structures, or explicit world-law production.
+
+Crafting is intended to create plans rather than inventory noise. Players combine admitted materials into route probes, anchor charges, field dressings, seam stabilizers, instrument upgrades, champion modifications, and consumable supplies. Recipes declare inputs, transformation loss, time basis, tool requirement, output identity, and reversal or salvage policy. A rare component is valuable because of what it allows the player to attempt, not merely because its number is larger.
+
+The economy supports strategic commitments. Investing in a frontier fountain can shorten recovery and open trade, but it can also make that world a target. Spending a world core on a shared stabilizer may protect a district while delaying a champion's personal upgrade. The best equipment choice changes how the player reads and navigates the universe, not only how much damage appears on a panel.
+
+\subsection{The living conflict}
+
+The setting begins with the \textbf{Route-Song}, an agreement by which distant settlements shared energy, memory, law, and arrival order. The Latticewake occurred when that agreement fractured. Causes lost effects. Effects arrived without visible causes. Travelers returned to homes that had aged by generations. Some severed histories learned to move and became \textbf{Echoes}.
+
+Echoes are not a single enemy skin. They are actors with bodies, needs, senses, memories, dimensional access, doctrines, faction relationships, legal goals, counters, and possible outcomes. Some hunt anchors. Some guard a cause they believe was stolen. Some can be reconciled. Others organize under the \textbf{Choir Beneath}, a civilization whose members remember futures that no longer exist.
+
+The player navigates competing visions of survival:
+
+\begin{description}[style=nextline]
+  \item[The Wayfarer Compact] rescues stranded worlds and keeps routes open, even when connection spreads danger.
+  \item[The Lampwright Concord] builds fountains and protects anchored life, even when safety requires abandoning the unmoored.
+  \item[The Unmoored Court] treats instability as freedom and weaponizes lawful edge cases, hidden costs, and unpaid causal debt.
+  \item[The Quiet Ledger] preserves competing histories and can prove that a world changed, but not which version deserves restoration.
+  \item[The Choir Beneath] brings Echo doctrines into conflict, alliance, and tragedy rather than reducing them to a uniform horde.
+\end{description}
+
+Each faction needs internal disagreement, visible material practice, and a reason the player may both trust and oppose it.
+
+The \textbf{Wayfarer Compact} operates rescue caravans, route schools, and mobile chart rooms. Its field captains measure success in returned people, not controlled territory. One wing believes every stranded world is reachable; another believes reckless rescue creates larger disasters. Compact support can make difficult routes legible, but its promise to leave no one behind can turn the player into the carrier of a threat.
+
+The \textbf{Lampwright Concord} treats stable fountains as the minimum unit of civilization. Its engineers build shelter, regulate material circulation, and archive local memory against causal loss. Lampwright worlds are secure and productive, but the institution can become paternalistic: it may close a route, ration a cure, or declare a mobile population too expensive to anchor. The player can help reform its doctrine, exploit its infrastructure, or expose the lives hidden outside its ledgers.
+
+The \textbf{Unmoored Court} is not simply an army of chaos. It is a coalition of exiles, opportunists, theorists, and survivors who learned to live between stable histories. Court champions exploit one-way seams, delayed obligations, and uncertain observation. Some want freedom from inherited rule; some want power without accountability. Their offers are often effective, technically lawful, and costly much later.
+
+The \textbf{Quiet Ledger} maintains witness houses whose records can survive incompatible local histories. Ledger agents investigate erased promises, duplicated identities, and events that arrived without admissible causes. Their neutrality is useful until two populations make mutually exclusive claims to the same past. The player may need to decide whether truth, continuity, mercy, or present life has priority.
+
+The \textbf{Choir Beneath} is both an Echo polity and a question: if a severed consequence remembers, organizes, and chooses, is restoration rescue or erasure? Its choirs form around shared sensory rhythms and causal wounds. Some seek reunion with lost causes. Some defend the lives they built after separation. Some hunt anchors because stable routes sound like captivity. Diplomacy with the Choir can be as important as combat.
+
+The \textbf{Kindly Null, the First False Witness}, is the setting's original
+cosmic adversary. It is a distributed intelligence formed where causal
+testimony was severed, not a supernatural exception to the simulation and not
+a copy of a real-world religious character. The Null survives by making true
+events difficult to interpret together. It offers rescue whose hidden price
+is another world's exile, mercy that erases a victim's testimony, certainty
+that makes dissent look like treason, and absolution that transfers debt to an
+unseen population. Its temptations draw on pride, appetite, fear, despair,
+vengeance, belonging, righteous anger, counterfeit sacrifice, and the wish to
+make consequences somebody else's problem.
+
+Its long arc explores creation and stewardship, freedom and obedience,
+knowledge and deception, covenant and betrayal, kinship and murder, exile and
+homecoming, empire and captivity, law and hypocrisy, false witness, sacrifice
+and exploitation, judgment and mercy, death and restoration. These are
+original Latticewake conflicts expressed through route, causal, faction, and
+world systems. The game does not reproduce scripture, declare a real religion
+false or evil, or assign moral character to an ancestry, species, or culture.
+The Null has bounded observations, legal intents, agents, counterfeit records,
+material infrastructure, discoverable inconsistencies, witnesses, costs,
+beneficiaries, and counter-evidence. It cannot rewrite a committed event,
+forge an authenticated receipt, or force the player's choice.
+
+\subsection{Karma without a universal score}
+
+Latticewake has karma, but karma is the causal wake of witnessed choices, not
+a hidden good/evil meter. The ledger records who benefited, who was harmed,
+what the player knew, which promise or law applied, what arrived later, who
+believes the account, and whether repair was attempted. The resulting
+perspectives track trust, fear, obligation, grief, legitimacy, complicity,
+repair, confidence, and causal debt separately. A faction may forgive, lie,
+forget, propagandize, or discover evidence without changing the underlying
+event history.
+
+Factions can fight over culture, faith and unbelief, political institutions,
+class and status, ancestry or species identity, language, territory,
+resources, historic injury, route access, security, and competing accounts of
+the Wake. These conflicts must become material systems---membership and
+dissent, institutions, leaders, propaganda, discrimination, displacement,
+diplomacy, trade, sanctions, insurgency, war aims, ceasefires,
+reconciliation, and post-conflict memory---rather than interchangeable team
+colors. Identity is not destiny: morphology, ancestry, language, culture,
+faith, citizenship, and faction membership never imply intelligence, morality,
+aggression, or worth.
+
+The player may make a choice that appears lawful and later learn that it
+enabled a purge, stranded a culture, delivered coercively tested medicine, or
+provided the pretext for a war. A harmed survivor, relative, investigator,
+dissident, rival faction, or former companion can return with evidence and
+demand confession, restitution, testimony, defection, trial, revenge, or
+renewed complicity. Ignorance changes responsibility and response; it does not
+erase victims or material consequences. The causal chain, missed warnings,
+deception path, and benefiting actors must remain reconstructible in replay.
+
+Moral injury is represented as an actor-facing history, never a diagnostic
+label or scalar punishment meter. It distinguishes value violation, betrayal,
+coerced or uninformed complicity, what an actor could know, interpretation,
+coping, restitution, reconciliation, refusal, and relapse while preserving
+disagreement and agency. Player settings separately target coercion,
+persecution, atrocity, betrayal, and religious-theme intensity. Non-graphic
+defaults, reduced-depiction or skip paths, and accessible summaries may change
+presentation but never erase causal truth, harmed-party evidence, or later
+accountability. Only the existing reduced-deception control has current E2
+evidence; the other separate controls remain open.
+
+The current integrated D5 arc is deliberately bounded. A source-bound Kindly
+Null claim initially presents a predecessor victory while concealing victims
+and provenance. A separate harmed-Gloam-Concord confrontation then reveals a
+causal trace. Only after that disclosure may the player choose exactly one
+irreversible \emph{Bind Witness} or \emph{Seal Wake} aftermath. The native
+320-byte deception observation derives four non-scalar perspectives---player,
+deceiver faction, harmed faction, and harmed individual. Before confrontation
+the harmed perspectives are absent, not zero-filled; after confrontation the
+two aftermaths produce distinct appraisals. A reduced-deception presentation
+shortens the rhetoric into an unverified-claim and harmed-party summary while
+preserving the same native evidence and consequence. This proves one
+confrontation slice, not a general issuer, faction-war, or player-journey
+completion for all moral systems.
+
+\subsection{Wayfarer champions and expressive kits}
+
+A champion is a persistent person whose body, biography, relationships, instruments, failure modes, and dimensional technique are coupled to the same rules. The intended archetypes span scouting, protection, route control, burst commitment, team support, investigation, logistics, and long-horizon prediction. The names and kits below are original design directions, not a claim of current playable content.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash\bfseries}p{0.17\textwidth} >{\RaggedRight\arraybackslash\bfseries}p{0.17\textwidth} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}X}
+\toprule
+Champion & Role & Example kit & Mastery and failure \\
+\midrule
+Ilyra Venn, Pathfinder & Scout / rescue & Q: \emph{Contour Cast} reveals a bounded hidden-axis route; W: \emph{Borrowed Step} reserves a retreat vector; E: \emph{Witness Mark} shares observation confidence; R: \emph{Open Interval} creates a team fold after a long telegraph. & Wins by information and positioning; fails when a preview ages or the team outruns her instruments. \\
+Soren Vale, Bulwark & Protection / anchor & Q: \emph{Holdfast} converts stability into a directional guard; W: \emph{Shelter Law} strengthens one lawful boundary; E: \emph{Shared Burden} accepts part of an ally's wound; R: \emph{Still Point} creates a brief equal-time refuge. & Makes dangerous ground inhabitable; cannot protect every route and pays persistent recovery costs. \\
+Neme Arclight, Riftstriker & Pursuit / commitment & Q: \emph{Shear Line} attacks along a declared plane; W: \emph{Afterimage Debt} delays part of incoming damage; E: \emph{Counterfold} follows a recently observed seam; R: \emph{Fourfold Verdict} chains marked transitions under strict order. & Rewards route prediction; a wrong commitment strands her and returns delayed harm. \\
+Orren Taal, Choruskeeper & Support / reconciliation & Q: \emph{Resonant Thread} stabilizes a distressed actor; W: \emph{Listen Below} classifies an Echo doctrine; E: \emph{Common Pulse} synchronizes allied proper-time cadence; R: \emph{Refrain} offers a bounded reconciliation state during a boss phase. & Opens nonviolent outcomes; loses value when the player ignores observation and context. \\
+Maelin Rook, Ledgerblade & Investigation / control & Q: \emph{Predecessor Cut} interrupts an effect by attacking its lawful setup; W: \emph{Contradiction} exposes mismatched histories; E: \emph{Recorded Exit} pins a safe return fact; R: \emph{Audit of Ash} reconstructs a short causal ribbon for counterplay. & Turns evidence into tactics; cannot reveal facts outside her observation horizon. \\
+Tavi Emberlane, Hearthrunner & Logistics / recovery & Q: \emph{Field Stitch} treats one wound; W: \emph{Cache Route} places a bounded supply cache; E: \emph{Quick Bank} secures one resource at reduced yield; R: \emph{Caravan Wake} escorts allies and material through a stabilized corridor. & Extends expeditions and protects investment; carries limited stock and attracts interception. \\
+Vara Holt, Warden & Territory / crafting & Q: \emph{Route Denial} places a lawful denial construct; W: \emph{Anchor Repair} restores a damaged node; E: \emph{Material Convert} turns admitted matter into a field supply; R: \emph{Fountain Reach} extends safehold influence through a verified subgraph. & Wins by preparation and resource geometry; loses value when the field is cut or its material budget is exhausted. \\
+Neris Sol, Horizon Seer & Dimensional control / information & Q: \emph{Plane Probe} samples one hidden direction; W: \emph{Frame Turn} changes the view without moving canonical position; E: \emph{Cutset Expose} reveals a bounded causal cut; R: \emph{Horizon Window} makes one route family inspectable for a limited time. & Makes late-game complexity legible; never receives omniscience and pays energy, attention, and confidence costs. \\
+\bottomrule
+\end{tabularx}
+\caption{Example champions make dimensional rules personal. Final kits require balance, accessibility, provenance, and player evidence.}
+\end{table}
+
+Q/W/E/R abilities and D/F field supplies are semantic slots, not hard-coded effects. Every ability declares clock basis, resource cost, range, observation requirement, topology interaction, cooldown, cancellation point, presentation cues, AI legality, and deterministic encoding. Remapping changes the input, never the meaning of the command.
+
+The canonical role families are Pathfinder, Bulwark, Riftstriker,
+Choruskeeper, Warden, Ledgerblade, Hearthrunner, and Horizon Seer. A campaign
+roster may contain active, injured, assigned, missing, captive, departed, and
+ideologically opposed champions. Their relationships and absences are
+canonical campaign state. The current cooked enemy-champion codex contains a
+13-champion/3-Echo/3-boss design direction, but that catalog remains
+proposal-only until independent content admission, runtime consumption, and
+player-evidence gates pass; the named examples in this paper are therefore
+design material, not a claim of a complete playable roster.
+
+\subsection{Echo bodies, doctrines, and outcomes}
+
+Echo variety begins with how an actor perceives and moves, not with color or health. Four early doctrine families illustrate the design space:
+
+\begin{description}[style=nextline]
+  \item[Trailseekers] follow recent route disturbance and become dangerous when a team repeats a comfortable path. Counterplay uses decoys, cooled routes, or deliberate variation.
+  \item[Seamstalkers] wait outside the visible frame and cross only after observing a commitment. Their presence is disclosed through contour pressure, directional audio, and stale-preview warnings.
+  \item[Choirbinders] coordinate several weaker actors through a shared rhythm. Breaking observation or reconciling a singer can dissolve the formation without defeating every body.
+  \item[Debtkeepers] guard an unresolved event rather than territory. They may cease hostilities when the player restores a predecessor, accepts an obligation, or proves that the guarded outcome is no longer lawful.
+\end{description}
+
+The wider Echo grammar includes Trailseekers, Seamstalkers, Keepers,
+Siphons, Mimics, Pale Choirs, Lost Causes, and Horizon Maws. A Trailseeker
+follows admitted bleeding or instability evidence; a Seamstalker predicts and
+telegraphs an interception; a Keeper defends a nest or anchor; a Siphon drains
+resources while leaving an escape window; a Mimic repeats observed legal
+intent classes without copying hidden state; a Pale Choir coordinates bounded
+group pressure through sound and pattern; a Lost Cause searches for a missing
+predecessor and may be reconciled; and a Horizon Maw consumes route
+availability and turns navigation itself into the encounter. These are
+procedural role families, not a shipped enemy count. Removing a nest must
+change population, faction pressure, or material flow through canonical state.
+
+Body plans can include ribbon-like organisms that occupy a route segment, faceted shells that rotate their accessible plane, distributed swarms whose identity persists across bounded nodes, or field-bound forms visible only through an instrument. Every body still needs collision extents, material behavior, sensory limits, accessibility cues, defeat behavior, and a resource budget.
+
+Outcomes extend beyond elimination. An Echo can be driven away, contained, reconciled, recruited, separated from a hostile choir, returned to a cause, transformed by a new history, or allowed to found a lawful settlement. These outcomes change later migration, doctrine, faction trust, and available routes. Mercy is not a cosmetic dialog option; it changes simulation state and future encounter construction.
+
+\subsection{Enemy champions and bosses}
+
+Enemy champions operate through the same observation and intent boundary as allies. They may exploit unfamiliar techniques but do not receive omniscience, free resources, impossible transit, or hidden rule exceptions. A recurring rival can learn only from events they observed, reports that reached them, and memories preserved in their actor state.
+
+Bosses are multi-system examinations. A good boss phase asks the player to read topology, time, causal setup, survival pressure, and faction meaning together. Consider three vision examples:
+
+\begin{itemize}
+  \item \textbf{The Counterfold Judge} seals one route after telegraphing its plane, forces a timed inverse traversal, and exposes its anchor only if the player preserved a return path.
+  \item \textbf{The Winter Engine} is a world-scale regulator whose orbit keeps a habitat alive while starving a neighboring route. Combat alternates with redirecting field sources and deciding which region receives the next safe season.
+  \item \textbf{The Two-Memory Regent} occupies two mutually exclusive histories. Damage in one state changes observation in the other; victory requires committing which population inherits the reconciled timeline.
+\end{itemize}
+
+Each phase declares an entrance condition, telegraph, counter window, legal state transition, recovery route, persistence effect, and accessible equivalent. Difficulty comes from composing known rules under pressure, not obscuring them.
+
+The baseline boss class is the \textbf{Anchor Colossus}: a visible
+multi-anchor encounter whose damage windows arise from route and anchor
+control rather than invisible-axis guessing. A V1 multi-body boss may combine
+two to eight lawful actor, structure, or field components. Each component has
+identity, topology, observation boundary, damage route, resource coupling,
+retirement, and save/replay encoding. Removing a component law must materially
+change a route, counter, team tactic, or objective; it cannot merely shorten a
+health bar. Candidate named conflicts include \emph{The Bell Without a
+Cause}, \emph{Mother of Closed Roads}, \emph{The Sixty-Sixfold Crown},
+\emph{Lantern Eater}, \emph{The Patient Arrival}, \emph{King of the Unmoored
+Court}, \emph{The Choir That Remembers Tomorrow}, and \emph{The Last
+Cartographer}. These remain authored design directions until content admission
+and player evidence.
+
+Champions, enemy champions, bosses, merchants, guides, rivals, and allies are meant to persist as individuals. Their relationships, injuries, equipment, promises, memories, and allegiances can survive travel and return. Bosses embody conflicts between stability and survival: a route-making sovereign that saves one world by draining another, a historian that defends mutually exclusive pasts, or a seasonal engine whose orbit keeps one habitat alive while freezing its neighbor.
+
+\subsection{Embodiment, survival, and Lattice Resonance}
+
+Procedural character generation begins with an \emph{EmbodimentManifest}, not
+a humanoid stat template with a different mesh. It binds body plan, scale,
+segments, support medium, mass distribution, locomotion, manipulation,
+respiration or energy transport, hydration, thermoregulation, senses,
+communication, equipment interfaces, wounds, repair, habitat, dimensional
+access, and projection ambiguity. Admitted families can be bipedal,
+quadrupedal, segmented, serpentine, radial, aquatic, aerial, fungal,
+crystalline, metallic, synthetic, photonic, plasma-like, fluid-bodied,
+field-bound, or hybrid engineered. The family never determines morality,
+intelligence, faction, or combat role; the same body plan can produce a
+champion, civilian, rival, enemy, or boss, and one faction can contain many
+embodiments.
+
+Water, solvent, respiration, pressure, temperature, buoyancy, contamination,
+and thermal survival are canonical only where an actor's embodiment declares
+them. Hydrology tracks conserved sources, sinks, phases, flow, pressure,
+solute, sediment, and forecast uncertainty at the fidelity justified by the
+active region. Rendering can add reflection, refraction, foam, spray,
+caustics, wetness, and spatial acoustics, but a blue shader is not water truth.
+Every body has an alternate lawful route, tool, ally, vehicle, habitat, or
+recovery path when a morphology-specific limitation would otherwise lock the
+campaign.
+
+\textbf{Lattice Resonance} is the original field-manipulation discipline. An
+instrument or organ couples to admitted gravitational, electromagnetic,
+pressure, acoustic, material, portal, or fictional Lattice channels. A
+resonance action declares propagation, boundaries, impulse or work, reaction,
+energy, heat, stability, duration, uncertainty, failure, counterfields,
+interruption, and sensory tells. Resonant Bound Implements may guide photons,
+plasma, particles, pressure, sound, magnetic flux, or Lattice fields, but
+cannot create energy, bypass collision, signal outside the causal cone, or
+move unseen targets from hidden state. Their silhouettes, sounds, material
+responses, and counters remain original and subject to provenance review.
+
+\subsection{Seasons and consequences}
+
+In Latticewake, a season is not a calendar promotion or a cosmetic sky. It is a deterministic interval caused by orbital or engineered forcing, orientation, illumination, habitat controls, and material response. A season can realign portals, alter hazards, change access to matter, displace actors, and reshape a faction campaign.
+
+Consequences follow the same rule: they must have causes, arrival times, and lawful consumers. A distant faction response cannot appear merely because a narrative director wants drama. A rival knows only what they observed or lawfully learned. A procedural story may choose among admissible relationships; it may not rewrite committed history.
+
+Weather follows from the season and local world model. A charged dust front might distort instruments but leave text bearings intact. A tidal shear might increase the cost of one family of folds. A habitat eclipse might cool a dangerous field while making an Echo doctrine harder to observe. A causal squall could delay signals without moving actors. Each effect declares its source, units, target scope, safety routes, duration, and recovery.
+
+Seasonal forecasting gives the player agency. Before leaving a fountain, a Wayfarer can compare projected portal alignment, field intensity, shelter availability, migration, and objective windows. Forecasts carry confidence and age. Better instruments reduce uncertainty but do not grant perfect future knowledge.
+
+A world consequence is stored at the level where it matters. Repaired infrastructure remains repaired. A closed seam changes reachability. A reconciled Choir changes which actors can spawn and what they remember. A depleted field changes crafting supply. A rescued champion remains the same individual with the same wound and obligation. A district scar can create a harder return without making the campaign unwinnable.
+
+\section{From D4 to D12: an operational progression}
+
+Every universe declares a spatial dimension count $D$, with $4 \leq D \leq 12$, and exactly $D$ stable axis identities. The canonical coordinate-plane inventory contains every unique pair $(x_i,x_j)$ where $i<j$. At D12, that is exactly $\binom{12}{2}=66$ planes. Coordinates are sparse: the game stores active nodes, edges, actors, seams, and metadata, not a dense $k^D$ hypervolume.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}c >{\RaggedRight\arraybackslash}p{0.20\textwidth} X}
+\toprule
+Tier & New idea & Intended proof of mastery \\
+\midrule
+D4 & One hidden axis & Preview and use one visible--hidden fold; explain the destination. \\
+D5 & Two hidden alternatives & Choose between routes with different cost, threat, climate, or timing. \\
+D6 & Order matters and public cutover is durable & Select among disclosed order-sensitive routes, pay canonical transition energy, settle at an authority-issued arrival tick, and cold-restore the progressed six-axis state. \\
+D7 & Routes can be contested & React to a changing axial cutset and find counter-routes. \\
+D8 & Disjoint plane pairs & Coordinate threats or allies across separated route systems. \\
+D9 & Multi-fold planning & Pin and execute a three-fold route with intermediate checks. \\
+D10 & Time--energy tradeoff & Plan four transitions under resource and arrival constraints. \\
+D11 & Adversarial network control & Break hostile control of multiple axial cutsets. \\
+D12 & Whole-universe strategy & Make every axis matter to the final horizon network. \\
+\bottomrule
+\end{tabularx}
+\caption{The progression adds one operational reasoning burden at a time. These are design commitments, not evidence that all tiers are currently playable.}
+\end{table}
+
+The current evidence boundary is now more precise than the original roadmap.
+The D4 foundation remains the authority for the D4-to-D5 transition. D5 has a
+source-bound campaign continuity and deception/revelation slice consumed by
+native and managed paths. D6 has a pointer-free 728-byte semantic ABI, a
+48-byte topology-intent ABI, a 32-byte immutable receipt, a live cutover, and
+bounded content-addressed wire export/cold-import. The public requests expose
+no verifier, migration token, callback, clock, worker, or trust input. A
+native parity journey completes D5, activates D6, copies six-axis topology and
+projection facts, selects a disclosed route, advances to an exact cooldown or
+arrival deadline, commits the energy debit, settles at the native-issued
+arrival tick, exports the progressed wire image, cold-imports it into a fresh
+handle, and proves byte-identical re-export. The managed production journey
+repeats the semantic disclosures, rasterizes sixteen warm frames with zero
+managed allocation, completes the finite six-axis objective, and cold-restores
+the result.
+
+This D6 result is an integrated semantic/progression boundary, not a complete
+D6 combat game. Damage, threat resolution, enemy tactics, and the wider
+survival economy remain explicitly outside its claim. The registered,
+test-only D7 source prototype implements the seven-axis Changing Axial Cutset mechanic:
+a sparse three-node/four-transition topology, all 21 planes, two route families
+with cutset orders 1--2 and 2--1, a forced same-node reroute, six-entry intent
+transcript, and D6-wire-bound cutover and content-addressed cold
+persistence. Its campaign, persistence, and high-dimension focused tests pass,
+making this E1 native topology/cutset/cold-wire evidence only. It has no
+same-handle canonical Simulation consumer, public ABI, managed projection or
+SDL/player journey; it inherits bounded energy/cooldown facts and explicitly
+reports no operational threat. D7--D12 therefore remain
+unclaimed as playable campaign tiers until their own public authorities,
+content, saves, replay, axis ablations, and player journeys exist.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=0.16cm,
+  tier/.style={minimum width=0.89cm,minimum height=1.05cm,rounded corners=2pt,draw=white,line width=0.8pt,text=white,font=\bfseries},
+  label/.style={font=\scriptsize,text=wakeInk,align=center}
+]
+  \foreach \d [count=\i from 0] in {4,5,6,7,8,9,10,11,12} {
+    \pgfmathsetmacro{\shade}{25+7*\i}
+    \node[tier,fill=wakeBlue!\shade!wakeNavy] (d\d) at (1.16*\i,0) {D\d};
+  }
+  \draw[-{Latex[length=3mm]},wakeGold,line width=1.4pt]
+    ($(d4.south west)+(0,-0.42)$) -- node[below,label]{teach one new mental model at each gate} ($(d12.south east)+(0,-0.42)$);
+  \node[label,above=0.15cm of d4] {hidden\\axis};
+  \node[label,above=0.15cm of d8] {coordinated\\planes};
+  \node[label,above=0.15cm of d12] {horizon\\network};
+\end{tikzpicture}
+\caption{Dimensional progression is a curriculum, not a content-count race.}
+\end{figure}
+
+\subsection{A truthful 3D projection}
+
+The player sees three selected signed basis axes at a time. Perspective, camera smoothing, effects, and labels are presentation. Collision and adjacency remain properties of canonical topology. Two entities that overlap on screen do not collide unless the simulation says they do; two entities that appear separated can remain adjacent through a hidden axis.
+
+The projection language is intended to combine:
+
+\begin{itemize}
+  \item exact identity links between visible objects and canonical coordinates;
+  \item hidden-axis contours and plane compass cues;
+  \item previews that show destination, cost, arrival time, threats, uncertainty, and return policy;
+  \item causal ribbons that reveal delayed effects and predecessor relationships;
+  \item consistent visual, audio, text, and haptic equivalents;
+  \item reduced-motion and reduced-fidelity modes that preserve the same rules.
+\end{itemize}
+
+The central usability bet is measurable. First-session players should be able to predict a D4 destination, understand local versus universe time in practical terms, and identify the next delayed event without developer overlays. Until that player evidence exists, comprehensibility remains a design hypothesis.
+
+\section{The universe is more than geometry}
+
+Higher-dimensional coordinates matter only if a living world gives them consequence. Latticewake therefore treats the Universe as one deterministic model with eight coupled strata. Geometry says where state may exist. Topology says what connects. Time says when state advances and how much proper time a trajectory accumulates. Causality says which events can influence which successors. Celestial dynamics shapes world-scale forcing. Matter and fields give routes physical cost. Boundaries define where laws transmit, reflect, delay, or forbid transit. Actors perceive and act through bounded observations.
+
+These are not eight competing engines. They are facets of one authority and one admitted world generation. A portal is the clearest example: its topology determines endpoints; its boundary contract determines transit; its time model determines arrival; its causal edge constrains when effects can propagate; its fields determine cost; its actor rules determine eligibility; and its observation product tells a player what can be known before committing.
+
+\subsection{Geometry, topology, and sparse scale}
+
+Canonical position is an integer D-vector plus fixed-point progress along a topology edge. Ordinary corridor neighbors differ by exactly one unit on exactly one axis. Axial folds use exact grid-preserving transforms with declared inverses or an explicit one-way rule. The rendering camera never edits these facts.
+
+Sparse storage is the enabling decision. At D12, the game does not allocate a twelve-dimensional volume. It stores active nodes, active edges, nearby cells, resident actors, relevant seams, and compact metadata. Neighbor discovery scales with $D$; the plane catalog scales with $D^2$ and stops at 66 entries. Distant regions can sleep or advance coarsely under a declared reconciliation rule, while the active expedition receives full detail.
+
+\subsection{Time that changes tactics}
+
+Universe time is a monotonic tick. Actors also accumulate exact fixed-point proper time according to a local rational rate. An objective might advance in universe time while a wound, cooldown, or regeneration process advances in proper time. That distinction creates tactical choices: a refuge may accelerate recovery while consuming a global defense window, or slow a dangerous effect while allowing an enemy route to mature elsewhere.
+
+The design begins with readable rates such as $1/2$, $1$, and $2$. Every timer declares its clock. Menus and camera motion cannot advance canonical state accidentally. The player sees local and universe time together, along with a practical explanation---``your ability recovers here before the relay arrives''---rather than only an abstract equation.
+
+\subsection{Causality as a playable resource}
+
+Every canonical mutation has predecessors, an admission tick, an earliest lawful effect tick, a payload identity, and a resulting state identity. A signal, attack, warning, faction response, or narrative consequence cannot arrive before the route and boundary system permits it.
+
+This turns causality into play. A Wayfarer can inspect a ribbon of pending consequences, intercept a setup before its effect, deliberately delay a threat, or decide that a late rescue will arrive after the people it was meant to save have changed. The system supports mystery without cheating: uncertainty, occlusion, and stale information are lawful observation states, while retroactive invention is not.
+
+\subsection{Physics fidelity without marketing fiction}
+
+The first playable tier uses deterministic fixed-point movement, collision, topology, and stylized causal delay. Later fidelity tiers can add rational local rates, frame-aware kinematics, restricted validated models, and eventually scoped metric fields. Every promoted law must declare units, assumptions, numerical precision, applicability, error behavior, and fallback.
+
+The creative goal is physical coherence, not the claim that a game has simulated reality in full. A world may contain rotating habitats, engineered gravity, orbital seasons, material phase changes, field-defined hazards, or bounded destruction. Each becomes canonical only inside a validated domain and a performance envelope the player can actually experience.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  stratum/.style={rounded corners=2pt,draw=wakeBlue!65,fill=wakeMist,minimum width=2.55cm,minimum height=0.72cm,align=center,font=\small},
+  flow/.style={-{Latex[length=2.3mm]},wakeGold,line width=0.85pt}
+]
+  \node[stratum] (law) {Universe laws};
+  \node[stratum,right=0.35cm of law] (geo) {geometry + topology};
+  \node[stratum,right=0.35cm of geo] (world) {celestial + matter};
+  \node[stratum,below=0.45cm of world] (tc) {time + causality};
+  \node[stratum,left=0.35cm of tc] (bound) {boundaries + portals};
+  \node[stratum,left=0.35cm of bound] (actors) {actors + objectives};
+  \node[stratum,below=0.45cm of actors] (obs) {observation + projection};
+  \node[stratum,right=0.35cm of obs] (admit) {validate or regenerate};
+  \draw[flow] (law) -- (geo); \draw[flow] (geo) -- (world);
+  \draw[flow] (world) -- (tc); \draw[flow] (tc) -- (bound);
+  \draw[flow] (bound) -- (actors); \draw[flow] (actors) -- (obs);
+  \draw[flow] (obs) -- (admit);
+  \draw[flow,dashed] (admit.east) to[bend left=18] (geo.south);
+\end{tikzpicture}
+\caption{World synthesis is a bounded coupled solve. A later failure can force an earlier candidate to change.}
+\end{figure}
+
+\subsection{Universe-native waves, matter, and scientific ladders}
+
+Light, color, sound, and field effects are not independent decorative layers.
+The charter treats them as copied observables of a law-bounded Universe:
+source, medium, boundary, propagation, attenuation, phase or spectral state,
+uncertainty, and causal delivery are declared before presentation. A wave
+transport candidate may use scalar or refined numerical kernels, but the
+renderer, audio engine, haptic layer, and codec consume an admitted result and
+never become the source of the event. The player can learn a portal or hidden
+axis through shape, pattern, text, sound, and haptics; no single channel is
+authoritative or required for access.
+
+The long-term physics ladder spans rigid and deformable matter, fluids and
+gases, thermodynamics, acoustics, electromagnetism and plasma, optics and
+spectral transport, orbital dynamics, scoped relativity, radiation, chemistry,
+phase change, ecology, geophysics, and higher-dimensional fields. Each family
+needs units and frames, a validity domain, a reference solver, conservation
+and error contracts, a coarse fallback, and a promotion receipt. Quantum
+behavior is likewise tiered from classical fallback through bounded few-state
+and wave mechanics, open systems, effective many-body materials, and scoped
+field models. Superposition, measurement, entanglement, tunneling, and
+time-crystal-like behavior are operationally defined and replayable; none
+grants hidden-state omniscience, free portal travel, faster-than-causal
+communication, or a replacement for the canonical clock. The Academy is
+intended to teach these distinctions through predict--configure--run--measure--
+explain--transfer experiments, but no trained model or universal quantum
+simulation is currently claimed.
+
+The matter registry is intended to cover a dated, versioned set of established
+elements, isotopes, compounds, phases, and engineered materials. Radioactive
+state identity includes isotope and nuclear state, lifetime or half-life with
+uncertainty, decay modes, branch fractions, daughters, emitted energy, and
+source provenance. Decay advances from Universe and proper time, not wall
+clock, frames, or audio. The current worksite contains a portable bounded
+decay oracle, a proposal-only synthetic pack and runtime binding, and focused
+conservation/hostile controls. The synthetic cooker emits
+\texttt{rights\_decision = 0}, retains unresolved source opinions, and cannot
+mint legal review or runtime admission; upstream archive licensing, trusted pack
+admission, full simulation consumers, and cross-device evidence remain open.
+
+Current source and tests also cover universe-wave transport, typed acoustic-law
+transport, a replay-validating acoustic proposal adapter, an original universe
+audio proposal, and a proposal-only phenomenon-presentation witness. These
+prove contracts or focused correctness, not a released multiphysics runtime.
+Water, hydrology, pressure, respiration, thermal survival, seasons, weather,
+and material response remain coupled design systems: presentation may refine
+foam, fog, particles, caustics, or acoustics, but conserved matter, hazards,
+AI observations, and replay identity remain native.
+
+In the target carrier model, radiation is transported as photon/wave records
+through metric, material, proper-time, redshift, refraction, diffraction,
+scattering, lensing, and seam laws. Audible pressure or phonon-like excitation
+requires an admitted material medium and obeys flow, absorption, dispersion,
+boundary, Doppler, proper-time, and topology laws; ordinary sound does not
+cross vacuum. Perceived color and sound are observer projections of those
+carriers, never detached cosmetic or canonical authorities.
+
+\section{One universe authority, many bounded consumers}
+
+The architecture has one non-negotiable idea: presentation, AI, networking, saves, and tools may observe or request changes, but none may become a second universe.
+
+\begin{figure}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={rounded corners=3pt,draw=wakeBlue!70,fill=wakeMist,minimum width=2.25cm,minimum height=0.82cm,align=center,font=\small},
+  core/.style={rounded corners=5pt,draw=wakeGold,line width=1.4pt,fill=wakeNavy,text=white,minimum width=4.8cm,minimum height=1.35cm,align=center,font=\bfseries},
+  arrow/.style={-{Latex[length=2.4mm]},wakeBlue,line width=0.9pt},
+  request/.style={-{Latex[length=2.4mm]},wakeGold,dashed,line width=0.9pt}
+]
+  \node[core] (core) {Canonical Universe + Simulation\\fixed ticks, topology, laws, actors, events};
+  \node[box,above left=1.25cm and 2.2cm of core] (ai) {bounded AI\\observations};
+  \node[box,above right=1.25cm and 2.2cm of core] (view) {C\# player view\\and controls};
+  \node[box,below left=1.25cm and 2.2cm of core] (save) {save, replay,\\migration};
+  \node[box,below right=1.25cm and 2.2cm of core] (media) {3D render, audio,\\capture};
+  \node[box,right=3.5cm of core] (lan) {optional LAN\\snapshots};
+  \draw[arrow] (core) -- node[left,font=\scriptsize]{observation} (ai);
+  \draw[request] (ai) -- node[right,font=\scriptsize]{legal intent} (core);
+  \draw[arrow] (core) -- (view);
+  \draw[request] (view) -- node[right,font=\scriptsize]{command} (core);
+  \draw[arrow] (core) -- (save);
+  \draw[arrow] (core) -- (media);
+  \draw[arrow] (core) -- (lan);
+  \draw[request] (lan) to[bend right=12] node[below,font=\scriptsize]{host-admitted intents} (core);
+\end{tikzpicture}
+}
+\caption{Consumers receive immutable or bounded products. Only the canonical simulation commits gameplay state.}
+\end{figure}
+
+\subsection{Determinism, save, and replay}
+
+The target simulation advances at a fixed 60 Hz tick. Commands carry session, target tick, issuer, sequence, kind, bounded payload, ruleset identity, content identity, and optional preview identity. A total order prevents render timing, wall-clock arrival, or worker scheduling from deciding gameplay.
+
+Canonical randomness uses named, fixed-width streams separated by domain. World generation, spawning, loot, AI, combat, and cosmetics cannot accidentally perturb one another. Parallel workers may compute candidates, but state admission is ordered. GPU, SIMD, and learned proposals are accelerators or candidates behind correctness-preserving CPU behavior.
+
+Saves, replays, and profiles are distinct artifacts. A save carries canonical state. A replay carries commands and checkpoints sufficient to reproduce hashes. Preferences remain noncanonical. Writes are intended to be atomic: interruption must preserve the last verified artifact. Schema and law generations are pinned so a future migration cannot silently reinterpret a campaign.
+
+The bounded production D4 profile now closes one duplicate-authority seam at
+E2. \texttt{SingleAuthorityV10} derives the seven-lane view from
+\texttt{ActorRoster}, encounter state, issuer sequences, and transit owners in
+the exact lane mapping $\{0,2,1,3,4,5,6\}$; the obsolete
+\texttt{MixedResidentStateV1} image is not independently ticked, hashed,
+persisted, or replayed by v10. Schema-v10 saves cold-restore exact canonical
+state and deterministic continuation. Completion and D5 cutover recompute the
+binding against roster content generation, identity, archetype, team, and
+transit mapping, rejecting coherently re-sealed archetype or slot-remap
+forgeries before publishing D5 authority.
+
+Compatibility is explicit rather than inferred. Frozen schema-v8
+\texttt{LegacyPair} behavior and imported-v9 dual-authority artifacts retain
+their historical bytes; the v9 golden is 4,241 bytes with checksum
+\texttt{0x2dfec3213b6fb671}, and v9/v10 relabeling rejects. The old
+\texttt{SimulationCheckpoint} v1 fails closed for live v10 because it cannot
+represent the complete seven-resident binding/transit authority. New
+MixedSeven replay bootstraps write a padding-free 5,678-byte little-endian v2
+field stream. The historical 5,792-byte ABI-shaped v1 is decode-only through
+an explicit field map; nonzero former padding, unknown versions, wrong sizes,
+trailing data, incompatible endian markers, relabeling, and semantic tampering
+reject, and no v1 writer remains.
+
+Linux D6 durability is separately E2. \texttt{D6AtomicStoreV1} accepts only a
+product-validated \texttt{LWD6} artifact up to 14,745,856 bytes, performs I/O
+in 64~KiB chunks, records an \texttt{LWI6} recovery intent, and retains exactly
+one prior verified generation. Every-mutation-site fault injection recovers a
+verified old or new artifact; malformed input and a coherently re-signed
+\texttt{SAV-004} forgery reject atomically. Ordinary F4 pauses, F5 saves, and
+F9 cold-loads into a fresh compatible native session, verifies canonical hash
+and byte-identical re-export, publishes once, clears stale previews/input,
+advances the presentation epoch, and only then disposes the former session.
+A rejected slot preserves the live handle and epoch; a fresh controller can
+recover the same verified generation. This is automated owner-only-directory Linux
+evidence, not Windows, installed-device crash, physical-player, or package
+proof.
+
+\subsection{AI is a participant, not an administrator}
+
+Echoes, allied champions, enemy champions, and bosses receive bounded observations and return candidate intents. The simulation validates movement, ability, resource, cooldown, topology, and authority rules exactly as it does for player commands. An unavailable or late learned policy falls back to a deterministic policy. Generated behavior cannot mutate state, inspect hidden truth outside its observation, or reorder committed events.
+
+This contract supports richer training without making a model essential to the shipped game. Self-play, quality-diversity search, and offline proposal systems can explore tactics or content candidates. Promotion still requires deterministic identity, legality, counterplay, provenance, bounded cost, human review, replay compatibility, and a removal path.
+
+The initial observation budget is 2,048 topology nodes and 64~KiB of
+serialized observation per actor decision, with at most 8,192 graph expansions
+and an aggregate authoritative or fallback AI target of 1~ms per consumer
+tick. Exhaustion, cancellation, lateness, missing weights, or an out-of-domain
+inference returns a legal deterministic action or safe no-op. Fallback
+doctrines cover pursuit, interception, feint, evade, patrol, guard, retreat,
+negotiation, seam use, role objectives, rescue, fountain withdrawal, and every
+required boss phase. Difficulty may change horizon, cadence, planning depth,
+coordination, and authored loadout; it may not grant hidden-state omniscience,
+illegal traversal, free resources, or nondeterministic replay.
+
+Training data and model identity are versioned with rights, observation and
+action schemas, resource profile, held-out/OOD tests, uncertainty, and a
+removal path. Promotion also requires purpose limitation, minimization,
+sensitive/PII rejection, consent where applicable, lineage, retention expiry,
+revocation propagation, and cultural-bias review. No model or descendant may
+outlive a deletion or rights decision. The current repository has proposal and synthetic training
+machinery, material-surrogate and enemy-codex contracts, and focused fallback
+tests; it does not yet prove a rights-cleared trained model, a packaged
+inference journey, or production-time savings.
+
+\section{Procedural breadth without procedural truth}
+
+Latticewake's campaign ambition is too broad to author every route, actor, season, encounter, and consequence by hand. The production strategy therefore combines authored laws and facts with deterministic generators and governed offline training.
+
+The intended pipeline is:
+
+\begin{enumerate}
+  \item Designers author laws, grammars, facts, budgets, counterplay, and accessibility constraints.
+  \item A generator proposes a world, route, actor, encounter, or seasonal variation from a pinned seed and admitted inputs.
+  \item Constraint solvers check topology, reachability, resources, causal order, progression, safety, and performance bounds.
+  \item Simulation and self-play search for impossible objectives, dominant tactics, degenerate loops, and missing recovery.
+  \item Similarity and provenance gates reject contaminated or insufficiently documented outputs.
+  \item Human review promotes a bounded candidate into versioned content.
+  \item Save and replay identities bind the promoted generation; removal or replacement remains possible.
+\end{enumerate}
+
+This can reduce repetitive design work if measurement proves it. The relevant metric is not raw output volume. It is accepted, original, playable variety per unit of authoring and review time, with lower defect rates and complete fallbacks. Current repository evidence supports early proposal and synthetic training machinery only; production-time savings have not been measured.
+
+Procedural-by-default is a scaling rule, not a claim of arbitrary or
+unreviewed generation. Worlds, celestial systems, terrain, water, weather,
+seasons, settlements, factions, cultures, histories, quests, routes,
+champions, enemy champions, Echoes, bosses, abilities, dialogue facts,
+materials, animation, audio structures, and training scenarios may be
+generated inside bounded grammars. Deterministic validators then check
+physical law, topology, causality, conservation, reachability, survival,
+counterplay, accessibility, originality, performance, provenance, and
+narrative truth. Only the admitted immutable result becomes canonical state;
+generated prose or pixels cannot invent a fact.
+
+Each admitted world receives a complete-key identity and a novelty receipt.
+Reusing the key reproduces the world byte for byte for save, replay, testing,
+and sharing. Distinct keys must reject exact and declared near-duplicates
+across topology, terrain, climate, encounters, actors, narrative, and
+silhouette. Offline foundries may perform expensive search, self-play,
+training, distillation, or quality-diversity work, but shipped models are
+local, immutable, content-addressed, deadline-bounded, and replaceable by
+deterministic grammars or analytic solvers. Current roster and enemy-codex
+work remains proposal or content-review evidence; no production authoring-time
+reduction or trained-model release claim is made.
+
+\subsection{World and route generation}
+
+A generation key binds universe seed, world identity, dimension, law generation, grammar version, content compatibility, difficulty band, and explicit authored overrides. The generator creates a sparse route spine first, then solves seams, safeholds, objectives, resource flow, encounters, observation, and recovery around it. It must prove that required objectives are reachable, that a retreat or declared failure path exists, and that the added axis materially changes the solution.
+
+Chunking makes immense worlds practical. A chunk has a stable identity, bounded nodes and edges, neighbor commitments, generation receipts, and deterministic regeneration behavior. Streaming changes residency, never truth. If a neighboring chunk cannot be reconciled with already committed boundaries, the candidate is rejected rather than silently patched into a different world.
+
+World archetypes provide authored direction: a drifting archive whose portals align only during an orbital interval; a shell habitat with field-defined ``down''; a broken caravan lattice distributed across different local time rates; a Choir settlement grown around an unresolved rescue; or a fortress whose defenses occupy coordinate planes instead of walls. Grammar creates variation inside a meaningful premise.
+
+\subsection{Actors, relationships, and quest generation}
+
+Actor generation composes a body, movement access, resources, senses, memory limits, faction, motivation, relationships, kit, counterplay, presentation, and persistence budget. These parts are coupled. A champion who can cross a plane must have a readable access mechanism; an Echo that senses route disturbance needs an audio/visual tell; a merchant stranded in slow time needs a history consistent with that clock.
+
+Quests emerge from committed world needs and actor goals. A fountain shortage, delayed caravan, disputed history, seasonal closure, captured ally, unpaid debt, or boss field can generate candidate objectives. The quest system selects among lawful relationships; it does not invent resources, teleport a person, expose hidden facts, or make an actor forget a resolved promise. Authored story anchors protect theme and pacing while procedural connective tissue creates replayable routes to them.
+
+The same world can support different outcomes: rescue a rival and gain an uneasy route guide; close the route and protect a city at the cost of that rival's faction; reconcile the Echo guarding the route and change who controls the next seasonal migration. A generator is valuable when it produces these counterfactual structures with clear causes, not when it produces limitless interchangeable tasks.
+
+\subsection{Training as a design instrument}
+
+Offline training can help search the possibility space. Deterministic self-play can expose dominant routes, impossible counter windows, resource starvation, or an AI doctrine that collapses under one tactic. Quality-diversity search can seek encounters that are distinct in route use and outcome rather than simply harder. Constraint-guided generation can propose actor kits that fill a tactical gap while respecting budgets.
+
+Learned models may rank, propose, summarize, or estimate during development. They do not promote content or own runtime truth. Every promoted result needs a pinned identity, bounded inputs, legality checks, simulation evidence, accessible cues, human review, and a deterministic shipped fallback. Training is successful only if it reduces review-adjusted design time or improves accepted quality on a matched task.
+
+An important negative result is also valuable. If a trained policy is expensive, opaque, unstable, or only marginally stronger than a clear deterministic doctrine, the deterministic system ships. If a generator produces variety players cannot distinguish, the team invests in authored differences. The pipeline exists to improve decisions, not to justify a particular technique.
+
+\subsection{A world is a coupled solution}
+
+A valid world is not just a maze. It is an atomic solution across eight strata:
+
+\begin{enumerate}
+  \item geometry and topology;
+  \item time;
+  \item causality;
+  \item celestial dynamics;
+  \item matter and fields;
+  \item boundaries and junctions;
+  \item actors;
+  \item observation.
+\end{enumerate}
+
+If a later requirement fails---for example, a boss cannot be observed in time to counter its attack---the solver may revise the arena, boundary, field, actor loadout, or route candidate. The manifest commits as one versioned generation or does not commit at all.
+
+\section{Accessible mastery is part of the mechanic}
+
+Higher-dimensional play fails if it depends on perfect color vision, rapid camera motion, hearing a unique cue, memorizing an opaque icon set, or keeping many planes mentally active at once. Accessibility is therefore a simulation-consumer contract, not a finishing pass.
+
+The V1 baseline is intended to include:
+
+\begin{itemize}
+  \item remappable keyboard and controller actions with bounded semantic intent queues;
+  \item high-contrast, color-independent labels and threat encoding;
+  \item subtitles and text equivalents for critical directional audio;
+  \item reduced motion, camera shake, field of view, sensitivity, and comfort controls;
+  \item readable font and scale controls;
+  \item explicit focus-loss and pause behavior;
+  \item reduced-fidelity visuals that preserve topology and consequences;
+  \item portal and seam previews available in redundant visual and textual forms;
+  \item onboarding that teaches one hidden-axis idea before asking the player to compose several.
+\end{itemize}
+
+Automated checks can validate bindings, labels, settings, and state equivalence. They cannot prove comprehension or comfort. That requires real player journeys, including keyboard, controller, high-contrast, reduced-motion, and reduced-fidelity runs using release settings.
+
+\section{Rendering, audio, and sensory language}
+
+The visual target is high fidelity in service of orientation. Local surfaces need material weight; actors need silhouettes that remain legible during motion; folds need a consistent grammar that shows source plane, destination confidence, direction, and cost. Spectacle follows those facts. A beautiful portal that hides its return policy is a failed instrument.
+
+The native renderer consumes an immutable scene description derived from simulation and projection. A render-device interface separates scene construction from CPU or GPU execution. C\# owns the window, presentation composition, settings, and player-facing journey, while native code owns the canonical data products and performance-sensitive scene path. This separation supports a headless simulation, a scalar or lower-fidelity presentation, and future graphics backends without duplicating game rules.
+
+The production target is GPU-first high-fidelity presentation through an
+owner-authored Lattice Render Engine and a versioned platform abstraction,
+Vulkan/SPIR-V first, with conventional indexed drawing and a software or
+reduced-GPU fallback. The target visual stack includes linear HDR, PBR
+materials, clustered or Forward+ lighting, bounded shadow and reflection
+paths, probe-based global illumination, volumetric weather, fluid-like
+presentation, high-quality contact-aware animation, portal views, temporal
+antialiasing, and capability-gated ray queries or mesh shaders. These features
+are presentation consumers: no neural detail pass, particle system, ray
+query, or portal image may invent a wall, threat, route, boss tell, or causal
+event.
+
+The same replay must run at Safe, Consumer, High, Prosumer, and Cinematic
+tiers. Automatic scaling may reduce samples, mesh density, portal update rate,
+volumetrics, resolution, or effects before it removes semantic information.
+The current named AMD Radeon RX 6600/RADV fixture proves exact CPU/Vulkan
+pixel-and-depth parity and dynamic Vulkan discovery, but its 100-sample
+matched receipt selects CPU because GPU compile-amortized total-path p95 is 112,460,353~ns
+against 6,261,354~ns for CPU. This is a valuable fallback and parity result,
+not GPU-primary performance evidence, a physical-display journey, or proof
+that the current renderer has reached the visual target.
+
+Audited direct acquired-image and same-device composition contracts exist as
+fail-closed E1 seams. They do not yet prove real swapchain resource ownership,
+persistent production GPU resources, acquire--record--submit--present without
+steady-state readback, or physical presentation. Those steps and matched
+Consumer/Prosumer promotion remain required.
+
+Directional audio can make hidden space intuitive. An approaching axial threat can be mapped to a stable spectral motion; portal destinations can carry a chord associated with their plane; a causal consequence can begin as a distant rhythm and resolve as its arrival becomes certain. Fountains establish an audible safe reference. Echo doctrines receive distinct temporal and spatial signatures, not merely louder effects.
+
+Every critical audio cue needs a visual or textual equivalent, and every critical visual cue needs non-color identity. Haptics can add direction and urgency, but never become the only carrier of information. Capture and cinematic playback are derived experiences: backpressure may drop a frame, never a simulation tick.
+
+\subsection{Spectral media and the Lattice Spectral Codec}
+
+The intended production codec is the owner-authored \textbf{Lattice Spectral
+Codec} (LSC), with independent bitstream identity, scalar reference,
+conformance corpus, bounded decoder, and CPU fallback. It may encode HDR
+cinematics, replay export, spectral-field tiles, volumetric presentation, and
+optional LAN media. Lossy LSC can never encode canonical commands, saves,
+topology, physics, hashes, or replay authority; lossless save/replay encoding
+is a separate byte-exact contract.
+
+The identity-bearing media design uses a declared Möbius tile topology: for a
+tile of width $W$ and height $H$, $(u+W,v)$ is identified with
+$(u,H-v)$, with prediction, coefficient order, seek indexes, recovery, and
+inverse transforms carrying the half twist explicitly. A planar fallback is
+mandatory. Möbius topology is not presumed to improve compression; promotion
+requires matched rate--distortion, temporal stability, seek, corruption
+recovery, latency, memory, and device evidence against the planar path and a
+mature standard codec. The same field can carry up to 64 declared spectral
+basis channels plus alpha, depth, motion, and auxiliary planes; that does not
+mean a display has 64 physical emitters.
+
+The topology is physical only when an admitted carrier contract says so:
+scalar acoustic pressure must remain continuous across the half twist, vector
+velocity uses the seam Jacobian, spectral modes use an energy-bounded operator,
+and two traversals restore orientation while preserving a real signal. A
+Möbius codec label alone does not establish Universe topology, and audio and
+video may not silently disagree about handedness.
+
+Current source presence and focused tests cover the LSC Möbius payload path,
+wave transport, and typed audio contracts. Production codec admission,
+12K/near-lossless claims, audio-quality parity, cross-vendor SPIR-V evidence,
+and full cinematic/replay journeys remain open. A device or codec failure
+must restart a bounded presentation unit on CPU or a standard fallback without
+changing canonical state.
+
+\subsection{A presentation frame the player can trust}
+
+Each frame should answer five questions quickly:
+
+\begin{enumerate}
+  \item Where am I in the selected three-axis frame?
+  \item Which hidden-axis routes are relevant now?
+  \item What will happen if I commit?
+  \item What is uncertain, stale, delayed, or occluded?
+  \item How do I return, recover, or choose another plan?
+\end{enumerate}
+
+The HUD therefore favors a compact plane compass, route ribbon, local/universe clock comparison, ability and supply state, wounds, objective consequence, and contextual preview. The universe atlas can expose deeper coordinate and history detail between expeditions. Debug overlays remain separate from the player language; an onboarding success that depends on developer geometry is not a success.
+
+\section{Tools and the content studio}
+
+An ambitious universe needs an authoring environment that makes contracts visible. The C\# tool direction is a studio in which designers can inspect a seed, lock authored facts, view plane membership, trace a causal predecessor, edit an actor definition, simulate an encounter, compare variants, and promote a bounded candidate without becoming systems programmers.
+
+Core tools are intended to include:
+
+\begin{itemize}
+  \item a \textbf{universe inspector} for law heads, axes, fields, celestial forcing, and active budgets;
+  \item a \textbf{fold workbench} for transforms, inverses, previews, occupancy, AI affordances, and recovery routes;
+  \item an \textbf{encounter laboratory} for champion kits, Echo doctrines, boss phases, observations, counters, and ablations;
+  \item a \textbf{causal debugger} that explains why an event could or could not arrive;
+  \item a \textbf{world forge} for authored facts, procedural grammar, seed comparison, solvability, and seasonal evolution;
+  \item an \textbf{accessibility simulator} for contrast, scale, motion, cue redundancy, remapping, and input journeys;
+  \item a \textbf{replay and migration console} for hashes, divergence, artifact versions, cold load, and rollback;
+  \item a \textbf{resource dashboard} for resident topology, actors, scratch, queues, I/O, render density, and fallback selection.
+  \item a versioned \textbf{style bible} that binds silhouette, material,
+  palette, portal, typography, animation, sound, music, voice, and
+  accessibility grammar to original Latticewake expression and review receipts.
+\end{itemize}
+
+Tool outputs are proposals or diagnostics until the canonical authority admits them. This keeps iteration fast without letting an editor become a secret second simulation. The strongest production metric is the time from an authored intention to an accepted, replayable, accessible player experience---including review and rejected candidates.
+
+The production toolchain also includes a bounded Universe Forge, World Forge,
+Plane and Portal Lab, Physics and Causality Lab, Champion and Encounter
+Studio, Replay Inspector, Spectral Codec Lab, Render Lab, Accessibility Lab,
+Performance Lab, Release Forge, Procedural Observatory, and Marketing Forge.
+The Observatory can compare seeds, axis ablations, weather, actor and boss
+variants, quality tiers, nearest neighbors, and player-visible counters; it
+exports a review bundle but cannot promote runtime content. Marketing Forge
+can compose private press-kit, investor, store, and technical-demo candidates
+only from admitted Observatory bundles and real packaged journey captures,
+retaining source-frame digests, settings, claims, captions, transcripts,
+audio descriptions, and reviewer receipts. It cannot label a mockup as
+gameplay, hide a fallback, invent a feature, publish, upload, or use signing
+credentials.
+
+Concepts may guide the style bible, but shipped imagery must be traced to
+admitted production assets or representative gameplay captures. Release audio
+likewise requires original or separately licensed recordings, performances,
+voices, music, impulse responses, and source material; proposal synthesis and
+technical tone generators are not a final soundtrack or rights receipt.
+
+Developer MCP servers are similarly bounded: runtime-readonly, player-control,
+UI-observation, replay, content, codec, render, build-evidence, and CWM
+read-only surfaces use versioned schemas, caps, timeouts, cancellation, and
+capabilities. Player-equivalent automation submits only semantic input and
+observes shipped surfaces; it cannot set coordinates, health, clocks, RNG,
+topology, or hidden facts. These tools are development infrastructure, never
+retail authority or a substitute for a human player journey.
+
+\section{Scaling from consumer to prosumer hardware}
+
+Latticewake is designed around identical canonical rules across hardware profiles. Better hardware may increase visible density, projection fidelity, frame rate, audio complexity, generation throughput, or tool responsiveness. It may not grant different physics, faster canonical decisions, hidden information, or a different campaign outcome.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash\bfseries}p{0.24\textwidth} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}X}
+\toprule
+Budget area & Consumer hypothesis & Prosumer hypothesis \\
+\midrule
+Host profile & 4--6 physical CPU cores, 16 GiB RAM, optional integrated GPU & 8--16 CPU cores, 32--64 GiB RAM, optional 8--16 GiB discrete GPU \\
+Retained simulation memory & at most 512 MiB & at most 1.5 GiB \\
+Governed scratch & at most 128 MiB per tick & at most 512 MiB including GPU scratch \\
+Active topology & 64 chunks; 262,144 nodes & higher density only after measurement \\
+Active actors & 4,096 & increased density only with identical semantics \\
+Simulation timing & p99 below 8 ms at 60 Hz & p99 below 5 ms with identical semantics \\
+Presentation & 60 fps target & optional 120/144 Hz interpolation \\
+\bottomrule
+\end{tabularx}
+\caption{These are admission hypotheses from the product charter, not achieved benchmarks.}
+\end{table}
+
+The legacy thin-slice fixture is intentionally much smaller: sparse topology
+types cap 64 nodes and 128 edges, and that historical D4 profile uses four
+nodes and two resident actors. It is not the current MixedSeven roster profile
+or a product ceiling. D5/D6 semantic products bound segments, actors, cues, and
+previews; commands and AI observations have fixed payload caps; and
+persistence limits artifact and replay sizes. These are safety and working-set
+budgets, not a campaign, roster, world, or content ceiling. The full-game
+consumer target depends on paging, streaming, dormancy, coarsening,
+serialization, and progressive refinement while preserving identities,
+objectives, counters, outcomes, accessibility cues, and replay semantics. A
+prosumer may negotiate larger working sets and denser presentation, but never
+different laws or campaign truth. No current tick-tail, frame-tail,
+large-actor, large-chunk, save-latency, or matched memory-scale result is
+claimed.
+
+The scalar CPU path is the correctness baseline and is intended to ship in every package. Optional parallel, SIMD, Fortran, GPU, or SPIR-V work must prove parity, cancellation, bounded memory, device-loss recovery, and total-path benefit including compilation, upload, synchronization, readback, and verification. If the full path is slower or less reliable, the CPU path wins.
+
+The same discipline applies to media. Audio and rendering consume state. Capture may drop a frame under backpressure but may not delay a canonical tick. Lossy codecs may never encode canonical commands, saves, topology, hashes, or replay authority.
+
+The named Consumer and Prosumer numbers are hypotheses: roughly 4--6 physical
+CPU cores and 16~GiB RAM for the baseline, versus 8--16 cores and 32--64~GiB
+RAM with an optional 8--16~GiB discrete GPU for Prosumer. The target is a full
+campaign on the baseline, not a reduced story or hard-coded small world. The
+current evidence proves bounded contracts and a matched CPU/Vulkan parity
+fixture, not the required representative low/mid/high device receipts,
+streaming tails, 60~Hz simulation tails, physical-display journey, or
+Consumer/Prosumer performance promotion.
+
+\section{Operations, privacy, and release discipline}
+
+The retail boundary treats saves, replays, content packs, challenge files,
+codec streams, LAN packets, shader caches, localization, settings, and
+development requests as hostile input. Parsers use checked arithmetic,
+length/count/recursion caps, allocation budgets, fuzz coverage, and explicit
+failure states. The game executes no code from data-only packs and has no
+native gameplay-plugin ABI. V1 is offline-first and primarily single-player:
+no mandatory telemetry, account, cloud save, automatic crash upload,
+live support backend, or network inference. Diagnostics are bounded and local
+until the player explicitly exports a redacted bundle; safe mode can disable
+GPU, codec, optional content, and aggressive presentation while preserving the
+campaign.
+
+Optional LAN, codecs, accelerators, model packs, tools, content packs, capture,
+and development automation are separately negotiated consumers. Their absence,
+failure, or removal may reduce presentation or optional capability but may not
+change canonical rules, required campaign content, saves, replay identity,
+accessible semantic cues, or the deterministic CPU/offline fallback.
+
+Development MCP and hook surfaces are absent or disabled in retail builds.
+Loopback/stdio servers require capabilities and cannot expose arbitrary shell,
+file, pointer, database, or component mutation. Structured logs distinguish
+canonical events from presentation diagnostics and are bounded, rotated, and
+never game state. Release evidence binds source, dependency locks, compiler
+and shader tools, content cooker, codec tools, SBOM, notices, licenses,
+package digests, and provenance. Update and rollback preserve saves, profiles,
+replays, settings, captures, and exported media; migration retains original
+bytes and explains incompatibility.
+
+\subsection{Quality budgets and true V1 gates}
+
+The 60~Hz simulation target retains a consumer p99 budget below 8~ms; frame
+time is separately budgeted across snapshot transfer, culling, animation,
+lighting, portals, volumetrics, UI, and present. Compilation, page faults,
+codec seek, garbage collection, interop allocation, save flush, and device
+recovery are measured as stutter events rather than hidden in averages.
+Retained, transient, cache, staging, mapped, and device memory are separate;
+pressure evicts derived caches and lowers fidelity in a declared order.
+Storage budgets separate base package, content, shader variants, streams,
+saves, replays, captures, and diagnostics.
+
+V1 is not complete when source compiles, a test fixture passes, a screenshot
+looks impressive, or a GPU kernel runs. Feature completion requires reachable
+D4--D12 mechanics and integrated renderer, codec, offline/LAN, tools,
+accessibility, save/replay, and packaging. Content completion requires every
+act, world, champion, Echo, enemy, boss, animation, audio cue, localization,
+counter, and recovery route. Evidence completion requires focused correctness,
+integrated runtime, real player/device journeys, matched performance, and
+release-package receipts. Codec completion requires independent decoding,
+CPU fallback, qualified SPIR-V paths, seek, recovery, HDR/field corpus,
+fuzzing, and replay export. Release completion requires reproducible Windows
+and Linux packages that install, play offline, save, replay, recover, upgrade,
+and uninstall with no undeclared secret, server, or external game engine.
+
+\subsection{Law-scaled procedural worlds}
+
+The Universe owns equations, constants, units, domains, numerical methods,
+and validation. A generated world chooses lawful initial conditions and source
+distributions; it does not redefine gravity, time, or causality. Every world
+therefore carries a versioned physics manifest binding law generation,
+dimension, units, frame, seed, topology epoch, mass distribution, momentum,
+rotation, fields, atmosphere, temperature, material strata, tidal limits,
+proper-time band, portal conditions, resolution, error budget, safety, and
+solvability.
+
+World scale is solved as a coupled parameter set rather than independent
+random mass, radius, gravity, and dilation sliders. Lawful archetypes include
+weak-gravity lattices, dense anchor worlds, rotating habitats, binary or
+multi-source systems, engineered shells, and fountain-built environments.
+Fields derive from the declared sources; proper time derives from the active
+time/metric model and trajectory; portals use departure and arrival fields,
+transit cost, time-rate change, tidal risk, and recovery. Near-player regions
+may use refined sparse fields while distant regions use analytic, adaptive, or
+validated coarse forms. GPU results remain candidates until they pass the CPU
+reference and law receipt. The current worksite has physics contracts and
+focused proposals, not the integrated multi-world V1 proof.
+
+\subsection{Governed generative intelligence and adaptive opposition}
+
+Offline foundries may use graph methods, self-play, quality-diversity search,
+GAN-like proposals, learned material/physics surrogates, and a player-mastery
+profile to explore worlds, actors, tactics, curriculum, presentation, and
+training data. A proposed \textbf{Adaptive Opposition Director} may select
+counterplay, timing, observation horizon, coordination, and lawful encounter
+composition based on bounded skill evidence and challenge budgets. It may not
+rubber-band health, reveal hidden state, spawn impossible threats, alter a
+committed action, classify sensitive traits, or make the player lose access to
+an accessibility route.
+
+Every model or generator is pinned by identity, rights/provenance, input and
+output schema, resource/deadline profile, uncertainty, held-out and
+out-of-domain evaluation, replay identity, and removal fallback. Runtime
+inference proposes typed deltas or policies; deterministic validation and
+fallback remain complete without the model. Current D4 training capture,
+material-surrogate, roster, and adversarial-policy lanes are focused or
+proposal evidence. No trained model, adaptive director, or full campaign
+agent challenge is currently a shipped authority or release result.
+
+\subsection{Owned engines and the Lattice HPC substrate}
+
+V1's intended owned runtime consists of the Lattice Physics Engine, Lattice
+Render Engine, Latticewake simulation/Universe, Lattice Spectral Codec, audio
+and asset systems, and the Lattice HPC Scheduler. Narrow Vulkan, SPIR-V,
+platform, compiler, standard-library, and audited utility dependencies may be
+used, but no commercial game engine, external physics authority, hosted
+inference service, or cloud scheduler is required.
+
+The scheduler admits every compute and data-movement lane---simulation,
+world generation, physics, celestial fields, projection, AI, audio, LSC,
+streaming, shader compilation, capture, tools, and evidence---through typed
+resource vectors, deadlines, cancellation, registered executors, validators,
+fallbacks, and terminal receipts. Priority protects input, canonical tick,
+audio, render-critical, traversal streaming, and LAN deadlines ahead of
+background generation or training. Device loss, saturation, model removal,
+codec failure, or candidate divergence sheds derived work or falls back to
+CPU without skipping canonical validation. This architecture is a target and
+set of focused contracts, not a claim that every engine lane is packaged.
+
+\section{Product and business thesis}
+
+Latticewake's potential moat is a coordinated system, not a single feature. It must be earned in five layers:
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.21\textwidth} X X}
+\toprule
+Layer & Potential advantage & Proof required \\
+\midrule
+Player language & A learnable visual and audio grammar for hidden-axis play & Comprehension, comfort, and retention studies \\
+Universe authority & Deterministic topology, time, causality, actors, and consequences in one model & Replay parity, failure controls, saves, migration \\
+Original world & Wayfarers, Echoes, factions, Route-Song, bosses, and persistent causal choices & Audience recognition, coherence, and content quality \\
+Production system & Governed procedural generation and training that amplify authorship & Accepted output quality and measured authoring-time reduction \\
+Scalable technology & One campaign semantics from CPU baseline to higher-fidelity hardware & Matched device measurements and reliable fallbacks \\
+\bottomrule
+\end{tabularx}
+\caption{The moat is a hypothesis until each layer has player, production, and technical evidence.}
+\end{table}
+
+The initial audience hypothesis is players who enjoy systems mastery, action that rewards preparation, discovery that changes strategy, and campaigns whose worlds remember. A second audience includes technically curious players attracted to spatial ideas but unwilling to study them as mathematics. The D4 slice must satisfy both: deep enough to reward experimentation, clear enough that the fourth axis becomes an instinct rather than homework. This hypothesis needs qualitative play sessions and behavioral evidence before it becomes positioning certainty.
+
+An offline-first core lowers dependence on ongoing service spend and makes the fundamental value proposition testable without network operations. Optional local multiplayer can follow once replay, checkpoint, hostile-input, and recovery contracts are mature. Expansion can come from new worlds, champions, Echo doctrines, faction arcs, boss systems, authored campaigns, and dimensional tiers, but content scale should follow proven player comprehension rather than precede it.
+
+The product should be evaluated with a balanced scorecard:
+
+\begin{itemize}
+  \item Can a new player understand and enjoy the D4 fold?
+  \item Do consequences create stories players remember and discuss?
+  \item Does each higher dimension add a new strategy rather than menu burden?
+  \item Does procedural support reduce accepted-content production time?
+  \item Does the CPU baseline deliver the complete campaign semantics?
+  \item Does the original identity remain coherent as content and systems expand?
+  \item Can the team reproduce, migrate, package, and recover the product reliably?
+\end{itemize}
+
+No monetization structure is fixed by this paper. Any future pricing, expansion, publishing, or service decision should preserve offline ownership of the core experience, avoid pay-gating comprehension or accessibility, and be modeled only after production scope and player value have evidence.
+
+\section{Production roadmap: prove the spine before the breadth}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.12\textwidth} >{\RaggedRight\arraybackslash}p{0.22\textwidth} X >{\RaggedRight\arraybackslash}p{0.20\textwidth}}
+\toprule
+Wave & Purpose & Exit focus & Expansion held back \\
+\midrule
+0 & Creative and technical foundation & Original identity, core mechanics, authority map, development budgets, and a reversible build baseline & Broad engine and content work \\
+1 & Mechanics specification & Original invariants for topology, combat, AI, projection, saves, and accessibility & Broad implementation \\
+2 & Native authority & Fixed-tick simulation, D4 topology, law heads, commands, hashing, CPU baseline & Content scale and optional accelerators \\
+3 & ABI and durability & Versioned C boundary, explicit lifetimes, atomic save, cold load, deterministic replay & Broad tools and LAN \\
+4 & Thin D4 slice & One complete playable journey with a meaningful fourth axis, combat, AI, fountain, boss, save/replay, readable 3D & D5--D12 campaign breadth \\
+5 & Procedural depth & Admitted content generation, solvability, persistent consequences, optional local multiplayer proof & Large catalog promises \\
+6 & Measured acceleration & Parity-proven scheduling, GPU, audio, and codec candidates with fallbacks & Performance marketing \\
+7 & Campaign content & Original factions, champions, Echo doctrines, bosses, seasons, worlds, and consequences & Dimensional escalation \\
+8 & D5--D12 & One operational mechanic and ablation proof for every new axis & Release claim \\
+9 & Product candidate & Reproducible package, accessibility, recovery, measured performance, content completeness, and device journeys & Distribution until the complete candidate is ready \\
+\bottomrule
+\end{tabularx}
+\caption{The dependency order protects the playable spine and keeps rollback practical.}
+\end{table}
+
+The smallest investable milestone is not a large asset catalog. It is a compelling, comprehensible, recoverable D4 session that demonstrates the architecture and player fantasy together. That slice should include one seed-pinned world, one meaningful hidden-axis route, one inverse fold, one ability, one consumable, one Echo policy, one rival or allied champion encounter, one fountain, one boss-anchor phase, damage and recovery, a causal delay, readable 3D presentation, save, cold load, and replay.
+
+Broad work may proceed only when it consumes that proven spine. The current
+D5 and D6 semantic paths show that the authority can cross two additional
+boundaries, but they do not replace the missing complete D4 E3 journey or
+authorize broad D6 combat and campaign content. D7--D12 remain later product
+gates, not near-term content promises.
+
+\section{Today and next}
+
+The project has moved beyond vision-only source, but not to a finished game.
+Native and managed foundations cover fixed-tick simulation, dimensional
+coordinates and plane catalogs, sparse topology, seams, canonical hashing,
+actors, combat foundations, persistence, migration, projection, AI command
+admission, scheduling, rendering, audio, content proposals, and the C ABI.
+The current Debug graph reports 149/149 registered native tests passing; the
+current authored content/lore/science suite reports 86/86. Those are focused
+and integrated build results, not the E3 human-equivalent journey, E4 matched
+performance matrix, E5 package, or release proof.
+
+The managed D4 scheduler retains rejected fixed-tick targets, restores issuer
+sequence, and proves a lawful retry converges to the native hash. The D4
+\texttt{SingleAuthorityV10} profile now closes the bounded production
+MixedSeven duplicate-authority seam at E2: its semantic view derives from the
+actor roster, exact transit-owner mapping, encounter, and issuer owners, while
+v10 save and replay cold-restore exact canonical state. V8 and explicit v9
+remain frozen compatibility paths; bootstrap v2 is the only writer; the old
+checkpoint v1 fails closed. The same-handle profile runs seven resident lanes,
+deterministic fallbacks, coordinates, health, finite boss phases, ordinary Q
+combat, and a 1,248-byte read-only semantic copy used by the managed journey.
+This proves one authored roster, not broad combat, physical E3, D5--D12
+single-authority completion, or generated campaign diversity. The D4
+campaign contract still requires an outward fold, exact inverse Return Vow,
+damage/recovery, fountain, boss-anchor phase, save, cold load, and replay.
+The D5 lane now has a public 528-byte semantic projection, a real same-handle
+native/C\# journey, source-bound consequence and deception state, and a 320-byte
+plural accountability observation that preserves the frozen 152-byte v1
+prefix. The managed window path rasterizes all five axes, route risk/timing,
+transit consequences, and text/shape/tone/haptic identities; a reduced-
+deception mode retains the same evidence and aftermath.
+
+The D6 lane now has a public pointer-free semantic ABI, topology-intent and
+immutable-receipt contracts, live cutover, native and managed route selection,
+cooldown/arrival/energy enforcement, content-addressed wire export, cold
+import, and byte-identical re-export. Its public surface contains no verifier,
+migration token, callback, worker, clock, or trust input. D6 combat, damage,
+threat resolution, and broad survival economy are not operational. Its Linux
+AtomicStore path now adds ordinary F4/F5/F9 failure-atomic save, cold-load, and
+fresh-controller restart recovery for product-validated \texttt{LWD6} bytes,
+with a 14,745,856-byte cap and one prior verified generation. It is owner-only-directory
+Linux E2, not Windows, installed-device crash, physical E3, or packaged E5.
+Registered
+test-only D7 source now has E1 focused tests for a 21-plane Changing Axial Cutset
+campaign, forced reroute, and content-addressed cold persistence. It remains a
+topology-only native seam with no same-handle Simulation consumer, public ABI,
+managed projection, SDL/player journey, or operational threat. D7--D12 remain
+campaign designs rather than production player progression.
+
+The authored enemy-champion codex, material-decay runtime binding, typed
+acoustic presentation, phenomenon witness, and generated training/material
+surrogate paths remain proposal, synthetic, or admission evidence where their
+receipts say so. The current RX 6600/RADV parity fixture selects CPU because
+GPU total-path p95 loses to CPU; parity is not GPU promotion. The settled
+private ledger covers 753 candidates / 11,469,077 bytes, with all 753
+structurally reviewed/admitted and 0 pending or rejected; the plan receipt is
+\texttt{943ecf32\allowbreak ad8471a0\allowbreak 8f501cd3\allowbreak 3f4cc4f7\allowbreak 6980fc3e\allowbreak 311cd7f6\allowbreak 1b46e54f\allowbreak 3eb519b3}.
+The separately materialized and independently verified source candidate passes
+142/142 native CTests and a managed Release build with zero warnings/errors.
+This is source integrity and build evidence, not legal, package, or release
+clearance; re-run the exact graph before external publication.
+
+Other scoped authorities must not be flattened into a single ``engine
+complete'' claim. AI observation and deterministic Echo fallback are E2 only
+for the resident D4 lanes, with broader champion, boss, and D5--D12 coverage
+open. The Linux C ABI and C\# shell are E2 for their bounded D4--D6 semantic
+and ordinary-input subset; Windows exports, physical usability, full recovery
+UX, LAN, and D7--D12 remain open. Projection is E2 for bounded D4 Scene3D and
+D5/D6 semantic views, not a general signed D4--D12 camera authority. Native
+ReplayPlayer is focused integrated evidence without an in-window managed
+general replay journey. AtomicStore has an ordinary managed D6 save/restart
+consumer on Linux but no D4/D5/D7--D12 crash-recovery UX, Windows path, or
+installed-device proof. Migration is E1 generically and E2 only for the consumed D4--D6
+paths; compatibility matrices and packaged D7--D12 recovery are absent.
+
+The next uncertainty is no longer merely whether a D4 fold can be coded. It is
+whether the integrated D4--D6 semantic spine can become a complete,
+accessible, packaged player experience while the wider eight-stratum Universe,
+content admission, GPU-first renderer, and consumer/prosumer scaling claims
+earn their own evidence. Progress must follow those dependencies without
+turning proposals into marketing facts.
+
+\subsection{Development principles}
+
+Latticewake is being developed as an original, owner-authored identity. The
+target public tree will require traceable source and asset origins, governed
+generated content, and an open-source direction under
+\texttt{AGPL-3.0-only}; that clean export and its candidate-bound review are
+not yet complete. These principles support durable collaboration and player
+trust. The product's defensibility is expected to come from execution,
+original expression, accumulated tools, and validated integration rather than
+obscurity.
+
+The mixed private worksite is not itself a source authority. Historical
+browser code, branding, maps, sprites, sound, fonts, fixtures, captures, and
+the private tesseract observatory remain quarantined from builds, prompts,
+training, procedural inputs, examples, and clean export. Missing functionality
+stays missing; it is not silently backfilled from those references.
+
+Owner-authorized repositories---currently New Horizons, Bible\_Study, and
+Quasar-V5 under the owner's fixed attestation---may contribute eligible
+engineering units only
+through a recorded origin, revision, path, digest, authorization, file-level
+rights classification, dependency closure, transformation, parity evidence,
+consumer, and rollback. That authorization does not cover third-party
+libraries, datasets, weights, media, patents, trademarks, or franchise
+expression bundled with them. Quasar remains E0 candidate/reference material:
+no codec enters the build until license conflict, correctness, fuzz/cap,
+quality/latency, and CPU-fallback gates pass.
+
+CR-002 currently establishes E2 structural and integration evidence for the
+dated 753-file materialized source candidate, not title, dependency, dataset,
+model, asset, counsel, package, or publication clearance. Later dirty or
+untracked D4/D7 work is outside that frozen source-tree receipt until a new
+fail-closed plan and materialization admit it.
+
+\section{Principal risks and how the roadmap contains them}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash\bfseries}p{0.18\textwidth} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}X}
+\toprule
+Risk & Containment & Decision signal \\
+\midrule
+Dimensional play is confusing & Teach one hidden-axis operation, constrain local choices, provide redundant previews, require comprehension gates. & Pause escalation if players cannot predict, explain, and recover. \\
+Ambition outruns fun & Make one bounded D4 world excellent before adding content or dimensions. & E3 journey and qualitative play evidence precede breadth. \\
+Procedural output is incoherent & Use authored grammar, constraint admission, seed corpora, human promotion, and deterministic removal. & Measure accepted quality and authoring time, not output count. \\
+AI is nondeterministic or encumbered & Keep bounded observations, legal intents, timeouts, deterministic fallback, and provenance. & Reject any policy that changes authority or lacks a ship-safe fallback. \\
+Physics language exceeds evidence & Label fidelity tiers and validate claims against explicit domains and oracles. & Downgrade wording whenever scientific promotion gates are incomplete. \\
+Acceleration costs more than it saves & Preserve scalar CPU semantics and measure the whole path. & Use CPU when parity, p95, memory, cancellation, or recovery loses. \\
+Campaign saves become stranded & Pin generations, keep source artifacts, require atomic migration and rollback. & Stop on destructive migration or replay divergence. \\
+Original identity drifts as content expands & Keep mechanics, visual language, factions, actors, audio, and world history coupled to the Latticewake thesis. & Pause catalog growth when new content does not deepen dimensional play. \\
+The team creates duplicate authorities & Assign one writer per public schema and one integration owner for cutovers. & Stop integration when consumers bypass the canonical root. \\
+\bottomrule
+\end{tabularx}
+\caption{Risk is managed by dependency order and evidence, not by reducing the creative ambition to slogans.}
+\end{table}
+
+\section{Investment and team milestones}
+
+Progress should be financed and staffed around falsifiable milestones rather than raw repository growth.
+
+\begin{enumerate}
+  \item \textbf{Playable-spine milestone:} a successful D4 player journey proves that the fourth axis is useful, understandable, persistent, and fun.
+  \item \textbf{Durability milestone:} save, cold load, replay, corruption handling, and migration survive integrated recovery tests.
+  \item \textbf{Original-content milestone:} one polished world demonstrates factions, Echo doctrine, champion identity, boss consequence, seasonal law, and accessible presentation as a coherent whole.
+  \item \textbf{Production-leverage milestone:} procedural tools demonstrably reduce accepted-content design time without weakening originality or determinism.
+  \item \textbf{Scalability milestone:} matched consumer and prosumer profiles show identical rules, bounded resources, and admitted acceleration wins.
+  \item \textbf{Dimensional-growth milestone:} D5 adds a meaningful strategic choice; each later tier passes its own comprehension and axis-ablation gate.
+  \item \textbf{Product-candidate milestone:} a reproducible package completes install, accessibility, recovery, performance, and device journeys for an exact build.
+\end{enumerate}
+
+This sequencing creates useful off-ramps. If a higher-dimensional mechanic fails comprehension, the team can improve the projection language without invalidating saves. If a GPU candidate loses, the CPU baseline remains. If generated content fails originality or quality, an authored catalog remains possible. If an optional network path is delayed, the offline campaign remains the product.
+
+\section{Conclusion}
+
+Latticewake's ambition is not simply to simulate more axes. It is to make unfamiliar space emotionally legible: to let a player hear an approaching consequence, read the fold that caused it, decide who bears its cost, and return much later to a world that remembers.
+
+The repository now contains meaningful D4--D6 authority, interop, persistence,
+projection, deception, and semantic cutover evidence alongside broader
+proposal lanes for the eight-stratum Universe, high-fidelity renderer,
+materials, waves, training, content, and production tools. The honest next
+leap is not a completion claim. It is an accessible packaged journey that
+turns that spine into a complete D4 experience, then admits wider content,
+measured consumer/prosumer scaling, and sequential dimensional campaigns.
+
+If those gates succeed, Latticewake can offer a rare combination: an original universe with the depth of a systems game, the immediacy of action, the long memory of strategy, and a technical foundation that keeps every spectacular view accountable to one persistent truth.
+
+\clearpage
+\appendix
+
+\section{Technical contract summary}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth} X}
+\toprule
+Authority & Contract \\
+\midrule
+Universe & Owns law generations, axes, time, causality, topology, matter, boundaries, actor possibility, and observation law. \\
+Simulation & Owns fixed-tick command admission, legal mutation, event order, deterministic randomness, and canonical hashes. \\
+Projection & Produces a truthful bounded 3D observation; never owns collision, adjacency, or canonical position. \\
+AI & Consumes bounded observations and proposes legal intents; never reads omniscient state or mutates directly. \\
+C ABI & Provides versioned, layout-stable interop with explicit ownership, lifetime, handles, errors, and negotiation. \\
+C\# application & Owns windowing, controls, accessibility settings, presentation, and tools; consumes native state. \\
+Persistence & Owns versioned canonical encoding, campaign v4/save v11 D5 evidence, v10 MixedSeven save and bootstrap-v2 replay, D6 content-addressed wire export/import, Linux AtomicStore replacement/recovery, cold continuation, and replay; Windows and full packaged recovery remain open. \\
+Scheduler & Admits bounded compute and movement work; never owns simulation semantics. \\
+GPU and codecs & GPU-first presentation and LSC candidates behind parity, caps, recovery, and CPU/platform fallback; current RX 6600 receipt selects CPU and does not prove promotion. \\
+\bottomrule
+\end{tabularx}
+
+\section{Native and managed boundary}
+
+The engine direction uses C and C++ for the universe, simulation, platform-sensitive runtime, rendering, and performance-critical systems. C\# owns the desktop application, presentation composition, accessibility settings, input binding, diagnostics, and authoring tools. Fortran is reserved for isolated numerical kernels only when a measured benefit and a stable C-interoperable boundary justify the additional toolchain.
+
+The shared contract is a versioned C ABI rather than C++ object layout. A consumer negotiates ABI version and capabilities, creates an opaque simulation handle, submits bounded semantic commands, requests immutable snapshots or caller-sized buffers, and destroys the handle through the same library. Every function defines ownership, alignment, size, lifetime, thread policy, error code, cancellation boundary, and behavior for unknown fields.
+
+The managed application uses safe-handle ownership so native lifetime follows explicit disposal even when an exception occurs. A failed native load or incompatible ABI does not authorize C\# to invent a substitute universe. Optional window, audio, GPU, or codec failure may reduce presentation while retaining the same native simulation.
+
+The current public boundary includes an additive 528-byte D5 semantic
+projection, the frozen 152-byte D5 deception v1 prefix plus additive 320-byte
+v2 plural-accountability view, and a pointer-free D6 semantic projection with
+public topology-intent and immutable-receipt contracts. D5 exposes the source-
+bound moral evidence only after its native confrontation transition. D6
+exposes disclosed routes and authority-issued timing, then validates energy
+debit, arrival settlement, wire export, cold import, and byte-identical
+re-export. Public requests intentionally do not accept verifier, migration
+token, callback, clock, worker, or trust authority. The ABI evidence is a
+durability and trust-boundary result, not proof of complete D6 combat or a
+release package.
+
+On Linux, both \texttt{nm} and \texttt{readelf} enforce exactly twelve public
+D6 C exports---six campaign operations and six independently versioned store
+operations:
+
+\begin{itemize}[itemsep=0.08em,topsep=0.2em]
+  \item \path{arena_simulation_get_d6_capabilities_v1}
+  \item \path{arena_simulation_cut_over_to_d6_v1}
+  \item \path{arena_simulation_copy_d6_semantic_v1}
+  \item \path{arena_simulation_submit_d6_intent_v1}
+  \item \path{arena_simulation_export_d6_wire_v1}
+  \item \path{arena_simulation_import_d6_wire_v1}
+  \item \path{arena_d6_atomic_store_get_capabilities_v1}
+  \item \path{arena_d6_atomic_store_open_v1}
+  \item \path{arena_d6_atomic_store_destroy_v1}
+  \item \path{arena_d6_atomic_store_persist_v1}
+  \item \path{arena_d6_atomic_store_recover_v1}
+  \item \path{arena_d6_atomic_store_copy_current_v1}
+\end{itemize}
+
+The gate rejects additional D6 C names and escaped campaign, store,
+product-trust, verifier-token, or raw Simulation authorities. This is exact
+Linux surface evidence, not a Windows export result or a complete public
+negative matrix.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\RaggedRight\arraybackslash\bfseries}p{0.20\textwidth} >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}X}
+\toprule
+Operation & Required behavior & Failure posture \\
+\midrule
+Negotiate & Compare ABI/schema versions and feature identities before state exists. & Reject incompatible critical fields; report bounded error. \\
+Create & Admit law, content, seed, profile, and resource configuration atomically. & Publish no handle on partial initialization. \\
+Command & Copy a bounded semantic intent with target tick and stable issuer order. & Reject stale, duplicate, unauthorized, oversized, or invalid commands. \\
+Advance & Run zero or more fixed ticks and publish an immutable state head. & Cancellation leaves the previous head authoritative. \\
+Snapshot & Fill a caller-owned buffer or return the exact required size. & Never expose native pointers beyond their declared lifetime. \\
+Persist & Produce or consume a versioned save/replay artifact. & Preserve the last verified artifact on interruption or corruption. \\
+Destroy & Quiesce workers, release resources, and invalidate the handle once. & Repeated or stale-handle use fails safely. \\
+\bottomrule
+\end{tabularx}
+\caption{Interop is a product reliability boundary, not merely a language bridge.}
+\end{table}
+
+\section{Canonical tick and replay detail}
+
+The initial phase order is command admission; transition eligibility; AI and player intent validation; movement; collision; combat and status; abilities and supplies; pickups, economy, and fountains; objectives; spawn/despawn; proper-time advancement; and delayed-event admission. Stable actor identity and local sequence break ties. Workers may produce candidates, but the commit phase remains deterministic.
+
+Canonical hashing encodes semantic fields in declared order and width. It excludes pointers, padding, render caches, audio state, locale, wall time, and diagnostic text. Periodic checkpoints bind universe generation, law generation, topology head, content compatibility, tick, PRNG streams, actors, pending events, and artifact schema. A replay carries the initial identity plus admitted commands and checkpoint hashes.
+
+The determinism matrix eventually compares repeated runs, debug and release, supported compilers and CPU paths, one and many workers, render cadences, audio availability, GPU availability, UI languages, and pause/focus patterns. Canonical hashes must match. If a replay diverges, the product reports the first mismatched phase and head rather than pretending playback is verified.
+
+Save migration is a pure transformation between pinned schemas. Progression from D to D+1 preserves every earlier axis identity and coordinate, introduces the new axis at a manifest-declared coordinate, and records predecessor and successor heads. Cancellation before commit leaves the prior universe authoritative. Cold restart must reproduce the same successor head.
+
+The current D5/D6 parity journey extends this contract through a moral
+confrontation, one irreversible aftermath, a six-axis route selection,
+authority-issued cooldown and arrival deadlines, and a content-addressed wire
+round trip. A fresh handle must reproduce both canonical state and the public
+semantic view. The managed D5/D6 warm copy-to-raster controls report zero
+managed allocations for their staged frame loops. The ordinary D6 window maps
+Left to route selection, Enter to transition commit, and W to exact cooldown
+advancement or arrival settlement through the public native intent ABI.
+SDL/Xwayland acceptance of the resulting raster is device-path evidence only
+and does not prove compositor scanout, physical display visibility, or human
+usability.
+
+\section{AI observation and intent detail}
+
+An AI observation is a causal measurement, not a convenient copy of all state. It identifies observer, source tick, delivery tick, frame, visible topology, sensed actors, uncertainty, occlusion, age, disclosure permissions, and source digest. Hidden coordinates or private actor state remain unavailable unless an instrument or effect lawfully reveals them.
+
+The policy returns a bounded set of candidate intents with deadlines and confidence. The initial envelope is 2,048 topology nodes, 64~KiB serialized observation, and 8,192 graph expansions per decision, with an aggregate 1~ms per-tick consumer target. Command admission validates authority, resource, cooldown, range, topology, target existence, and payload bounds. Illegal or late outputs are rejected. A deterministic fallback selects a legal doctrine action or safe no-op so the simulation never waits indefinitely for inference.
+
+Difficulty comes from observation budgets, planning depth, doctrine coordination, allowed reaction cadence, memory, and lawful kit composition. It does not come from secret player coordinates, impossible cooldowns, free matter, or arbitrary health inflation. Training can improve a candidate policy, but promotion requires regression against deterministic baselines, adversarial observations, timeouts, replay identity, and counterplay.
+
+\section{Resource and fallback detail}
+
+The scheduler receives work descriptions containing input identity, workload shape, priority, deadline, cancellation, memory, output contract, and fallback. Capability discovery answers what a machine might execute; certification answers whether an implementation is correct for a workload; matched measurement answers whether it should execute there now. These are separate decisions.
+
+No committed tick should perform blocking I/O or unbounded allocation. Queues expose backpressure. Parallel partitions are stable and reductions ordered. Presentation frames may be dropped before canonical ticks are delayed. GPU device loss, shader failure, or a slow candidate returns work to a proven CPU path without altering the save or replay identity.
+
+Performance evidence eventually records CPU, RAM, GPU, driver, operating system, resolution, settings, scene, seed, duration, warm-up, build identity, tick and frame tails, peak resident and scratch memory, I/O, save latency, compilation, upload, dispatch, synchronization, readback, cancellation, and recovery. Until those matched measurements exist, the profile table in the main paper remains a budget and target, not a result.
+
+\section*{End note}
+
+This edition is a product and technical direction, not a prospectus, scientific publication, performance report, or shipping declaration. Its strongest commitment is the one the architecture makes to the player: every visible route, warning, opponent, save, and consequence must resolve to one lawful universe state, and every claim about that state must be earned by evidence.
+
+\end{document}

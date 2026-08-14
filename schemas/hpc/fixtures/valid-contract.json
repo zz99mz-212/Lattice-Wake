@@ -1,0 +1,23 @@
+{
+  "format": "lattice-hpc-contract/v1",
+  "schema_version": 1,
+  "scheduler_instance_id": "vertical-slice",
+  "policy": {
+    "maximum_active_jobs": 48,
+    "maximum_dependencies": 4,
+    "maximum_dependents": 8,
+    "maximum_candidates": 3,
+    "maximum_executors": 8,
+    "maximum_receipts": 32,
+    "maximum_fair_lanes": 8,
+    "host_budget": {"cpu_slots": 6, "native_threads": 6, "file_descriptors": 64, "control_bytes": 65536, "input_bytes": 1048576, "output_bytes": 1048576, "retained_bytes": 8388608, "scratch_bytes": 134217728, "pinned_host_bytes": 0, "device_bytes": 0, "io_bytes": 16777216, "io_operations": 1024, "gpu_queues": 0, "codec_surfaces": 0},
+    "starvation_dispatch_bounds": [1, 2, 4, 8, 12, 16, 24, 32]
+  },
+  "executors": [
+    {"ref": {"id": "scalar-cpu", "generation": 1}, "backend": "scalar-cpu", "implementation_digest": "1111111111111111111111111111111111111111111111111111111111111111", "binary_digest": "2222222222222222222222222222222222222222222222222222222222222222", "maximum_workers": 1, "capability_present": true, "certified": true, "cpu_parity_passed": true, "measured_benefit": false, "quarantined": false, "measurement_digest": null, "total_path_p95_ns": 1000},
+    {"ref": {"id": "spirv-compute", "generation": 1}, "backend": "spirv", "implementation_digest": "3333333333333333333333333333333333333333333333333333333333333333", "binary_digest": "4444444444444444444444444444444444444444444444444444444444444444", "maximum_workers": 1, "capability_present": false, "certified": false, "cpu_parity_passed": false, "measured_benefit": false, "quarantined": true, "measurement_digest": null, "total_path_p95_ns": null}
+  ],
+  "jobs": [
+    {"id": "physics-candidate-1", "submission_sequence": 1, "workload": "physics-candidate", "service_class": "background", "fair_lane": 0, "fair_weight": 1, "deadline_tick": 120, "expected_duration_ns": 1000000, "reproducibility_key": "5555555555555555555555555555555555555555555555555555555555555555", "input_digest": "6666666666666666666666666666666666666666666666666666666666666666", "output_contract_digest": "7777777777777777777777777777777777777777777777777777777777777777", "work_units": 64, "maximum_batch_units": 16, "cancellation_poll_units": 4, "output_admission": "validated-canonical-candidate", "resources": {"cpu_slots": 2, "native_threads": 2, "file_descriptors": 0, "control_bytes": 1024, "input_bytes": 4096, "output_bytes": 4096, "retained_bytes": 0, "scratch_bytes": 65536, "pinned_host_bytes": 0, "device_bytes": 0, "io_bytes": 0, "io_operations": 0, "gpu_queues": 0, "codec_surfaces": 0}, "parent_lease": null, "dependencies": [], "candidates": [{"id": "spirv-compute", "generation": 1}, {"id": "scalar-cpu", "generation": 1}], "scalar_fallback": {"id": "scalar-cpu", "generation": 1}}
+  ]
+}

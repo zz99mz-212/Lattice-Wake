@@ -1,0 +1,27 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-mobius-wave-universe-concept-v1.png",
+  "sha256": "64de268b6111339abcfa5ee0cd33528eec4355345cb71d07c46eca5b1c19001a",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T07:52:39Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "ads-marketing",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private visual-intent study for universe-native photon and acoustic phenomena coupled to a real Mobius spectral-spatial field.",
+    "The composition proposes a readable traversal route, distinct hazard shapes, physical material response, and a projected higher-dimensional destination.",
+    "Does not prove runtime graphics, ray tracing, Mobius wave simulation, D6 integration, audio transport, performance, gameplay fidelity, or release readiness."
+  ],
+  "prompt": "Use case: ads-marketing. Private Latticewake investor concept showing universe-native light and sound as physical wave-particle phenomena bending through a real Mobius spectral-spatial field inside a six-dimensional world projected comprehensibly into 3D. A lone original faceted Wayfarer stands on a monumental fractured lattice causeway while photon ribbons and acoustic pressure fronts follow causal geodesics, twist once across a Mobius seam, refract through crystalline matter, and reveal a distant tesseract-like world structure. Hyper-realistic high-end 3D game key art, physically based materials, playable wide framing, awe, danger, and moral ambiguity. Completely original visual language; no franchise resemblance, biblical illustration, text, logos, HUD, watermark, decorative impossible geometry as authority, or color-only critical cues."
+}

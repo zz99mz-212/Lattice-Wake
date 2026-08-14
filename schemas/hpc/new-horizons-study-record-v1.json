@@ -1,0 +1,22 @@
+{
+  "format": "lattice-hpc-study-record/v1",
+  "repository": "/home/mike/Documents/Github/opencode-New-Horizons",
+  "revision": "9621ba5fff3ed98be0e123ef0336ce899d865c4c",
+  "inventory_state": "dirty",
+  "disposition": "quarantined",
+  "license_expression": "LicenseRef-MBZ-Personal-1.0 OR MIT",
+  "license_state": "requires-file-classification",
+  "files": [
+    {"path": "crates/nh-hpc/src/scheduler_v2.rs", "state": "untracked", "sha256": "207ea157a17b6954ede10dd7321b7766dbb8da177a5cd0097092fe920cb3ffcf"},
+    {"path": "crates/nh-hpc/src/backend.rs", "state": "clean", "sha256": "35655dd3aea2a47e68fea0138a7569fdcecf284aa28da7a9b0cdd9dceda59256"},
+    {"path": "crates/nh-hpc/src/cpu_lane.rs", "state": "untracked", "sha256": "d725dd1ce754718895fe7a76f99d8f420092d7649467cb17fe9518a640a4d87b"},
+    {"path": "crates/nh-hpc/src/spirv_executor.rs", "state": "clean", "sha256": "6325ef13221ca81b6f26e57a22052cc697d6cfc763afb600f5afe46de969800d"},
+    {"path": "crates/nh-hpc/src/scheduler_v2_napi.rs", "state": "untracked", "sha256": "6d2b334629e527d2bd01c3b7b67cf3f32e1ad7b2a951c6d51df53539ebe19cd1"}
+  ],
+  "license_evidence": [
+    {"path": "LICENSE", "state": "clean", "sha256": "d372e090d88249c6f30146d3bef1176787dfc16225e46863d4213b56ef8c480d"},
+    {"path": "LICENSE-MBZ", "state": "clean", "sha256": "0837beb1e50e796830972ab4675422780c8ac1af4214a88c4080f61a03783f73"},
+    {"path": "LICENSE-UPSTREAM", "state": "clean", "sha256": "625f0f619133f89bbbb2abe37369613dfa1885eba1e50d02170deb62bb42cb6b"},
+    {"path": "NOTICE", "state": "clean", "sha256": "eb38c3e8fb6c76c217d7810747b2db94f9dd86b9acb4baa16bf03839103f3fbe"}
+  ]
+}

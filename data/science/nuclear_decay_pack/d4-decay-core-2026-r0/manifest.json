@@ -1,0 +1,83 @@
+{
+  "schema": "latticewake/nuclear-decay-pack-manifest/v1",
+  "manifest_version": 1,
+  "subset_id": "d4-decay-core-2026-r0",
+  "runtime_admission": "blocked-until-private-trusted-capability-and-legal-review",
+  "coverage": {
+    "complete": false,
+    "scope": "D4 gameplay subset candidates only; no universal isotope coverage claim",
+    "excluded": [
+      "raw third-party source bytes",
+      "fission distributions",
+      "unresolved source conflicts",
+      "estimated or bounded runtime records",
+      "aggregate beta-plus/electron-capture records without normalized branches"
+    ]
+  },
+  "source_intents": [
+    {
+      "source_id": "ensdf-20260805",
+      "kind": "ENSDF",
+      "version": "20260805",
+      "url": "https://www.nndc.bnl.gov/ensdfarchivals/distributions/dist26/ensdf_260805.zip",
+      "archive_index": "https://www.nndc.bnl.gov/ensdfarchivals/",
+      "sha256": null,
+      "legal_decision": "pending-source-specific-review",
+      "attribution": "National Nuclear Data Center / US Nuclear Data Program; cite the archive DOI and original evaluation references"
+    },
+    {
+      "source_id": "nubase-2020",
+      "kind": "NUBASE",
+      "version": "2020",
+      "url": "https://amdc.impcas.ac.cn/masstables/Ame2020/nubase_4.mas20",
+      "paper": "https://amdc.impcas.ac.cn/masstables/Ame2020/Kondev_2021_Chinese_Phys._C_45_030001.pdf",
+      "sha256": null,
+      "legal_decision": "conditional-derived-only",
+      "attribution": "Kondev et al., NUBASE2020, Chinese Physics C 45 030001 (2021), CC BY 3.0; cite the paper, not only the electronic file"
+    },
+    {
+      "source_id": "ame-2020",
+      "kind": "AME",
+      "version": "2020",
+      "url": "https://amdc.impcas.ac.cn/web/masseval.html",
+      "paper": "https://amdc.impcas.ac.cn/masstables/Ame2020/Huang_2021_Chinese_Phys._C_45_030002.pdf",
+      "sha256": null,
+      "legal_decision": "conditional-derived-only",
+      "attribution": "Huang et al., AME2020, Chinese Physics C 45 030002 (2021), CC BY 3.0; retain covariance provenance when used"
+    }
+  ],
+  "candidate_records": [
+    "c14.g",
+    "n14.g",
+    "po210.g",
+    "pb206.g",
+    "tc99m",
+    "tc99.g"
+  ],
+  "fission_future_intent": {
+    "status": "excluded",
+    "source": "https://www.nndc.bnl.gov/endf-releases/?sublibrary=nfy&version=B-VIII.1",
+    "format_manual": "https://www.nndc.bnl.gov/endfdocs/ENDF-102-2023.pdf",
+    "reason": "MT=454/459 are multi-fragment distributions and require a separate rights-cleared consumer"
+  },
+  "receipt_policy": {
+    "source_sha256": "computed only after exact bytes are supplied",
+    "legal_sha256": "required before runtime admission",
+    "parser_sha256": "required from the pinned offline cooker",
+    "review_sha256": "required from an approved conflict/coverage review",
+    "admission_capability": "private trusted external/legal review capability; no public mint",
+    "unresolved_conflicts": "retained and proposal-only until explicitly resolved",
+    "raw_bytes_bundled": false
+  },
+  "runtime_adapter_boundary": {
+    "input": "generated pack JSON only after all receipts verify",
+    "output": "IsotopeCatalogV1 records sealed by the native contract owner",
+    "catalog_digest": "computed from the native canonical encoder; never substituted with a display or source digest",
+    "network_fetch": false,
+    "save_replay_fields": ["catalog_digest", "subset_id", "contract_version", "state_ids", "proper_time", "solver_receipt"],
+    "migration": "explicit reviewed digest-to-digest mapping or fail closed",
+    "raw_source_in_save": false
+  },
+  "rollback": "remove this metadata generation and keep the last signed reviewed pack; never substitute a newer web response silently",
+  "manifest_sha256": "5d0725d43a623921008f22b93bd8aac4849740caa5cee4097586dd6f1c132fdf"
+}

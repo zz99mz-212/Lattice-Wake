@@ -1,0 +1,36 @@
+{
+  "schema": "latticewake.private-funding-pack-manifest/v1",
+  "status": "private-draft-incomplete-not-approved",
+  "package_exclusion_required": true,
+  "publication_approved": false,
+  "claim_boundary": "Concept-only material; no asset or receipt is gameplay, runtime, performance, completion, package, or release evidence.",
+  "assets": [
+    {"path": "assets/latticewake-consequence-concord-concept-v1.png", "sha256": "58ce53f06536b661a1e362275a77b312308c269264a02e8a8fd791fcd6aa1899", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-consequence-concord-concept-v1.provenance.json", "provenance_sha256": "5fae8337a562a2967a56f5139c289dcdb1900840ab677714b9cab8207776fe7c"},
+    {"path": "assets/latticewake-d6-mobius-threshold-concept-v1.png", "sha256": "d53542fd90c18dffce165782a09ff5f319f115fcc1fe2933aa58f08ea468ad95", "dimensions": {"width": 1858, "height": 846}, "provenance_path": "assets/latticewake-d6-mobius-threshold-concept-v1.provenance.json", "provenance_sha256": "8f3f47bcd304c1fc24bcec09a307d6a82baf0234268929b1d61be5cee3d84e61"},
+    {"path": "assets/latticewake-counterfold-judge-encounter-concept-v1.png", "sha256": "cae3bced5b79705b5145a5fc0e8cba811ad360b38f7bb10fb043c718c91c494a", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-counterfold-judge-encounter-concept-v1.provenance.json", "provenance_sha256": "9eb43cfa93cdc9bedd5177494dcc81bfbea944c3d2c16c433538c43606b9763a"},
+    {"path": "assets/latticewake-funding-hero-v2.png", "sha256": "5f1e33ea5f0899a29a792c4b28714af37d6ce6e2b6a724fc27499dc2acb898c8", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-funding-hero-v2.provenance.json", "provenance_sha256": "b2d1eeaa2381a963cb82ae426711deac40ae4245013eca709cfaba0ee67106d1"},
+    {"path": "assets/latticewake-key-art-concept-v1.png", "sha256": "f3c784c4ba3301bd936c0aff344cd4569a3cbce3c74950083058d87a70638e71", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-key-art-concept-v1.provenance.json", "provenance_sha256": "8bbdc8e40be5e4445fb8fc6644bd1e6bc68505f09ddc1a0c3c5bd47e3c05fcda"},
+    {"path": "assets/latticewake-kindly-null-concept-v1.png", "sha256": "75560b6c5a7564a32a211189d73a03a265a79ef1b63a6e91e9cb192ba80bb576", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-kindly-null-concept-v1.provenance.json", "provenance_sha256": "c729a4ded04ebdedffb72028f51ce443b7d49dc69b8bc5f04afe30ffe560389d"},
+    {"path": "assets/latticewake-mixedseven-moral-counterplay-concept-v1.png", "sha256": "5725026587794207e47a0db6f85c2c7b6bec10e40420be72b496d360fddc08ef", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-mixedseven-moral-counterplay-concept-v1.provenance.json", "provenance_sha256": "832558e1d9d98392658042de999f3d64d4682994168767d3062fd73266d32c61"},
+    {"path": "assets/latticewake-mobius-wave-universe-concept-v1.png", "sha256": "64de268b6111339abcfa5ee0cd33528eec4355345cb71d07c46eca5b1c19001a", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-mobius-wave-universe-concept-v1.provenance.json", "provenance_sha256": "484de6a4fd6ddb9b6fab22438456787a2729665fcace7ed38d9be3d4712a2b51"},
+    {"path": "assets/latticewake-roster-concept-v1.png", "sha256": "0d5a25e46bb82645af6c92be92d5b24d8ee76b726c1122adbafb6fd4dd5fbef2", "dimensions": {"width": 1774, "height": 887}, "provenance_path": "assets/latticewake-roster-concept-v1.provenance.json", "provenance_sha256": "c45bc7adb229ac5d56b573ca45abc3db808c4b229fd1278881e7f397dd01a183"},
+    {"path": "assets/latticewake-roster-lineup-v2.png", "sha256": "ebbb1489d00cdc3b02d8db45d089b406d3e5a860b1248f3e9639c75c321a2a3b", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-roster-lineup-v2.provenance.json", "provenance_sha256": "2053c4b03d5e07ebd99de24a51e92176aec7bfbfa305d4e2f63643502814e535"},
+    {"path": "assets/latticewake-twelvefold-courier-concept-v1.png", "sha256": "1ad03fef7fa95e059aac617ece8fc9d7b880296a728dfe2f4f084714bd003e6e", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-twelvefold-courier-concept-v1.provenance.json", "provenance_sha256": "9f33d5fb02e733e2826e9a72b22a7bb9c3d6f5fbbb9317108c5cbd9b83c00f65"},
+    {"path": "assets/latticewake-twelvefold-meridian-concept-v1.png", "sha256": "24bb8a1a11d627ec6a061c4b9d5c0b6618b326cdb562a6f148df503bdc0fc65f", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-twelvefold-meridian-concept-v1.provenance.json", "provenance_sha256": "f128a76d6ddc3c6a37ca3edc32954796874757ca344fe4b02b4132cd8c3b5cfa"},
+    {"path": "assets/latticewake-universe-wave-transport-concept-v1.png", "sha256": "effbce122008f37387b16f9d461131c3df6d33c94585c826c38a0bdd81e5a5fe", "dimensions": {"width": 1672, "height": 941}, "provenance_path": "assets/latticewake-universe-wave-transport-concept-v1.provenance.json", "provenance_sha256": "6616c354ae9082ef149d882cf43716e537996630969a993297460d588fd6205a"}
+  ],
+  "supporting_inputs": [
+    {"path": "latticewake-private-art-index-v1.json", "sha256": "08949562bb55b9a187c07c320ee3530a9be6836d9e59846c8c312cedb3809ce8"},
+    {"path": "latticewake-funding-deck-outline-v1.md", "sha256": "c30f5095787cf38dcf55f1117859eaea6169bf6ec32d5359b8be991a52641800", "historical_test_count_as_written": 96},
+    {"path": "latticewake-claim-matrix-v1.json", "sha256": "4aa6e2c46c030d086e888ee1465febf74ecc28c78480153def22db6e3331245f"},
+    {"path": "latticewake-fact-sheet-v1.md", "sha256": "27d6cb43f187dd635b3f872d7041dc09c0a1be998cef196211471b4e0a77b123"},
+    {"path": "latticewake-investor-one-pager-v2.md", "sha256": "0a67147d52589797a755f5178d9ff914d4592c8b44c995329031c4554ea1738f"},
+    {"path": "latticewake-visual-brief-and-captions-v2.md", "sha256": "d53428e084d5e5f19205a78c70794232ee0196c20d7aeb419f47612e2d0da337"},
+    {"path": "latticewake-funding-narrative-reference-audit-v2.json", "sha256": "67f6433cd8c191e6a1e537f3da8cd1eb1d9008735bf649be1960276e5649dcc9"},
+    {"path": "../../../evidence/marketing/private-drafts/2026-08-13-f12-scene3d-rejection-v1.json", "sha256": "d91f65405ac35e515aa45f17e2ee2b4394e48f42b04579e304bc85fbdbf6195d"},
+    {"path": "../../../evidence/marketing/private-drafts/2026-08-13-native-debug-80-v1.json", "sha256": "dd15b583a555e3243b5fdb0159f1fb4b883f309f4f62d9632d4fa5015a0c3ce1"},
+    {"path": "../../../evidence/marketing/private-drafts/2026-08-13-window-diagnostic-v1.json", "sha256": "b27d9bbc8d8388565b0a5c8d39b6307dcc277ac4e5a36627654ce5d26816bbe0"}
+  ],
+  "required_reviews": {"owner_and_authorship": "pending", "generation_terms_and_license": "pending", "similarity": "pending", "trademark": "pending", "games_ip_counsel": "pending", "runtime_claim_review": "pending", "package_exclusion_verification": "pending"},
+  "rollback": "Delete this private manifest and receipt; retain all assets excluded from packages and publication."
+}

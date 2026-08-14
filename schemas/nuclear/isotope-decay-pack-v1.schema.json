@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://latticewake.invalid/schema/nuclear/isotope-decay-pack-v1.schema.json",
+  "title": "Latticewake reviewed isotope decay subset pack v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "pack_version", "contract_version", "subset_id", "admission", "coverage",
+    "sources", "parser_receipt", "review_receipt", "conflicts", "records",
+    "pack_sha256"
+  ],
+  "properties": {
+    "schema": {"const": "latticewake/nuclear-decay-pack/v1"},
+    "pack_version": {"const": 1},
+    "contract_version": {"const": 1},
+    "subset_id": {"$ref": "#/$defs/id"},
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "trusted_external_review", "unresolved_conflicts", "reason"],
+      "properties": {
+        "status": {"enum": ["proposal-only", "runtime-admitted"]},
+        "trusted_external_review": {"type": "boolean"},
+        "unresolved_conflicts": {"type": "integer", "minimum": 0},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "scope", "excluded"],
+      "properties": {
+        "complete": {"const": false},
+        "scope": {"type": "string", "minLength": 1},
+        "excluded": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/sourceReceipt"}
+    },
+    "parser_receipt": {"$ref": "#/$defs/parserReceipt"},
+    "review_receipt": {"$ref": "#/$defs/reviewReceipt"},
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record_id", "field", "sources", "values", "opinions", "resolution"],
+        "properties": {
+          "record_id": {"$ref": "#/$defs/id"},
+          "field": {"type": "string", "minLength": 1},
+          "sources": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+          "values": {"type": "object"},
+          "opinions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source", "value"],
+              "properties": {
+                "source": {"type": "string", "minLength": 1},
+                "value": {},
+                "lexical": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "resolution": {"anyOf": [{"type": "string"}, {"type": "null"}]}
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/record"}
+    },
+    "pack_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$",
+      "maxLength": 95
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receiptId": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+    "duration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["whole_seconds", "attoseconds"],
+      "properties": {
+        "whole_seconds": {"type": "string", "pattern": "^[0-9]+$"},
+        "attoseconds": {"type": "string", "pattern": "^[0-9]+$"}
+      }
+    },
+    "legalReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "source_id", "decision", "terms_url", "attribution", "reviewer", "sha256"],
+      "properties": {
+        "schema": {"const": "latticewake/nuclear-decay-pack/v1/legal-receipt/v1"},
+        "source_id": {"$ref": "#/$defs/id"},
+        "decision": {"enum": ["proposal-only", "approved-derived-only", "approved-bundled"]},
+        "terms_url": {"type": "string", "minLength": 1},
+        "attribution": {"type": "string", "minLength": 1},
+        "reviewer": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "sourceReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "source_id", "kind", "version", "label", "bytes", "source_sha256", "legal_sha256", "receipt_sha256", "legal"],
+      "properties": {
+        "schema": {"const": "latticewake/nuclear-decay-pack/v1/source-receipt/v1"},
+        "source_id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["ENSDF", "NUBASE"]},
+        "version": {"type": "string", "pattern": "^[0-9]+$"},
+        "label": {"type": "string", "minLength": 1},
+        "bytes": {"type": "integer", "minimum": 1},
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "legal_sha256": {"$ref": "#/$defs/sha256"},
+        "receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "legal": {"$ref": "#/$defs/legalReceipt"}
+      }
+    },
+    "parserReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "parser_id", "parser_version", "grammar", "parser_sha256", "receipt_sha256"],
+      "properties": {
+        "schema": {"const": "latticewake/nuclear-decay-pack/v1/parser-receipt/v1"},
+        "parser_id": {"type": "string", "minLength": 1},
+        "parser_version": {"type": "string", "minLength": 1},
+        "grammar": {"type": "string", "minLength": 1},
+        "parser_sha256": {"$ref": "#/$defs/sha256"},
+        "receipt_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "reviewReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "reviewer", "decision", "coverage_complete", "scope", "conflict_resolutions", "sha256"],
+      "properties": {
+        "schema": {"const": "latticewake/nuclear-decay-pack/v1/review-receipt/v1"},
+        "reviewer": {"type": "string", "minLength": 1},
+        "decision": {"enum": ["proposal", "approved"]},
+        "coverage_complete": {"const": false},
+        "scope": {"type": "string", "minLength": 1},
+        "conflict_resolutions": {"type": "array"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "stateKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["excitation_kind", "metastable_ordinal", "evidence", "spin_twice", "spin_known", "parity", "parity_known", "ionization_charge", "excitation_energy_nev", "excitation_lower_uncertainty_nev", "excitation_upper_uncertainty_nev", "excitation_operator", "source_lexical", "source_lexical_digest", "source_lexical_sha256"],
+      "properties": {
+        "excitation_kind": {"enum": ["Ground", "Metastable", "Excited", "Unknown"]},
+        "metastable_ordinal": {"type": "integer", "minimum": 0, "maximum": 255},
+        "evidence": {"enum": ["Evaluated", "Estimated", "Bounded", "Unknown"]},
+        "spin_twice": {"type": "integer", "minimum": 0},
+        "spin_known": {"type": "boolean"},
+        "parity": {"type": "integer", "enum": [-1, 0, 1]},
+        "parity_known": {"type": "boolean"},
+        "ionization_charge": {"type": "integer", "minimum": -128, "maximum": 127},
+        "excitation_energy_nev": {"type": "string", "pattern": "^[0-9]+$"},
+        "excitation_lower_uncertainty_nev": {"type": "string", "pattern": "^[0-9]+$"},
+        "excitation_upper_uncertainty_nev": {"type": "string", "pattern": "^[0-9]+$"},
+        "excitation_operator": {"type": "string", "minLength": 1},
+        "source_lexical": {"type": "string", "minLength": 1, "maxLength": 64},
+        "source_lexical_digest": {"$ref": "#/$defs/receiptId"},
+        "source_lexical_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "lifetime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_kind", "operator", "nominal", "lower_uncertainty", "upper_uncertainty"],
+      "properties": {
+        "source_kind": {"enum": ["HalfLife", "WidthDerived", "Unknown"]},
+        "operator": {"enum": ["Exact", "Approximate", "LowerBound", "UpperBound", "Interval", "Unknown"]},
+        "nominal": {"$ref": "#/$defs/duration"},
+        "lower_uncertainty": {"$ref": "#/$defs/duration"},
+        "upper_uncertainty": {"$ref": "#/$defs/duration"},
+        "width_receipt": {"type": "object"}
+      }
+    },
+    "emission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "charge_units", "nucleon_units", "energy_nev", "relative_intensity_nano", "spectrum"],
+      "properties": {
+        "kind": {"enum": ["Photon", "Electron", "Positron", "Neutrino", "Antineutrino", "Neutron", "Proton", "Alpha", "Recoil", "Unknown"]},
+        "charge_units": {"type": "integer"},
+        "nucleon_units": {"type": "integer", "minimum": 0},
+        "energy_nev": {"type": "string", "pattern": "^[0-9]+$"},
+        "relative_intensity_nano": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+        "spectrum": {"type": "object"}
+      }
+    },
+    "mode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode_id", "kind", "daughter_ids", "branch_measure", "branch_nano", "relative_intensity_nano", "branch_normalization_receipt_id", "branch_rounding_receipt_id", "branch_normalization_sha256", "q_value_nev", "residual_energy_nev", "emissions", "lexical"],
+      "properties": {
+        "mode_id": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["Alpha", "BetaMinus", "BetaPlus", "ElectronCapture", "IsomericTransition", "SpontaneousFission", "NeutronEmission", "ProtonEmission", "ClusterEmission", "Unknown"]},
+        "daughter_ids": {"type": "array", "maxItems": 2, "items": {"$ref": "#/$defs/id"}},
+        "branch_measure": {"enum": ["NormalizedProbability", "RelativeEmissionIntensity"]},
+        "branch_nano": {"type": "integer", "minimum": 1, "maximum": 1000000000},
+        "relative_intensity_nano": {"type": "integer", "minimum": 0, "maximum": 1000000000},
+        "branch_normalization_receipt_id": {"anyOf": [{"$ref": "#/$defs/receiptId"}, {"type": "null"}]},
+        "branch_rounding_receipt_id": {"anyOf": [{"$ref": "#/$defs/receiptId"}, {"type": "null"}]},
+        "branch_normalization_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "q_value_nev": {"type": "string", "pattern": "^[0-9]+$"},
+        "residual_energy_nev": {"type": "string", "pattern": "^[0-9]+$"},
+        "emissions": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/emission"}},
+        "lexical": {"type": "string", "minLength": 1}
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["isotope_id", "id", "atomic_number", "nucleon_number", "stability", "state_key", "half_life", "half_life_uncertainty", "lifetime", "provenance", "modes", "record_sha256"],
+      "properties": {
+        "isotope_id": {"type": "integer", "minimum": 1},
+        "id": {"$ref": "#/$defs/id"},
+        "atomic_number": {"type": "integer", "minimum": 1, "maximum": 118},
+        "nucleon_number": {"type": "integer", "minimum": 1, "maximum": 400},
+        "stability": {"enum": ["Stable", "Unstable", "Metastable", "Unknown"]},
+        "state_key": {"$ref": "#/$defs/stateKey"},
+        "half_life": {"$ref": "#/$defs/duration"},
+        "half_life_uncertainty": {"$ref": "#/$defs/duration"},
+        "lifetime": {"$ref": "#/$defs/lifetime"},
+        "provenance": {"type": "object"},
+        "modes": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/mode"}},
+        "record_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-mixedseven-moral-counterplay-concept-v1.png",
+  "sha256": "5725026587794207e47a0db6f85c2c7b6bec10e40420be72b496d360fddc08ef",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T17:20:23Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "stylized-concept",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "trademark_review": "pending",
+  "games_ip_counsel_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree while retaining a policy-required tombstone receipt.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private visual-intent study for the live MixedSeven roster, its readable counterplay, and its morally conflicting authored faction doctrines.",
+    "The image depicts exactly two connected Counterfold Judge bodies and internal disagreement without assigning morality to ancestry, morphology, or every member of a faction.",
+    "Does not prove runtime graphics, exact character appearance, gameplay capture, physical-device performance, human usability, or release readiness."
+  ],
+  "prompt": "Use case: stylized-concept\nAsset type: private funding-deck cinematic concept art for Latticewake: Dimensional Survival Action-Strategy\nPrimary request: Create an original, high-fidelity widescreen encounter frame showing the now-live MixedSeven roster confronting the two-body Counterfold Judge in a four-dimensional fountain court.\nScene/backdrop: A physically believable rain-wet civic fountain at the crossing of four luminous coordinate routes, with folded glass route ledgers, oxidized metal survey equipment, visible return pennants, and angular forecast instruments. The fourth coordinate is conveyed through repeated parallax shadows and impossible-but-readable offset reflections, not random surreal distortion.\nSubjects: Pathfinder, an alert field cartographer with a folded-light staff; Ora, an armored return keeper with a tethered beacon; Garden Raider, a salvage-armored pressure fighter carrying a clearly visible fountain hook; Prism Herald, a ceremonial forecast champion in an angular weather mantle; Counterfold, a refracted Echo rescue silhouette with a visible return pennant; and the Counterfold Judge as exactly two distinct connected machine bodies—one Forecast Dais and one Return Ward—sharing one exposed parent mechanism. Make each silhouette mechanically distinct and readable.\nNarrative beat: Prism Herald has published a forecast that would close a civilian return route, while Counterfold presents contrary route evidence. The Judge is about to rule. Pathfinder can strike, but the scene makes clear that violence may preserve one group while abandoning another. Include civilians and relief supplies behind both candidate routes, internal disagreement within every faction, and visible counterplay: interruptible forecast apparatus, inspectable return edge, marked fountain ring, and readable attack telegraphs.\nStyle/medium: cinematic photoreal 3D concept art, physically based materials, production-design specificity, high fidelity suitable for a serious game funding deck.\nComposition/framing: 16:9 wide establishing shot with the seven roster roles and both boss components legible; no character duplicates beyond the two explicit boss bodies; strong depth and usable negative space in the upper left.\nLighting/mood: storm light, volumetric rain and mist, refracted spectral illumination, morally tense rather than triumphant, tragic hope.\nColor palette: wet stone, oxidized copper, ceramic armor, folded glass, restrained cyan/amber/magenta accents; do not color-code morality or faction goodness.\nConstraints: no text, no logos, no watermark, no readable glyphs, no copyrighted characters, no recognizable franchise motifs, no religious iconography, no ancestry/species moral coding. Exactly two connected boss components. The image is concept art, not a gameplay screenshot and not proof of runtime rendering."
+}

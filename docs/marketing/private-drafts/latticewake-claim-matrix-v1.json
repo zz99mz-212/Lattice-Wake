@@ -1,0 +1,115 @@
+{
+  "schema": "latticewake.marketing.claim-matrix/v1",
+  "status": "private-draft",
+  "publication_authorized": false,
+  "artifact_binding": {
+    "source_revision": "21be44395de7c0ffc27416aee2817aa182b8677b",
+    "dirty_tree_digest": "0d5b9e87cf7ebd01b3365200a63a5122d26f2a3982eb3e93ed08ba1c217e6367",
+    "goal_sha256": "85f3530315eebcda08f773a32644976a0d735be6faab2402db4dc3d69b15c14d",
+    "build_type": "Debug",
+    "platform": "Linux x86_64",
+    "observed_date": "2026-08-13",
+    "receipt": "evidence/marketing/private-drafts/2026-08-13-native-debug-80-v1.json"
+  },
+  "claims": [
+    {
+      "id": "identity-001",
+      "class": "direction",
+      "wording": "Latticewake is being built as a D4-D12 dimensional survival action-strategy game; its current integrated prototype proves D4 play and a same-session transition into one bounded D5 route.",
+      "proven_by": ["DIM-001", "DIM-005"],
+      "open_dependencies": ["PKG-CAM-001", "UX-003"],
+      "evidence_level": "E2 for D4/D5 route; E0 direction for D6-D12",
+      "limitations": "No complete player-visible D4-D12 campaign is proven."
+    },
+    {
+      "id": "authority-001",
+      "class": "prototype-engineering",
+      "wording": "One native simulation owns canonical prototype gameplay state; projection, AI observations and artifact exports do not become alternate authorities.",
+      "proven_by": ["AUTH-001", "SIM-001"],
+      "open_dependencies": ["SAV-002", "REL-002"],
+      "evidence_level": "E2 current slice",
+      "limitations": "Release-package replay playback and full D4-D12 persistence remain incomplete."
+    },
+    {
+      "id": "journey-001",
+      "class": "prototype-engineering",
+      "wording": "The managed/native prototype completes Return Vow, cuts over on the same handle to D5, and follows one public x5 route through objective completion.",
+      "proven_by": ["DIM-004", "DIM-005"],
+      "open_dependencies": ["UX-003", "PKG-CAM-001"],
+      "evidence_level": "E2 harness",
+      "limitations": "This is not a packaged ordinary-input D4-D12 player journey."
+    },
+    {
+      "id": "encounter-001",
+      "class": "focused-contract",
+      "wording": "Latticewake has bounded generation and scheduling contracts for a seven-role encounter including champions, an Echo and a two-component boss.",
+      "proven_by": ["MORPH-001", "ENEMY-001", "UNV-007"],
+      "open_dependencies": ["AI-002", "SAV-001"],
+      "evidence_level": "E1",
+      "limitations": "A narrower enemy-roster binding enters D4 bootstrap, but the full roster is not a persisted, ticked, player-visible combat population."
+    },
+    {
+      "id": "render-cpu-001",
+      "class": "prototype-engineering",
+      "wording": "The prototype has a copied native CPU Scene3D presentation path through the managed window.",
+      "proven_by": ["PROJ-001"],
+      "open_dependencies": ["REN-001", "REN-002", "PROC-OBS-002"],
+      "evidence_level": "E2 display submission",
+      "limitations": "The first inspected window capture was rejected as visually empty; no high-fidelity, player-equivalent or marketing-eligible screenshot exists."
+    },
+    {
+      "id": "render-vulkan-001",
+      "class": "focused-contract",
+      "wording": "A Vulkan offscreen candidate exists behind CPU fallback and parity policy.",
+      "proven_by": ["HPC-002"],
+      "open_dependencies": ["REN-002", "REN-004"],
+      "evidence_level": "E1",
+      "limitations": "No production renderer or named-device total-path performance claim is approved."
+    },
+    {
+      "id": "codec-001",
+      "class": "focused-contract",
+      "wording": "The Lattice Spectral Codec path proves bounded Möbius traversal, an interoperable outer container and an exact reversible scalar spectral prediction transform.",
+      "proven_by": ["LSC-MOB-001", "LSC-001", "LSC-002"],
+      "open_dependencies": ["LSC-003", "LSC-004"],
+      "evidence_level": "E1",
+      "limitations": "No production codec consumer, entropy/rate control, predictive video, authentication/fuzz qualification, 12K playback, near-lossless quality, 200:1-500:1 compression, audio superiority, matched-device throughput or GPU acceleration is proven."
+    },
+    {
+      "id": "procedural-001",
+      "class": "direction",
+      "wording": "The target is to generate worlds, climates, ecosystems, inhabitants and encounters inside bounded laws with deterministic fallbacks.",
+      "proven_by": ["GEN-002", "MORPH-001", "ENEMY-001", "PROC-OBS-001"],
+      "open_dependencies": ["GEN-003", "TER-001", "HYD-001", "ECO-001", "PROC-001"],
+      "evidence_level": "E1 for bounded candidates; E0 for full generated worlds",
+      "limitations": "Full terrain, hydrology, ecology and runtime population generation are not implemented."
+    },
+    {
+      "id": "training-001",
+      "class": "focused-contract",
+      "wording": "A governed D4 capture path can derive bounded training records from replay-verified observations and admitted legal intents.",
+      "proven_by": ["GENAI-003"],
+      "open_dependencies": ["GENAI-001", "AI-003"],
+      "evidence_level": "E1",
+      "limitations": "No trained model, promoted model pack or learned production policy is proven."
+    },
+    {
+      "id": "science-001",
+      "class": "direction",
+      "wording": "The research architecture treats proper time, causality, climate, sparse geometry and bounded quantum models as testable contracts intended for gameplay integration.",
+      "proven_by": ["PHY-001", "QPHY-001", "QPHY-002", "QPHY-003"],
+      "open_dependencies": ["QGAME-001", "QEDU-001"],
+      "evidence_level": "E1 contracts",
+      "limitations": "This is not evidence that quantum systems or the complete science curriculum are currently player-visible gameplay."
+    },
+    {
+      "id": "test-001",
+      "class": "build-evidence",
+      "wording": "The reviewed Linux Debug native tree passes 80 of 80 registered tests serially.",
+      "proven_by": ["VER-001"],
+      "open_dependencies": ["BLD-001", "REL-002"],
+      "evidence_level": "E1-E2 aggregate regression",
+      "limitations": "Bound to the named private receipt; test count is not release, performance, device or player-fun proof."
+    }
+  ]
+}

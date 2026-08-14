@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://latticewake.invalid/schemas/hpc/lattice-hpc-contract-v1.schema.json",
+  "title": "Lattice HPC bounded contract bundle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "schema_version", "scheduler_instance_id", "policy", "executors", "jobs"],
+  "properties": {
+    "format": {"const": "lattice-hpc-contract/v1"},
+    "schema_version": {"const": 1},
+    "scheduler_instance_id": {"$ref": "#/$defs/id"},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maximum_active_jobs", "maximum_dependencies", "maximum_dependents", "maximum_candidates", "maximum_executors", "maximum_receipts", "maximum_fair_lanes", "host_budget", "starvation_dispatch_bounds"],
+      "properties": {
+        "maximum_active_jobs": {"const": 48},
+        "maximum_dependencies": {"const": 4},
+        "maximum_dependents": {"const": 8},
+        "maximum_candidates": {"const": 3},
+        "maximum_executors": {"const": 8},
+        "maximum_receipts": {"const": 32},
+        "maximum_fair_lanes": {"const": 8},
+        "host_budget": {"$ref": "#/$defs/resources"},
+        "starvation_dispatch_bounds": {
+          "type": "array", "minItems": 8, "maxItems": 8,
+          "prefixItems": [
+            {"const": 1}, {"const": 2}, {"const": 4}, {"const": 8},
+            {"const": 12}, {"const": 16}, {"const": 24}, {"const": 32}
+          ],
+          "items": false
+        }
+      }
+    },
+    "executors": {
+      "type": "array", "minItems": 1, "maxItems": 8,
+      "items": {"$ref": "#/$defs/executor"}
+    },
+    "jobs": {
+      "type": "array", "maxItems": 48,
+      "items": {"$ref": "#/$defs/job"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,63}$"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "count": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu_slots", "native_threads", "file_descriptors", "control_bytes", "input_bytes", "output_bytes", "retained_bytes", "scratch_bytes", "pinned_host_bytes", "device_bytes", "io_bytes", "io_operations", "gpu_queues", "codec_surfaces"],
+      "properties": {
+        "cpu_slots": {"$ref": "#/$defs/count"},
+        "native_threads": {"$ref": "#/$defs/count"},
+        "file_descriptors": {"$ref": "#/$defs/count"},
+        "control_bytes": {"$ref": "#/$defs/count"},
+        "input_bytes": {"$ref": "#/$defs/count"},
+        "output_bytes": {"$ref": "#/$defs/count"},
+        "retained_bytes": {"$ref": "#/$defs/count"},
+        "scratch_bytes": {"$ref": "#/$defs/count"},
+        "pinned_host_bytes": {"$ref": "#/$defs/count"},
+        "device_bytes": {"$ref": "#/$defs/count"},
+        "io_bytes": {"$ref": "#/$defs/count"},
+        "io_operations": {"$ref": "#/$defs/count"},
+        "gpu_queues": {"$ref": "#/$defs/count"},
+        "codec_surfaces": {"$ref": "#/$defs/count"}
+      }
+    },
+    "executor_ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "generation"],
+      "properties": {
+        "id": {"enum": ["scalar-cpu", "deterministic-parallel-cpu", "simd-cpu", "fortran-kernel", "spirv-compute", "storage-io", "audio-dsp", "lan-transport"]},
+        "generation": {"type": "integer", "minimum": 1, "maximum": 4294967295}
+      }
+    },
+    "executor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ref", "backend", "implementation_digest", "binary_digest", "maximum_workers", "capability_present", "certified", "cpu_parity_passed", "measured_benefit", "quarantined", "measurement_digest", "total_path_p95_ns"],
+      "properties": {
+        "ref": {"$ref": "#/$defs/executor_ref"},
+        "backend": {"enum": ["scalar-cpu", "parallel-cpu", "simd-cpu", "fortran", "spirv", "storage", "audio", "network"]},
+        "implementation_digest": {"$ref": "#/$defs/digest"},
+        "binary_digest": {"$ref": "#/$defs/digest"},
+        "maximum_workers": {"type": "integer", "minimum": 1, "maximum": 1024},
+        "capability_present": {"type": "boolean"},
+        "certified": {"type": "boolean"},
+        "cpu_parity_passed": {"type": "boolean"},
+        "measured_benefit": {"type": "boolean"},
+        "quarantined": {"type": "boolean"},
+        "measurement_digest": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "total_path_p95_ns": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 9007199254740991}, {"type": "null"}]}
+      }
+    },
+    "job": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "submission_sequence", "workload", "service_class", "fair_lane", "fair_weight", "deadline_tick", "expected_duration_ns", "reproducibility_key", "input_digest", "output_contract_digest", "work_units", "maximum_batch_units", "cancellation_poll_units", "output_admission", "resources", "parent_lease", "dependencies", "candidates", "scalar_fallback"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "submission_sequence": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "workload": {"enum": ["simulation-partition", "world-generation", "ai-inference", "physics-candidate", "projection", "render-derived", "codec-derived", "training-offline"]},
+        "service_class": {"enum": ["recovery", "simulation", "audio", "render-critical", "world-streaming", "lan", "background", "offline"]},
+        "fair_lane": {"type": "integer", "minimum": 0, "maximum": 7},
+        "fair_weight": {"type": "integer", "minimum": 1, "maximum": 16},
+        "deadline_tick": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 9007199254740991}, {"type": "null"}]},
+        "expected_duration_ns": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "reproducibility_key": {"$ref": "#/$defs/digest"},
+        "input_digest": {"$ref": "#/$defs/digest"},
+        "output_contract_digest": {"$ref": "#/$defs/digest"},
+        "work_units": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+        "maximum_batch_units": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+        "cancellation_poll_units": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+        "output_admission": {"enum": ["derived-consumer", "validated-canonical-candidate"]},
+        "resources": {"$ref": "#/$defs/resources"},
+        "parent_lease": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "dependencies": {"type": "array", "maxItems": 4, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "candidates": {"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": {"$ref": "#/$defs/executor_ref"}},
+        "scalar_fallback": {"$ref": "#/$defs/executor_ref"}
+      }
+    }
+  }
+}

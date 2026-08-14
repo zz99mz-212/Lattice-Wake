@@ -1,0 +1,26 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-funding-hero-v2.png",
+  "sha256": "5f1e33ea5f0899a29a792c4b28714af37d6ce6e2b6a724fc27499dc2acb898c8",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T04:37:00Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "ads-marketing",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private visual target for the surveyed-ruin, living-geometry, and survival-hardware direction.",
+    "Does not depict captured gameplay, a shipping renderer, device performance, or completed content."
+  ],
+  "prompt": "Cinematic 16:9 funding-deck key art for Latticewake: a Wayfarer Pathfinder, Bulwark, and Choruskeeper survey a rain-dark basalt ruin crossed by operational luminous coordinate planes; a Tide Needle Echo inhabits suspended brine; the multi-component Morrow Sluice boss is integrated into hydraulic infrastructure. Hyperreal physically based materials, storm-afterglow, cyan coordinate light and amber survival lamps, original silhouettes, no text, UI, logo, watermark, arcade maze, cartoon ghost, or recognizable franchise motif."
+}

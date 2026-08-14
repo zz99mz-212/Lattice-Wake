@@ -1,0 +1,156 @@
+{
+  "schema": "latticewake.private-funding-narrative-reference-audit/v2",
+  "status": "private-draft-only",
+  "publication_approved": false,
+  "generated_for": [
+    "latticewake-investor-one-pager-v2.md",
+    "latticewake-visual-brief-and-captions-v2.md"
+  ],
+  "boundary": "This audit proves local path and digest references only. It grants no rights, clearance, runtime claim, package inclusion, or publication approval.",
+  "extension_policy": "If root adds another concept image, append its exact PNG and sidecar digest here and refresh the audit before binding it to these narratives; do not infer coverage from the existing thirteen rows.",
+  "source_of_truth": [
+    {
+      "path": "../../../Goal.md",
+      "role": "product charter and evidence policy"
+    },
+    {
+      "path": "../../../data/content/v2/latticewake_roster_codex_v1/codex.json",
+      "role": "E1 authored roster proposal; explicitly not runtime authority"
+    },
+    {
+      "path": "../../../data/content/v2/slice_d4_mixed_seven/catalog.json",
+      "role": "D4 MixedSeven content slice and seven-role encounter shape"
+    },
+    {
+      "path": "../../../native/src/sim/bootstrap/mixed_v3/mixed_seven_production_factory_v1.cpp",
+      "role": "additive secure production bootstrap source"
+    },
+    {
+      "path": "../../../native/src/render/backends/vulkan/presentation/v1/README.md",
+      "role": "isolated Vulkan presentation scope and explicit limitations"
+    },
+    {
+      "path": "../../../native/src/render/assets/v1/README.md",
+      "role": "E1 cooked asset scope and GPU-candidate limitations"
+    },
+    {
+      "path": "../../../native/src/universe/worldgen/high_dimensions/v1/high_dimension_world_substrate_v1.hpp",
+      "role": "E1 D6-D12 sparse world-generation seam and limits"
+    }
+  ],
+  "image_references": [
+    {
+      "path": "assets/latticewake-counterfold-judge-encounter-concept-v1.png",
+      "sha256": "cae3bced5b79705b5145a5fc0e8cba811ad360b38f7bb10fb043c718c91c494a",
+      "provenance": "assets/latticewake-counterfold-judge-encounter-concept-v1.provenance.json",
+      "provenance_sha256": "9eb43cfa93cdc9bedd5177494dcc81bfbea944c3d2c16c433538c43606b9763a",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private D4 encounter visual intent"
+    },
+    {
+      "path": "assets/latticewake-funding-hero-v2.png",
+      "sha256": "5f1e33ea5f0899a29a792c4b28714af37d6ce6e2b6a724fc27499dc2acb898c8",
+      "provenance": "assets/latticewake-funding-hero-v2.provenance.json",
+      "provenance_sha256": "b2d1eeaa2381a963cb82ae426711deac40ae4245013eca709cfaba0ee67106d1",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private cover visual intent"
+    },
+    {
+      "path": "assets/latticewake-key-art-concept-v1.png",
+      "sha256": "f3c784c4ba3301bd936c0aff344cd4569a3cbce3c74950083058d87a70638e71",
+      "provenance": "assets/latticewake-key-art-concept-v1.provenance.json",
+      "provenance_sha256": "8bbdc8e40be5e4445fb8fc6644bd1e6bc68505f09ddc1a0c3c5bd47e3c05fcda",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private dimensional-projection visual intent"
+    },
+    {
+      "path": "assets/latticewake-roster-concept-v1.png",
+      "sha256": "0d5a25e46bb82645af6c92be92d5b24d8ee76b726c1122adbafb6fd4dd5fbef2",
+      "provenance": "assets/latticewake-roster-concept-v1.provenance.json",
+      "provenance_sha256": "c45bc7adb229ac5d56b573ca45abc3db808c4b229fd1278881e7f397dd01a183",
+      "dimensions": {"width": 1774, "height": 887},
+      "use": "private early roster visual development"
+    },
+    {
+      "path": "assets/latticewake-roster-lineup-v2.png",
+      "sha256": "ebbb1489d00cdc3b02d8db45d089b406d3e5a860b1248f3e9639c75c321a2a3b",
+      "provenance": "assets/latticewake-roster-lineup-v2.provenance.json",
+      "provenance_sha256": "2053c4b03d5e07ebd99de24a51e92176aec7bfbfa305d4e2f63643502814e535",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private champion/Echo silhouette exploration"
+    },
+    {
+      "path": "assets/latticewake-twelvefold-courier-concept-v1.png",
+      "sha256": "1ad03fef7fa95e059aac617ece8fc9d7b880296a728dfe2f4f084714bd003e6e",
+      "provenance": "assets/latticewake-twelvefold-courier-concept-v1.provenance.json",
+      "provenance_sha256": "9f33d5fb02e733e2826e9a72b22a7bb9c3d6f5fbbb9317108c5cbd9b83c00f65",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private D12 component-boss visual intent"
+    },
+    {
+      "path": "assets/latticewake-twelvefold-meridian-concept-v1.png",
+      "sha256": "24bb8a1a11d627ec6a061c4b9d5c0b6618b326cdb562a6f148df503bdc0fc65f",
+      "provenance": "assets/latticewake-twelvefold-meridian-concept-v1.provenance.json",
+      "provenance_sha256": "f128a76d6ddc3c6a37ca3edc32954796874757ca344fe4b02b4132cd8c3b5cfa",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private D12 world-scale spatial visual intent"
+    },
+    {
+      "path": "assets/latticewake-universe-wave-transport-concept-v1.png",
+      "sha256": "effbce122008f37387b16f9d461131c3df6d33c94585c826c38a0bdd81e5a5fe",
+      "provenance": "assets/latticewake-universe-wave-transport-concept-v1.provenance.json",
+      "provenance_sha256": "6616c354ae9082ef149d882cf43716e537996630969a993297460d588fd6205a",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private universe-native light and acoustic transport visual intent"
+    },
+    {
+      "path": "assets/latticewake-consequence-concord-concept-v1.png",
+      "sha256": "58ce53f06536b661a1e362275a77b312308c269264a02e8a8fd791fcd6aa1899",
+      "provenance": "assets/latticewake-consequence-concord-concept-v1.provenance.json",
+      "provenance_sha256": "5fae8337a562a2967a56f5139c289dcdb1900840ab677714b9cab8207776fe7c",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private plural consequence and faction-conflict visual intent"
+    },
+    {
+      "path": "assets/latticewake-kindly-null-concept-v1.png",
+      "sha256": "75560b6c5a7564a32a211189d73a03a265a79ef1b63a6e91e9cb192ba80bb576",
+      "provenance": "assets/latticewake-kindly-null-concept-v1.provenance.json",
+      "provenance_sha256": "c729a4ded04ebdedffb72028f51ce443b7d49dc69b8bc5f04afe30ffe560389d",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private lawful deceiver and temptation-antagonist visual intent"
+    },
+    {
+      "path": "assets/latticewake-mobius-wave-universe-concept-v1.png",
+      "sha256": "64de268b6111339abcfa5ee0cd33528eec4355345cb71d07c46eca5b1c19001a",
+      "provenance": "assets/latticewake-mobius-wave-universe-concept-v1.provenance.json",
+      "provenance_sha256": "484de6a4fd6ddb9b6fab22438456787a2729665fcace7ed38d9be3d4712a2b51",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private Mobius spectral-spatial universe and navigable wave-transport visual intent"
+    },
+    {
+      "path": "assets/latticewake-mixedseven-moral-counterplay-concept-v1.png",
+      "sha256": "5725026587794207e47a0db6f85c2c7b6bec10e40420be72b496d360fddc08ef",
+      "provenance": "assets/latticewake-mixedseven-moral-counterplay-concept-v1.provenance.json",
+      "provenance_sha256": "832558e1d9d98392658042de999f3d64d4682994168767d3062fd73266d32c61",
+      "dimensions": {"width": 1672, "height": 941},
+      "use": "private live MixedSeven moral conflict, faction doctrine, readable counterplay, and two-component Judge visual intent"
+    },
+    {
+      "path": "assets/latticewake-d6-mobius-threshold-concept-v1.png",
+      "sha256": "d53542fd90c18dffce165782a09ff5f319f115fcc1fe2933aa58f08ea468ad95",
+      "provenance": "assets/latticewake-d6-mobius-threshold-concept-v1.provenance.json",
+      "provenance_sha256": "8f3f47bcd304c1fc24bcec09a307d6a82baf0234268929b1d61be5cee3d84e61",
+      "dimensions": {"width": 1858, "height": 846},
+      "use": "private D5-to-D6 Mobius threshold, exact x1-x5 predecessor continuity, and x6 traversal visual intent"
+    }
+  ],
+  "validation": {
+    "asset_sha256": "passed-at-authoring",
+    "asset_dimensions": "passed-at-authoring",
+    "adjacent_provenance_paths": "present",
+    "copyright_or_trademark_clearance": "pending-human-review",
+    "runtime_capture_review": "pending",
+    "package_exclusion_review": "pending"
+  },
+  "rollback": "Delete the three v2 narrative/audit files; retain the existing private art only under its existing exclusion and provenance policy."
+}

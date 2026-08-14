@@ -1,0 +1,27 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-roster-lineup-v2.png",
+  "sha256": "ebbb1489d00cdc3b02d8db45d089b406d3e5a860b1248f3e9639c75c321a2a3b",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T04:39:00Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "ads-marketing",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private silhouette and material exploration for the eight champion functions and three Echo morphology directions.",
+    "The generated lineup is non-authoritative and may not preserve the exact requested human count; content records remain authoritative only after runtime admission.",
+    "Does not depict final models, named individuals, gameplay capture, or a shipping roster."
+  ],
+  "prompt": "Photoreal wide Latticewake expedition-bay lineup exploring Pathfinder, Bulwark, Riftstriker, Choruskeeper, Warden, Ledgerblade, Hearthrunner, and Horizon Seer functions with distinct rugged survival equipment, plus Fold Cricket, Basalt Nurser, and Lantern Molt Echo morphologies. Original industrial-survival fashion, practical masks, inclusive body silhouettes, wet observatory hangar, no labels, logos, superhero armor, fantasy classes, cartoon creatures, Pac-Man motifs, recognizable franchise silhouettes, or sexualized equipment."
+}

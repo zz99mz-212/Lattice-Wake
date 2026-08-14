@@ -1,0 +1,1 @@
+{"base":"valid-contract.json","mutation":{"path":"jobs.0.resources.cpu_slots","value":7},"expected_error":"host budget: resource overcommit"}

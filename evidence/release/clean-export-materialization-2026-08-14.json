@@ -1,0 +1,22 @@
+{
+  "schema": "latticewake/clean-export-materialization-evidence/v1",
+  "requirements": ["CR-001", "CR-002"],
+  "decision": "verified-source-candidate-not-release",
+  "materialized_file_count": 753,
+  "materialized_source_bytes": 11469077,
+  "candidate_manifest_sha256": "943ecf32ad8471a08f501cd33f4cc4f76980fc3e311cd7f61b46e54f3eb519b3",
+  "validation_output_sha256": "d33dad0024f1b6654a8c3ac858392b22197bab7f8ac947150c10137f289f408d",
+  "materializer_source_sha256": "fe6d0395c802f35bd9eee55c7f115ae27336b19076ca7a620835165fc3590b54",
+  "source_tree_sha256": "f1be21c5a0a75c817320d6fff6851c79022c483f538aff5ee20d3e6143bd0983",
+  "materialization_receipt_sha256": "27a451ab265cc5898301702b70ed49b5c6609b05e431a0c5d86630aabfe692b9",
+  "verification": {
+    "independent_tree_verifier": "passed",
+    "native_debug_ctest": "142/142 passed",
+    "managed_release_build": "passed with 0 warnings and 0 errors",
+    "policy_hostile_suite": "38/38 passed"
+  },
+  "limitations": [
+    "Public SHA-256 receipts provide integrity, not signer authentication.",
+    "This evidence grants no legal clearance, package approval, publication approval, or release readiness."
+  ]
+}

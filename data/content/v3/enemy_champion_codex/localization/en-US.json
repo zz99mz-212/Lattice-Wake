@@ -1,0 +1,23 @@
+{
+  "faction.gloam.name":"Gloam Concord", "faction.silt.name":"Silt Assembly", "faction.ember.name":"Ember Archive", "faction.pale.name":"Pale Mandate", "faction.choir.name":"Choir Beneath", "faction.cairns.name":"Unbound Cairns",
+  "tell.hinge.name":"Hinge Rhythm", "tell.silt.name":"Silt Bell", "tell.ember.name":"Ember Braid", "tell.pale.name":"Pale Scan", "tell.echo.name":"Echo Well", "tell.anchor.name":"Anchor Chord", "tell.null.name":"Unverified Witness", "tell.cairn.name":"Cairn Throw",
+  "champion.vesa.name":"Vesa Hinge", "champion.vesa.summary":"A route auditor whose hinge craft exposes missing measurements.",
+  "champion.ira.name":"Ira Silt", "champion.ira.summary":"A flood engineer seeking the records behind a disastrous choice.",
+  "champion.kade.name":"Kade Cinder", "champion.kade.summary":"An archive conservator carrying a dangerous counter-song.",
+  "champion.mara.name":"Mara Vigil", "champion.mara.summary":"A triage commander learning that safety requires consent.",
+  "champion.nia.name":"Nia Chorus", "champion.nia.summary":"A divided Echo courier who refuses convenient erasure.",
+  "champion.oren.name":"Oren Cairn", "champion.oren.summary":"A mapmaker dismantling a toll gate they once enabled.",
+  "champion.sora.name":"Sora Vane", "champion.sora.summary":"An aeriform scout exposing exclusionary flight permits.",
+  "champion.tam.name":"Tam Orbit", "champion.tam.summary":"An instrument collector recovering a redacted scientist's testimony.",
+  "champion.lio.name":"Lio Fallow", "champion.lio.summary":"A battlefield gardener protecting burial soil and its stewards.",
+  "champion.zev.name":"Zev Mirror", "champion.zev.summary":"A seam smith confronting harms enabled by their tools.",
+  "champion.uma.name":"Uma Skein", "champion.uma.summary":"An Echo rescuer learning to make care voluntary.",
+  "champion.brin.name":"Brin Coil", "champion.brin.summary":"A former collector pursuing restitution for scarcity tolls.",
+  "champion.yara.name":"Yara Pulse", "champion.yara.summary":"A tactile analyst tracing the harm hidden in a victory hymn.",
+  "echo.trailseeker.name":"Trailseeker", "echo.trailseeker.summary":"A well-born tracker limited to admitted trails.",
+  "echo.seamstalker.name":"Seamstalker", "echo.seamstalker.summary":"A sentry Echo bound to disclosed seam ranges.",
+  "echo.mourner.name":"Well-Mourner", "echo.mourner.summary":"A memorial Echo that warns before defending its well.",
+  "boss.suture.name":"The Suture Court", "boss.suture.summary":"A divided triage tribunal with three public tasks.",
+  "boss.delta.name":"Delta Ancestor", "boss.delta.summary":"A river machine carrying incompatible district promises.",
+  "boss.weights.name":"Choir of Weights", "boss.weights.summary":"A five-body Echo debt engine with visible evidence."
+}

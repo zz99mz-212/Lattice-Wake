@@ -1,0 +1,10 @@
+schema_version=1
+source_sha256=1d957d071fffb8482e2f6050674dc2c0cc78c2d6997af4ca2a708d63af5d92e0
+spirv_sha256=460ff58c12080d2dc33527a8b02cd2c1c22983e6d3c87ef0497972ff5e906e23
+compiler_id=shaderc v2023.8 unknown hash, 2025-04-29
+validator_id=SPIRV-Tools v2026.2 unknown hash, 2026-04-29T17:02:58+00:00
+target_env=vulkan1.3
+entry_point=main
+workgroup_x=8
+workgroup_y=8
+workgroup_z=1

@@ -1,0 +1,11 @@
+{
+  "name": "@latticewake/nuclear-decay-pack-cooker",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test ../../../tests/physics/nuclear/decay_pack.test.mjs"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "latticewake/game-default-config/v1",
+  "target_tick_hz": 60,
+  "preferred_renderer": "auto",
+  "cpu_fallback": true,
+  "telemetry": false
+}

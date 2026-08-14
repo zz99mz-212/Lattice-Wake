@@ -1,0 +1,66 @@
+{
+  "schema": "latticewake/release-evidence/v1",
+  "requirement_ids": ["REL-PKG-001", "PRV-001"],
+  "scope": "one Linux diagnostic candidate, staged from exact pre-built and pre-cooked inputs",
+  "evidence_level": "E2 integrated staged runtime with negative controls; not an installed-product or release-ready artifact",
+  "candidate": {
+    "directory": "/tmp/latticewake-linux-diagnostic-real-20260813",
+    "manifest_sha256": "582545e8dced54e90f6280d5bb3c39de2276eb11e93330989152ff56f10e0f95",
+    "file_count": 12,
+    "package_kind": "diagnostic-candidate-only"
+  },
+  "artifact_pins": {
+    "native_libarena_simulation_so_sha256": "487003995dc55b3313d01f0f9a76ac06731be03d88266d485df47e46aad860eb",
+    "managed_latticewake_game_dll_sha256": "36580d9e618976d117690503675195065a67898b41c1a9f718f6b9a9a39dd0e8",
+    "managed_publish_tree_sha256": "36ebf5afa4905196da859ee5a37120242fee4ebc3ca46d33240ef8e47ad809fb",
+    "content_receipt_sha256": "b59ae488200d6ab4824e79277503af6295919dfeda189c44783a5b30b2c03f23",
+    "cooked_ltc1_sha256": "481e622897c5a862a1a097f3b9f3666d2cdce5a238ec5f8f6233e3174dc40fa5",
+    "provenance_ledger_sha256": "2ee4637423cde3bb9e9a22f04b73ceb003f9ca7d08bba615623739cc33379c9e"
+  },
+  "content_identity": {
+    "catalog_id": "catalog.slice-d4.1",
+    "content_generation": 1,
+    "source_canonical_json_sha256": "28bd887b656d8e28bc21229f27746a23271ec7bde766b396d5500165df48aaf4",
+    "authored_array_entries": 66,
+    "catalog_identity_entries": 67,
+    "cooked_bytes": 10109,
+    "cooked_fnv1a64": "68db9e8b8671df5b"
+  },
+  "executed": [
+    {
+      "command": "node tools/package-game/src/stage.mjs --input evidence/release/linux-diagnostic-input/package-input.real.json --output-dir /tmp/latticewake-linux-diagnostic-real-20260813",
+      "result": "exit 0; 12 staged files; 67 content identities"
+    },
+    {
+      "command": "node tools/package-game/src/verify.mjs --verify /tmp/latticewake-linux-diagnostic-real-20260813",
+      "result": "exit 0; listed hashes, tree pins, content identity, attribution, CPU fallback policy, and launch policy verified"
+    },
+    {
+      "command": "node tools/package-game/src/verify.mjs --launch-headless /tmp/latticewake-linux-diagnostic-real-20260813",
+      "result": "exit 0; fresh temporary HOME, scrubbed package environment, package native library, and package content root completed D4 cancellation smoke"
+    },
+    {
+      "command": "env -i ... DISPLAY=:0 ... LATTICEWAKE_CONTENT_ROOT=PACKAGE/content dotnet PACKAGE/game/Latticewake.Game.dll --windowed --auto-close 250",
+      "result": "exit 0; X11 display and system SDL2 present; copied native Scene3D v5 960x540 CPU-fallback frame presented and window auto-closed"
+    }
+  ],
+  "negative_controls": [
+    "package verifier rejects unlisted, altered, missing, or symlinked staged members and mismatched artifact pins",
+    "headless launch removes inherited environment except PATH and explicit package variables, uses a fresh HOME, enables offline mode, and opts out of .NET telemetry",
+    "native ELF closure was inspected: libstdc++, libgcc_s, libc, and libm are dynamically required; SDL2 is system-provided only for the windowed managed consumer",
+    "Vulkan/SPIR-V is not included and the RX 6600 remains not-package-qualified; manifest requires CPU fallback"
+  ],
+  "authority_and_consumers": {
+    "canonical_authority": "staged native/libarena_simulation.so",
+    "managed_consumer": "staged framework-dependent .NET 8 application",
+    "content_consumer": "staged receipt-addressed LTC1 object under LATTICEWAKE_CONTENT_ROOT",
+    "presentation_consumer": "managed SDL2 window using copied native Scene3D v5 output"
+  },
+  "not_proven": [
+    "storefront, redistribution, SBOM, third-party license clearance, or a complete dependency closure",
+    "consumer-device deployment beyond this one Linux host; SDL2 absence, Vulkan presence/absence, and diverse driver controls",
+    "installed upgrade/rollback with save compatibility, crash recovery, or rollback recovery",
+    "full player/controller/accessibility campaign journey, performance qualification, or D4-D12 campaign completion"
+  ],
+  "release_status": "fail-closed diagnostic candidate only; not redistributable or release-ready"
+}

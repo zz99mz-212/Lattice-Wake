@@ -1,0 +1,17 @@
+{
+  "base": "valid-contract.json",
+  "mutation": {"path": "policy.host_budget.cpu_slots", "value": 48},
+  "also": [
+    {"path": "policy.host_budget.native_threads", "value": 48},
+    {"path": "jobs.1", "copy": "jobs.0"}, {"path": "jobs.1.id", "value": "dependent-1"}, {"path": "jobs.1.dependencies.0", "value": "physics-candidate-1"},
+    {"path": "jobs.2", "copy": "jobs.0"}, {"path": "jobs.2.id", "value": "dependent-2"}, {"path": "jobs.2.dependencies.0", "value": "physics-candidate-1"},
+    {"path": "jobs.3", "copy": "jobs.0"}, {"path": "jobs.3.id", "value": "dependent-3"}, {"path": "jobs.3.dependencies.0", "value": "physics-candidate-1"},
+    {"path": "jobs.4", "copy": "jobs.0"}, {"path": "jobs.4.id", "value": "dependent-4"}, {"path": "jobs.4.dependencies.0", "value": "physics-candidate-1"},
+    {"path": "jobs.5", "copy": "jobs.0"}, {"path": "jobs.5.id", "value": "dependent-5"}, {"path": "jobs.5.dependencies.0", "value": "physics-candidate-1"},
+    {"path": "jobs.6", "copy": "jobs.0"}, {"path": "jobs.6.id", "value": "dependent-6"}, {"path": "jobs.6.dependencies.0", "value": "physics-candidate-1"},
+    {"path": "jobs.7", "copy": "jobs.0"}, {"path": "jobs.7.id", "value": "dependent-7"}, {"path": "jobs.7.dependencies.0", "value": "physics-candidate-1"},
+    {"path": "jobs.8", "copy": "jobs.0"}, {"path": "jobs.8.id", "value": "dependent-8"}, {"path": "jobs.8.dependencies.0", "value": "physics-candidate-1"},
+    {"path": "jobs.9", "copy": "jobs.0"}, {"path": "jobs.9.id", "value": "dependent-9"}, {"path": "jobs.9.dependencies.0", "value": "physics-candidate-1"}
+  ],
+  "expected_error": "dependency reverse fan-out exceeds maximum_dependents"
+}

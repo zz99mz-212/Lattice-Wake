@@ -1,0 +1,1 @@
+{"base":"valid-contract.json","mutation":{"path":"jobs.0.scalar_fallback.id","value":"spirv-compute"},"expected_error":"missing usable scalar fallback"}

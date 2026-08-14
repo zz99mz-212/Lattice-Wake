@@ -1,0 +1,186 @@
+{
+  "schema": "latticewake/content-catalog/v1",
+  "catalog": {
+    "id": "catalog.slice-d5.1",
+    "origin_id": "origin.repository-original-d5",
+    "presentation": { "name_key": "catalog.name", "summary_key": "catalog.summary" },
+    "generation": 1,
+    "authoring_status": "E1-candidate-not-runtime-admitted",
+    "dimensions": {
+      "minimum": 5,
+      "maximum": 5,
+      "axis_ids": ["x1", "x2", "x3", "x4", "x5"],
+      "x5_gameplay_meaning": "CounterfoldPursuitPhase",
+      "x5_ingress_coordinate": 0,
+      "x5_first_objective_coordinate": 1,
+      "x5_maximum_legal_step": 1
+    },
+    "resource_budget": { "max_active_actors": 4, "max_active_weather_events": 2, "max_active_tells": 8, "max_boss_phases": 2 }
+  },
+  "origins": [
+    {
+      "id": "origin.repository-original-d5",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "origin.repository-original-d5.name", "summary_key": "origin.repository-original-d5.summary" },
+      "source_kind": "repository-original",
+      "license": "repository-owner-authored",
+      "adaptation": "Original D5 E1 authored-content candidate. No external prose, character, art, or runtime implementation imported."
+    }
+  ],
+  "authority_binding": {
+    "topology_authority": "latticewake::universe::progression::D5CutoverTopologyAuthority::MandatoryAxisPolicy",
+    "product_contract": "latticewake::universe::progression::D5ProductContract",
+    "migration_contract": "latticewake::persistence::migrations::D4ToD5Policy",
+    "required_predecessor_catalog_id": "catalog.slice-d4.1",
+    "required_predecessor_generation": 1,
+    "required_migrated_content_generation": 1,
+    "required_route_ids": [1000, 2000],
+    "candidate_only": true,
+    "admission_rule": "x5 access is unavailable until a D4ToD5Policy migration receipt and the matching mandatory-axis admission select this exact migrated content generation."
+  },
+  "canonical_source_facts": [
+    { "id": "fact.d4.roster", "native_field": "latticewake::sim::checkpoint::CanonicalBaseState::d4.roster", "kind": "roster-and-stable-identity" },
+    { "id": "fact.d4.combat", "native_field": "latticewake::sim::checkpoint::CanonicalBaseState::d4.combat", "kind": "scar-and-defeat-ledger" },
+    { "id": "fact.d4.causal", "native_field": "latticewake::sim::checkpoint::CanonicalBaseState::d4.causal", "kind": "causal-predecessor-ledger" },
+    { "id": "fact.d4.encounter", "native_field": "latticewake::sim::checkpoint::CanonicalBaseState::d4.encounter", "kind": "encounter-role-content-ids" },
+    { "id": "fact.d4.completion", "native_field": "latticewake::sim::checkpoint::CanonicalBaseState::d4.completion", "kind": "committed-objective-and-boss-facts" },
+    { "id": "fact.d5.continuity", "native_field": "latticewake::sim::progression::D5ContinuityState", "kind": "exact-derived-continuity-witness" }
+  ],
+  "lore_records": [
+    {
+      "id": "lore.counterfold-truce",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "lore.counterfold-truce.name", "summary_key": "lore.counterfold-truce.summary" },
+      "faction_id": "faction.counterfold-custodians",
+      "origin_fact": "the patrol phases were made to preserve evacuation order",
+      "doctrine": "cross only after the next phase is named aloud",
+      "contradiction": "naming a danger can give a pursuer the timing it needs",
+      "causal_status": "candidate-interpretation-bound-to-admitted-facts"
+    }
+  ],
+  "factions": [
+    {
+      "id": "faction.counterfold-custodians",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "faction.counterfold-custodians.name", "summary_key": "faction.counterfold-custodians.summary" },
+      "lore_record_id": "lore.counterfold-truce",
+      "consequence_binding": { "source_fact_ids": ["fact.d4.encounter", "fact.d5.continuity"], "resolution": "unresolved-until-explicit-aftermath-choice" }
+    }
+  ],
+  "worlds": [
+    {
+      "id": "world.d5.counterfold-ward",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "world.d5.counterfold-ward.name", "summary_key": "world.d5.counterfold-ward.summary" },
+      "dimension": 5,
+      "faction_ids": ["faction.counterfold-custodians"],
+      "lawful_axes": ["x1", "x2", "x3", "x4", "x5"],
+      "x5_rule": "x5 is the canonical Counterfold pursuit phase; x1-x4 are preserved at ingress, and only a selected mandatory route's admitted ordinary edge plus seam may advance x5 from 0 to 1.",
+      "route_ids": [1000, 2000],
+      "route_preview_required": true,
+      "access": { "mode": "migration-receipt-and-mandatory-axis-admission-only", "content_generation": 1, "rejects": ["render-only-toggle", "free-axis-edit", "unadmitted-portal"] },
+      "climate": { "time_basis": "universe", "season_ids": ["season.d5.first-watch", "season.d5.high-alarm", "season.d5.falling-signal", "season.d5.low-watch"], "weather_ids": ["weather.d5.phase-mist", "weather.d5.bell-static"], "max_active_weather_events": 2, "cpu_fallback": "same-route-facts-and-text-shape-audio-haptic-tells" }
+    }
+  ],
+  "routes": [
+    {
+      "id": "route.d5.deadline-breach",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "route.d5.deadline-breach.name", "summary_key": "route.d5.deadline-breach.summary" },
+      "canonical_route_id": 1000,
+      "tactic": "DeadlineBreach",
+      "ordinary_edge_id": 10,
+      "seam_id": 100,
+      "inverse_seam_id": 101,
+      "plane": "x1-x5",
+      "metrics": { "energy_cost": 8, "transit_ticks": 1, "cooldown_ticks": 3, "maximum_risk_basis_points": 7000, "added_axis_steps": 1 },
+      "x5_consequence": { "from": 0, "to": 1, "disclosed_before_commit": true },
+      "recovery": "route.d5.guarded-approach"
+    },
+    {
+      "id": "route.d5.guarded-approach",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "route.d5.guarded-approach.name", "summary_key": "route.d5.guarded-approach.summary" },
+      "canonical_route_id": 2000,
+      "tactic": "GuardedApproach",
+      "ordinary_edge_id": 11,
+      "seam_id": 200,
+      "inverse_seam_id": 201,
+      "plane": "x4-x5",
+      "metrics": { "energy_cost": 3, "transit_ticks": 4, "cooldown_ticks": 1, "maximum_risk_basis_points": 1500, "added_axis_steps": 1 },
+      "x5_consequence": { "from": 0, "to": 1, "disclosed_before_commit": true },
+      "recovery": "route.d5.deadline-breach"
+    }
+  ],
+  "seasons": [
+    { "id": "season.d5.first-watch", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "season.d5.first-watch.name", "summary_key": "season.d5.first-watch.summary" }, "ordinal": 0, "time_basis": "universe" },
+    { "id": "season.d5.high-alarm", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "season.d5.high-alarm.name", "summary_key": "season.d5.high-alarm.summary" }, "ordinal": 1, "time_basis": "universe" },
+    { "id": "season.d5.falling-signal", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "season.d5.falling-signal.name", "summary_key": "season.d5.falling-signal.summary" }, "ordinal": 2, "time_basis": "universe" },
+    { "id": "season.d5.low-watch", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "season.d5.low-watch.name", "summary_key": "season.d5.low-watch.summary" }, "ordinal": 3, "time_basis": "universe" }
+  ],
+  "weather": [
+    { "id": "weather.d5.bell-static", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "weather.d5.bell-static.name", "summary_key": "weather.d5.bell-static.summary" }, "season_ids": ["season.d5.high-alarm", "season.d5.falling-signal"], "consequence": "adds a disclosed timing burden to DeadlineBreach without hiding either route", "tell_ids": ["tell.d5.bell-static"], "counter": "ability.d5.ward-call", "recovery": "route.d5.guarded-approach" },
+    { "id": "weather.d5.phase-mist", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "weather.d5.phase-mist.name", "summary_key": "weather.d5.phase-mist.summary" }, "season_ids": ["season.d5.low-watch"], "consequence": "reduces route confidence but retains route ID, cost, x5 consequence, and safe fallback", "tell_ids": ["tell.d5.phase-mist"], "counter": "consumable.d5.steady-salve", "recovery": "route.d5.guarded-approach" }
+  ],
+  "tells": [
+    { "id": "tell.d5.route-preview", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "tell.d5.route-preview.name", "summary_key": "tell.d5.route-preview.summary" }, "modalities": ["text", "shape", "direction", "audio", "haptic"], "color_only": false, "discloses": ["canonical_route_id", "plane", "x5_consequence", "cost", "risk"] },
+    { "id": "tell.d5.bell-static", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "tell.d5.bell-static.name", "summary_key": "tell.d5.bell-static.summary" }, "modalities": ["text", "shape", "audio", "haptic"], "color_only": false, "discloses": ["weather", "deadline-pressure", "recovery-route"] },
+    { "id": "tell.d5.phase-mist", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "tell.d5.phase-mist.name", "summary_key": "tell.d5.phase-mist.summary" }, "modalities": ["text", "shape", "direction", "audio", "haptic"], "color_only": false, "discloses": ["weather", "route-confidence", "recovery-route"] },
+    { "id": "tell.d5.judge-split", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "tell.d5.judge-split.name", "summary_key": "tell.d5.judge-split.summary" }, "modalities": ["text", "shape", "direction", "audio", "haptic"], "color_only": false, "discloses": ["boss-phase", "pressured-tactic", "counter", "recovery"] }
+  ],
+  "abilities": [
+    { "id": "ability.d5.ward-call", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "ability.d5.ward-call.name", "summary_key": "ability.d5.ward-call.summary" }, "slot": "Q", "legal_intents": ["mark-previewed-route-for-guard"], "observation_contract": "observation.previewed-route-and-visible-tell", "tell_ids": ["tell.d5.route-preview"], "counterplay_refs": ["weather.d5.bell-static"], "recovery": "route.d5.guarded-approach", "implemented": true },
+    { "id": "consumable.d5.steady-salve", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "consumable.d5.steady-salve.name", "summary_key": "consumable.d5.steady-salve.summary" }, "slot": "D", "legal_intents": ["clear-observed-phase-strain"], "observation_contract": "observation.actor-local-and-visible-tell", "tell_ids": ["tell.d5.phase-mist"], "counterplay_refs": ["weather.d5.phase-mist"], "recovery": "fountain.d5.ward-gate", "implemented": true }
+  ],
+  "champions": [
+    {
+      "id": "champion.d5.ora",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "champion.d5.ora.name", "summary_key": "champion.d5.ora.summary" },
+      "role": "allied-route-guardian",
+      "inherited_identity": { "source_content_id": "champion.foldwarden.ora", "source_fact_ids": ["fact.d4.roster", "fact.d5.continuity"], "rule": "retain admitted ActorId and StableActorIdentity exactly; no replacement identity is authored" },
+      "kit": { "Q": { "state": "active", "content_id": "ability.d5.ward-call" }, "W": { "state": "reserved" }, "E": { "state": "reserved" }, "R": { "state": "reserved" }, "D": { "state": "active", "content_id": "consumable.d5.steady-salve" }, "F": { "state": "reserved" } },
+      "tells": ["tell.d5.route-preview"], "counters": ["weather.d5.bell-static"], "recovery": "route.d5.guarded-approach"
+    },
+    {
+      "id": "champion.d5.prism-herald",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "champion.d5.prism-herald.name", "summary_key": "champion.d5.prism-herald.summary" },
+      "role": "enemy-champion-route-pressure",
+      "inherited_identity": { "source_content_id": "champion.enemy.prism-herald", "source_fact_ids": ["fact.d4.roster", "fact.d5.continuity"], "rule": "retain admitted ActorId and StableActorIdentity exactly; no replacement identity is authored" },
+      "observation_contract": "observation.previewed-route-and-visible-tell", "tells": ["tell.d5.bell-static"], "counters": ["ability.d5.ward-call"], "recovery": "route.d5.guarded-approach"
+    }
+  ],
+  "ghosts": [
+    {
+      "id": "ghost.d5.counterfold",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "ghost.d5.counterfold.name", "summary_key": "ghost.d5.counterfold.summary" },
+      "role": "visible-phase-pursuer",
+      "inherited_identity": { "source_content_id": "ghost.counterfold", "source_fact_ids": ["fact.d4.roster", "fact.d5.continuity"], "rule": "retain admitted ActorId and StableActorIdentity exactly; no replacement identity is authored" },
+      "observation_contract": "observation.previewed-route-and-visible-tell", "tells": ["tell.d5.phase-mist"], "counters": ["consumable.d5.steady-salve"], "recovery": "route.d5.guarded-approach"
+    }
+  ],
+  "bosses": [
+    {
+      "id": "boss.d5.counterfold-judge",
+      "origin_id": "origin.repository-original-d5",
+      "presentation": { "name_key": "boss.d5.counterfold-judge.name", "summary_key": "boss.d5.counterfold-judge.summary" },
+      "role": "finite-route-tactics-boss",
+      "inherited_identity": { "source_content_id": "boss.counterfold.judge", "source_fact_ids": ["fact.d4.encounter", "fact.d4.completion", "fact.d5.continuity"], "rule": "retain the admitted boss content identity and D4 aftermath facts exactly" },
+      "observation_contract": "observation.previewed-route-and-visible-tell",
+      "phases": [
+        { "ordinal": 0, "id": "phase.d5.judge-deadline", "pressures_tactic": "DeadlineBreach", "tell_id": "tell.d5.judge-split", "counter": "ability.d5.ward-call", "recovery": "route.d5.guarded-approach" },
+        { "ordinal": 1, "id": "phase.d5.judge-guard", "pressures_tactic": "GuardedApproach", "tell_id": "tell.d5.judge-split", "counter": "consumable.d5.steady-salve", "recovery": "route.d5.deadline-breach" }
+      ],
+      "scar_consequence_binding": { "source_fact_ids": ["fact.d4.combat", "fact.d4.causal", "fact.d5.continuity"], "rule": "read existing wounds, bleeding, defeat, combat trail, and causal predecessor only from the admitted continuity witness" }
+    }
+  ],
+  "fountains": [
+    { "id": "fountain.d5.ward-gate", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "fountain.d5.ward-gate.name", "summary_key": "fountain.d5.ward-gate.summary" }, "function": "safe-recovery-and-consumable-restock", "accessibility": "offers explicit recovery route and text-shape-audio-haptic guidance", "canonical_source_fact_ids": ["fact.d4.roster", "fact.d5.continuity"] }
+  ],
+  "aftermath_choices": [
+    { "id": "aftermath.d5.keep-watch", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "aftermath.d5.keep-watch.name", "summary_key": "aftermath.d5.keep-watch.summary" }, "explicit_player_choice": true, "inference_allowed": false, "precondition_fact_ids": ["fact.d4.completion", "fact.d5.continuity"], "consequences": [{ "kind": "faction", "source_fact_id": "fact.d4.encounter" }, { "kind": "roster", "source_fact_id": "fact.d4.roster" }, { "kind": "scar", "source_fact_id": "fact.d4.combat" }] },
+    { "id": "aftermath.d5.open-ledger", "origin_id": "origin.repository-original-d5", "presentation": { "name_key": "aftermath.d5.open-ledger.name", "summary_key": "aftermath.d5.open-ledger.summary" }, "explicit_player_choice": true, "inference_allowed": false, "precondition_fact_ids": ["fact.d4.completion", "fact.d5.continuity"], "consequences": [{ "kind": "faction", "source_fact_id": "fact.d4.encounter" }, { "kind": "roster", "source_fact_id": "fact.d4.roster" }, { "kind": "scar", "source_fact_id": "fact.d4.combat" }] }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "latticewake/sdl-runtime-declaration/v1",
+  "runtime": "SDL2",
+  "policy": "system-provided",
+  "required_sonames": [
+    "libSDL2-2.0.so.0"
+  ]
+}

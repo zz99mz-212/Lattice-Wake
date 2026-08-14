@@ -1,0 +1,29 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-key-art-concept-v1.png",
+  "sha256": "f3c784c4ba3301bd936c0aff344cd4569a3cbce3c74950083058d87a70638e71",
+  "dimensions": {
+    "width": 1672,
+    "height": 941
+  },
+  "created_utc": "2026-08-14T01:47:00Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "ads-marketing",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and its adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Original visual direction for a Wayfarer, lawful Echo silhouettes, an enemy champion, a boss silhouette, and a D4-to-D5 projection seam.",
+    "Does not depict captured gameplay, a shipping renderer, a packaged build, device performance, or completed campaign content."
+  ],
+  "prompt": "Original high-fidelity science-fantasy key art for Latticewake: Dimensional Survival Action-Strategy. A lone Wayfarer champion stands inside a luminous four-dimensional lattice projected into a readable three-dimensional arena while a fifth-axis portal unfolds ahead. Hostile Echo entities, an enemy champion, and a colossal boss silhouette wait beyond the fold. Ancient orbital megastructure, crystalline coordinate planes, navigable routes, anchor fountain, fractured gravity, and layered worlds. Premium realistic game key art; 16:9 composition; obsidian, gunmetal, cyan, violet, and restrained amber; no text, logo, watermark, recognizable entertainment character, yellow circular mascot, or maze parody. Concept art only, not a gameplay screenshot."
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://latticewake.invalid/schemas/codec/spectral/lsc-stream-v1.schema.json",
+  "title": "Lattice Spectral Codec v1 stream manifest and scalar receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["magic", "version", "authority", "profile", "extent", "tiles", "channels", "colorimetry", "limits", "receipt"],
+  "properties": {
+    "magic": {"const": "LSC\\u001a"},
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["major", "minor"],
+      "properties": {"major": {"const": 1}, "minor": {"const": 0}}
+    },
+    "authority": {"const": "derived-presentation-consumer"},
+    "profile": {"enum": ["lossless-reference", "perceptual-bounded"]},
+    "extent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": {"type": "integer", "minimum": 1, "maximum": 8192},
+        "height": {"type": "integer", "minimum": 1, "maximum": 8192}
+      }
+    },
+    "tiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "count"],
+      "properties": {
+        "width": {"type": "integer", "minimum": 1, "maximum": 64},
+        "height": {"type": "integer", "minimum": 1, "maximum": 64},
+        "count": {"type": "integer", "minimum": 1, "maximum": 1048576}
+      }
+    },
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["semantic", "quantization_step", "maximum_error"],
+        "properties": {
+          "semantic": {"enum": ["color", "alpha", "depth", "motion-x", "motion-y", "auxiliary"]},
+          "quantization_step": {"type": "integer", "minimum": 1, "maximum": 65535},
+          "maximum_error": {"type": "integer", "minimum": 0, "maximum": 65535}
+        }
+      }
+    },
+    "colorimetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "transfer", "white_xy_q30", "color_channel_indices", "basis_to_xyz_q30", "basis_id"],
+      "properties": {
+        "model": {"enum": ["xyz", "multi-primary", "spectral-basis"]},
+        "transfer": {"const": "linear"},
+        "white_xy_q30": {
+          "type": "array", "prefixItems": [{"type": "integer"}, {"type": "integer"}], "minItems": 2, "maxItems": 2
+        },
+        "color_channel_indices": {"type": "array", "minItems": 3, "maxItems": 16, "uniqueItems": true, "items": {"type": "integer", "minimum": 0, "maximum": 15}},
+        "basis_to_xyz_q30": {"type": "array", "minItems": 9, "maxItems": 48, "items": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647}},
+        "basis_id": {"type": "string", "minLength": 1, "maxLength": 63}
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["encoded_bytes", "decoded_bytes", "expansion_ratio", "work_units", "pending_bytes"],
+      "properties": {
+        "encoded_bytes": {"type": "integer", "minimum": 1, "maximum": 536870912},
+        "decoded_bytes": {"type": "integer", "minimum": 2, "maximum": 268435456},
+        "expansion_ratio": {"type": "integer", "minimum": 1, "maximum": 32768},
+        "work_units": {"type": "integer", "minimum": 1, "maximum": 2147483648},
+        "pending_bytes": {"type": "integer", "minimum": 62, "maximum": 2097152}
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested_backend", "executed_backend", "fallback_reason", "input_bytes", "output_bytes", "peak_scratch_bytes", "work_units"],
+      "properties": {
+        "requested_backend": {"enum": ["cpu-scalar", "cpu-simd", "spirv"]},
+        "executed_backend": {"const": "cpu-scalar"},
+        "fallback_reason": {"type": "string"},
+        "input_bytes": {"type": "integer", "minimum": 0},
+        "output_bytes": {"type": "integer", "minimum": 0},
+        "peak_scratch_bytes": {"type": "integer", "minimum": 0},
+        "work_units": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

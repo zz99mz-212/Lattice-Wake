@@ -1,0 +1,23 @@
+{
+  "schema": "latticewake.private-build-evidence/v1",
+  "status": "private-draft",
+  "publication_authorized": false,
+  "observed_date": "2026-08-13",
+  "source_revision": "21be44395de7c0ffc27416aee2817aa182b8677b",
+  "build": {
+    "generator_command": "cmake -S native -B /tmp/latticewake-current -DCMAKE_BUILD_TYPE=Debug",
+    "build_command": "cmake --build /tmp/latticewake-current --parallel 2",
+    "test_command": "ctest --test-dir /tmp/latticewake-current --output-on-failure -j1",
+    "configuration": "Debug",
+    "platform": "Linux x86_64",
+    "registered_tests": 80,
+    "passed_tests": 80,
+    "failed_tests": 0,
+    "wall_time_seconds": 4.45
+  },
+  "limitations": [
+    "The build directory is temporary and is not a reproducible release package.",
+    "This aggregate includes mixed E1 and E2 tests and is not E3/E4/E5 evidence.",
+    "The dirty worktree must be rehashed and the suite rerun after material changes."
+  ]
+}

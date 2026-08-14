@@ -1,0 +1,16 @@
+*~
+*.pyc
+.idea
+.next
+node_modules
+**/bin/
+**/obj/
+public
+pages
+styles
+.codex/
+.serena/
+docs/provenance
+Goal.md 
+Upgrades.md
+AGENTS.md

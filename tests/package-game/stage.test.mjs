@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {PRIVATE_MARKETING_DENIED_PNGS, privateMarketingExclusionReceipt, stageDiagnosticLinuxPackage} from '../../tools/package-game/src/stage.mjs';
+import {launchHeadlessDiagnosticPackage, rollbackInstalledDiagnosticPackage, verifyDiagnosticLinuxPackage} from '../../tools/package-game/src/verify.mjs';
+
+const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+const canonical = value => Array.isArray(value) ? `[${value.map(canonical).join(',')}]` : value && typeof value === 'object' ? `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonical(value[key])}`).join(',')}}` : JSON.stringify(value);
+function managedTreePin(directory) {
+  const members = fs.readdirSync(directory).sort().map(name => { const file = path.join(directory, name); const bytes = fs.readFileSync(file); return {path: name, bytes: bytes.length, sha256: digest(bytes)}; });
+  return digest(Buffer.from(canonical(members)));
+}
+function write(file, value) { fs.mkdirSync(path.dirname(file), {recursive: true}); fs.writeFileSync(file, value); }
+function syntheticAdmittedCleanExportOutput(root) {
+  const source = 'synthetic clean source\n';
+  const manifest = {schema: 'latticewake/clean-export-candidate-plan/v1', requirements: ['CR-001', 'CR-002'], candidate_file_count: 1, candidate_bytes: Buffer.byteLength(source),
+    resource_caps: {max_files: 8, max_file_bytes: 1024, max_total_bytes: 4096},
+    files: [{origin_id: 'lw-origin-synthetic-package-fixture-v1', destination_path: 'native/synthetic-package-fixture.txt', source_digest: digest(source), admission_class: 'independent-owner-authored', authorship_class: 'owner-authored', bytes: Buffer.byteLength(source), required_notices: []}]};
+  const receipt = {schema: 'latticewake/clean-export-validation-receipt/v1', requirements: ['CR-001', 'CR-002'], decision: 'validated',
+    schema_sha256: digest('ledger-schema'), complete_manifest_sha256: digest('private-ledger'), validator_source_sha256: digest('validator-source'), forbidden_identity_policy_sha256: digest('identity-policy'), deny_hash_set_sha256: digest('deny-hashes'), output_plan_sha256: digest(Buffer.from(canonical(manifest)))};
+  const output = {schema: 'latticewake/clean-export-validation-output/v1', manifest, receipt};
+  const file = path.join(root, 'clean-export-validation-output.synthetic.json'); write(file, JSON.stringify(output));
+  return {file, output};
+}
+function fixture(root) {
+  const content = path.join(root, 'content'); const object = Buffer.from('LTC1 diagnostic'); const hash = digest(object);
+  const sourceCanonical = '28bd887b656d8e28bc21229f27746a23271ec7bde766b396d5500165df48aaf4';
+  write(path.join(content, 'objects', `${hash}.ltc`), object);
+  write(path.join(content, 'catalog.receipt.json'), JSON.stringify({schema: 'latticewake/content-cooker-receipt/v1', recipe: {id: 'test', version: 1}, source_schema: 'latticewake/content-catalog/v1', catalog_id: 'catalog.slice-d4.1', content_generation: 1, parent: {content_generation: 0}, source_files: [], source_canonical_json_sha256: sourceCanonical, localization: {}, origins: [], semantic_predicates: [], semantic_predicates_sha256: hash, performance_caps: [], performance_caps_sha256: hash, counts: {entries: 67, references: 0, localization_references: 0, performance_caps: 0}, cooked: {format: 'LTC1', byte_order: 'little-endian', bytes: object.length, sha256: hash, fnv1a64: '0000000000000000'}, object: `objects/${hash}.ltc`}));
+  write(path.join(root, 'managed', 'Latticewake.Game'), 'managed-executable'); write(path.join(root, 'managed', 'Latticewake.Game.dll'), 'managed-dll');
+  write(path.join(root, 'libarena_simulation.so'), 'native-so'); write(path.join(root, 'licenses', 'GPL-3.0.txt'), 'license'); write(path.join(root, 'ledger.json'), '{"ledger_format":"test"}');
+  write(path.join(root, 'sdl.json'), JSON.stringify({schema: 'latticewake/sdl-runtime-declaration/v1', runtime: 'SDL2', policy: 'system-provided', required_sonames: ['libSDL2-2.0.so.0']}));
+  write(path.join(root, 'default.json'), JSON.stringify({schema: 'latticewake/game-default-config/v1', target_tick_hz: 60, preferred_renderer: 'auto', cpu_fallback: true, telemetry: false}));
+  const receipt = path.join(content, 'catalog.receipt.json'); const native = path.join(root, 'libarena_simulation.so'); const managedEntry = path.join(root, 'managed', 'Latticewake.Game.dll'); const ledger = path.join(root, 'ledger.json');
+  const cleanExport = syntheticAdmittedCleanExportOutput(root);
+  const input = {schema: 'latticewake/package-input/v1', managed_publish_dir: path.join(root, 'managed'), native_library: native, content_publication_dir: content, sdl_runtime_declaration: path.join(root, 'sdl.json'), provenance_ledger: ledger, licenses_dir: path.join(root, 'licenses'), default_config: path.join(root, 'default.json'), artifact_pins: {schema: 'latticewake/package-artifact-pins/v1', native_library_sha256: digest(fs.readFileSync(native)), managed_entry_sha256: digest(fs.readFileSync(managedEntry)), managed_publish_tree_sha256: managedTreePin(path.join(root, 'managed')), content_receipt_sha256: digest(fs.readFileSync(receipt)), provenance_ledger_sha256: digest(fs.readFileSync(ledger))}, content_identity: {schema: 'latticewake/d4-content-package-identity/v1', catalog_id: 'catalog.slice-d4.1', content_generation: 1, source_canonical_json_sha256: sourceCanonical, authored_array_entries: 66, catalog_identity_entries: 67}, clean_export_validation_output: cleanExport.file, clean_export_validation_output_sha256: digest(fs.readFileSync(cleanExport.file))}; write(path.join(root, 'input.json'), JSON.stringify(input)); return {input, inputFile: path.join(root, 'input.json'), hash, cleanExport};
+}
+function rewriteCleanExportInput(f, mutate) {
+  mutate(f.cleanExport.output); write(f.cleanExport.file, JSON.stringify(f.cleanExport.output));
+  f.input.clean_export_validation_output_sha256 = digest(fs.readFileSync(f.cleanExport.file)); write(f.inputFile, JSON.stringify(f.input));
+}
+test('stages a deterministic diagnostic candidate with an admitted synthetic clean-export receipt', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-stage-')); try { const f = fixture(root); const result = stageDiagnosticLinuxPackage(f.inputFile, path.join(root, 'out')); assert.equal(result.content_entries, 67); const manifest = JSON.parse(fs.readFileSync(path.join(root, 'out', 'manifest.json'), 'utf8')); assert.equal(manifest.package_kind, 'diagnostic-candidate-only'); assert.equal(manifest.renderer.cpu_fallback, true); assert.equal(manifest.renderer.selection, 'cpu-fallback-required'); assert.equal(manifest.content.authored_array_entries, 66); assert.equal(manifest.files.length, 10); assert.deepEqual(manifest.private_marketing_exclusion, privateMarketingExclusionReceipt()); assert.equal(manifest.clean_export_validation.status, 'semantic-admitted-manifest-diagnostic-only-not-legal-clearance'); assert.equal(manifest.clean_export_validation.receipt.decision, 'validated'); assert.equal(manifest.clean_export_validation.admitted_file_count, 1); assert.equal(manifest.clean_export_validation.diagnostic_runtime_artifacts.length, 10); assert.deepEqual(fs.readFileSync(path.join(root, 'out', 'content', 'objects', `${f.hash}.ltc`)), Buffer.from('LTC1 diagnostic')); } finally { fs.rmSync(root, {recursive: true, force: true}); } });
+
+test('rejects private draft paths and all current private-art hashes before staging', () => {
+  const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  const privateDraftRoot = path.join(repositoryRoot, 'docs', 'marketing', 'private-drafts');
+  assert.equal(PRIVATE_MARKETING_DENIED_PNGS.length, 13);
+  for (const asset of PRIVATE_MARKETING_DENIED_PNGS) {
+    const assetFile = path.join(privateDraftRoot, asset.path);
+    assert.equal(digest(fs.readFileSync(assetFile)), asset.sha256, asset.path);
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-private-art-'));
+    try {
+      const f = fixture(root);
+      const renamedCopy = path.join(root, 'renamed-inputs', `copy-${asset.sha256.slice(0, 12)}.bin`);
+      fs.mkdirSync(path.dirname(renamedCopy), {recursive: true});
+      fs.copyFileSync(assetFile, renamedCopy);
+      f.input.provenance_ledger = renamedCopy;
+      f.input.artifact_pins.provenance_ledger_sha256 = asset.sha256;
+      write(f.inputFile, JSON.stringify(f.input));
+      assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, path.join(root, 'out')), /private marketing asset hash/);
+    } finally { fs.rmSync(root, {recursive: true, force: true}); }
+  }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-private-path-'));
+  try {
+    const f = fixture(root);
+    f.input.licenses_dir = path.join(privateDraftRoot, 'assets');
+    write(f.inputFile, JSON.stringify(f.input));
+    assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, path.join(root, 'out')), /private marketing draft path/);
+  } finally { fs.rmSync(root, {recursive: true, force: true}); }
+});
+test('fails closed on malformed input, content extras, links, and overwrite', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-stage-bad-')); try { const f = fixture(root); const out = path.join(root, 'out'); const unknown = {...f.input, unexpected: true}; write(f.inputFile, JSON.stringify(unknown)); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, out), /unknown fields/); write(f.inputFile, JSON.stringify(f.input)); write(path.join(root, 'content', 'extra.ltc'), 'extra'); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, out), /not an allowed package input/); fs.unlinkSync(path.join(root, 'content', 'extra.ltc')); fs.symlinkSync('Latticewake.Game.dll', path.join(root, 'managed', 'linked')); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, out), /symlink/); fs.unlinkSync(path.join(root, 'managed', 'linked')); stageDiagnosticLinuxPackage(f.inputFile, out); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, out), /new non-root/); } finally { fs.rmSync(root, {recursive: true, force: true}); } });
+test('requires a hash-bound, semantic admitted-manifest clean-export receipt', () => {
+  const cases = [
+    {name: 'missing receipt input despite a regular hash-pinned provenance ledger', prepare: f => { delete f.input.clean_export_validation_output; delete f.input.clean_export_validation_output_sha256; write(f.inputFile, JSON.stringify(f.input)); }, error: /clean_export_validation_output is missing/},
+    {name: 'tampered output', prepare: f => { fs.appendFileSync(f.cleanExport.file, ' '); }, error: /does not match its input SHA-256/},
+    {name: 'pending receipt decision', prepare: f => rewriteCleanExportInput(f, output => { output.receipt.decision = 'pending'; }), error: /not a validated admitted-manifest decision/},
+    {name: 'provisional receipt decision', prepare: f => rewriteCleanExportInput(f, output => { output.receipt.decision = 'provisional-not-admitted'; }), error: /not a validated admitted-manifest decision/},
+    {name: 'wrong candidate-manifest binding', prepare: f => rewriteCleanExportInput(f, output => { output.receipt.output_plan_sha256 = '0'.repeat(64); }), error: /does not bind its candidate manifest/},
+    {name: 'unknown receipt field', prepare: f => rewriteCleanExportInput(f, output => { output.receipt.unexpected = true; }), error: /missing or unknown fields/}
+  ];
+  for (const entry of cases) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-clean-export-control-'));
+    try { const f = fixture(root); entry.prepare(f); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, path.join(root, 'out')), entry.error, entry.name); } finally { fs.rmSync(root, {recursive: true, force: true}); }
+  }
+});
+test('rejects hardlinks, corrupt content, source/bin/obj paths, and unknown receipt fields', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-stage-controls-')); try { const f = fixture(root); const out = path.join(root, 'out'); fs.linkSync(f.input.native_library, path.join(root, 'native-copy.so')); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, out), /exactly one link/); fs.unlinkSync(path.join(root, 'native-copy.so')); const object = path.join(f.input.content_publication_dir, 'objects', `${f.hash}.ltc`); fs.writeFileSync(object, 'tampered'); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, out), /content object does not match receipt/); fs.writeFileSync(object, 'LTC1 diagnostic'); fs.mkdirSync(path.join(f.input.managed_publish_dir, 'bin')); write(path.join(f.input.managed_publish_dir, 'bin', 'unexpected'), 'x'); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, out), /forbidden source\/bin\/obj/); fs.rmSync(path.join(f.input.managed_publish_dir, 'bin'), {recursive: true}); const receiptPath = path.join(f.input.content_publication_dir, 'catalog.receipt.json'); const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8')); receipt.unknown = true; write(receiptPath, JSON.stringify(receipt)); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, out), /missing or unknown/); } finally { fs.rmSync(root, {recursive: true, force: true}); } });
+test('CLI exposes bounded receipt only', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-stage-cli-')); try { const f = fixture(root); const command = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../tools/package-game/src/stage.mjs'); const run = spawnSync(process.execPath, [command, '--input', f.inputFile, '--output-dir', path.join(root, 'out')], {encoding: 'utf8'}); assert.equal(run.status, 0, run.stderr); assert.deepEqual(JSON.parse(run.stdout), {schema: 'latticewake/diagnostic-linux-package/v1', file_count: 10, content_generation: 1, content_entries: 67, package_kind: 'diagnostic-candidate-only'}); } finally { fs.rmSync(root, {recursive: true, force: true}); } });
+test('verifies staged hashes, rejects tampering, and uses a scrubbed headless launch environment', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-verify-')); try { const f = fixture(root); const entry = path.join(root, 'managed', 'Latticewake.Game.dll'); write(entry, "console.log('D4 cancellation journey')\n"); f.input.artifact_pins.managed_entry_sha256 = digest(fs.readFileSync(entry)); f.input.artifact_pins.managed_publish_tree_sha256 = managedTreePin(path.join(root, 'managed')); write(f.inputFile, JSON.stringify(f.input)); const out = path.join(root, 'out'); stageDiagnosticLinuxPackage(f.inputFile, out); assert.equal(verifyDiagnosticLinuxPackage(out).result, 'verified-diagnostic-candidate-only'); assert.equal(launchHeadlessDiagnosticPackage(out, {command: process.execPath}).result, 'verified-and-headless-launched-diagnostic-candidate-only'); fs.appendFileSync(path.join(out, 'licenses', 'GPL-3.0.txt'), 'tampered'); assert.throws(() => verifyDiagnosticLinuxPackage(out), /package file mismatch/); } finally { fs.rmSync(root, {recursive: true, force: true}); } });
+test('verifier revalidates the staged semantic clean-export receipt binding', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-clean-export-verify-')); try { const f = fixture(root); const out = path.join(root, 'out'); stageDiagnosticLinuxPackage(f.inputFile, out); const manifestFile = path.join(out, 'manifest.json'); const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8')); manifest.clean_export_validation.candidate_plan_sha256 = '0'.repeat(64); write(manifestFile, `${canonical(manifest)}\n`); assert.throws(() => verifyDiagnosticLinuxPackage(out), /does not match the staged semantic receipt/); } finally { fs.rmSync(root, {recursive: true, force: true}); } });
+test('verifier rejects a missing or changed private-marketing exclusion receipt', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-private-receipt-')); try { const f = fixture(root); const out = path.join(root, 'out'); stageDiagnosticLinuxPackage(f.inputFile, out); const manifestFile = path.join(out, 'manifest.json'); const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8')); manifest.private_marketing_exclusion.denied_png_count = 0; write(manifestFile, `${canonical(manifest)}\n`); assert.throws(() => verifyDiagnosticLinuxPackage(out), /private marketing exclusion receipt/); } finally { fs.rmSync(root, {recursive: true, force: true}); } });
+test('verifier rejects a private-art hash even when a hostile manifest is rehashed', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-private-hash-')); try { const f = fixture(root); const out = path.join(root, 'out'); stageDiagnosticLinuxPackage(f.inputFile, out); const asset = PRIVATE_MARKETING_DENIED_PNGS[0]; const assetFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..', 'docs', 'marketing', 'private-drafts', asset.path); const target = path.join(out, 'licenses', 'GPL-3.0.txt'); fs.copyFileSync(assetFile, target); const manifestFile = path.join(out, 'manifest.json'); const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8')); const listed = manifest.files.find(item => item.path === 'licenses/GPL-3.0.txt'); listed.bytes = fs.statSync(target).size; listed.sha256 = asset.sha256; const classified = manifest.clean_export_validation.diagnostic_runtime_artifacts.find(item => item.path === 'licenses/GPL-3.0.txt'); classified.sha256 = asset.sha256; write(manifestFile, `${canonical(manifest)}\n`); assert.throws(() => verifyDiagnosticLinuxPackage(out), /private marketing asset hash is present/); } finally { fs.rmSync(root, {recursive: true, force: true}); } });
+test('pins reject stale artifacts and reproducible staging fixes manifest bytes', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-pins-')); try { const f = fixture(root); fs.appendFileSync(f.input.native_library, 'stale'); assert.throws(() => stageDiagnosticLinuxPackage(f.inputFile, path.join(root, 'stale')), /artifact pin/); fs.writeFileSync(f.input.native_library, 'native-so'); f.input.artifact_pins.native_library_sha256 = digest(fs.readFileSync(f.input.native_library)); write(f.inputFile, JSON.stringify(f.input)); stageDiagnosticLinuxPackage(f.inputFile, path.join(root, 'one')); stageDiagnosticLinuxPackage(f.inputFile, path.join(root, 'two')); assert.deepEqual(fs.readFileSync(path.join(root, 'one', 'manifest.json')), fs.readFileSync(path.join(root, 'two', 'manifest.json'))); } finally { fs.rmSync(root, {recursive: true, force: true}); } });
+test('explicit rollback accepts verified sibling candidates and preserves the displaced package', () => { const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lw-game-rollback-')); try { const f = fixture(root); const installed = path.join(root, 'installed'); const candidate = path.join(root, 'rollback'); stageDiagnosticLinuxPackage(f.inputFile, installed); stageDiagnosticLinuxPackage(f.inputFile, candidate); const result = rollbackInstalledDiagnosticPackage(installed, candidate); assert.equal(result.result, 'rollback-installed-diagnostic-candidate-only'); assert.equal(fs.existsSync(candidate), false); assert.equal(verifyDiagnosticLinuxPackage(installed).result, 'verified-diagnostic-candidate-only'); assert.equal(verifyDiagnosticLinuxPackage(result.displaced).result, 'verified-diagnostic-candidate-only'); } finally { fs.rmSync(root, {recursive: true, force: true}); } });

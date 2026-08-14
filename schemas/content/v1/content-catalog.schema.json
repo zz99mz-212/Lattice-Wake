@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "latticewake/content-catalog/v1",
+  "title": "Latticewake declarative content catalog",
+  "type": "object",
+  "required": ["schema", "catalog", "origins", "lore_records", "factions", "worlds", "seasons", "climate_zones", "weather", "traversal_rules", "anchors", "abilities", "consumables", "fallback_policies", "champions", "ghosts", "bosses", "encounters", "quests", "tells"],
+  "properties": {
+    "schema": { "const": "latticewake/content-catalog/v1" },
+    "catalog": { "$ref": "#/$defs/identified" },
+    "origins": { "$ref": "#/$defs/idArray" },
+    "lore_records": { "$ref": "#/$defs/idArray" },
+    "factions": { "$ref": "#/$defs/idArray" },
+    "worlds": { "$ref": "#/$defs/idArray" },
+    "seasons": { "$ref": "#/$defs/idArray" },
+    "climate_zones": { "$ref": "#/$defs/idArray" },
+    "weather": { "$ref": "#/$defs/idArray" },
+    "traversal_rules": { "$ref": "#/$defs/idArray" },
+    "anchors": { "$ref": "#/$defs/idArray" },
+    "abilities": { "$ref": "#/$defs/idArray" },
+    "consumables": { "$ref": "#/$defs/idArray" },
+    "fallback_policies": { "$ref": "#/$defs/idArray" },
+    "champions": { "$ref": "#/$defs/idArray" },
+    "ghosts": { "$ref": "#/$defs/idArray" },
+    "bosses": { "$ref": "#/$defs/idArray" },
+    "encounters": { "$ref": "#/$defs/idArray" },
+    "quests": { "$ref": "#/$defs/idArray" },
+    "tells": { "$ref": "#/$defs/idArray" }
+  },
+  "$defs": {
+    "identified": {
+      "type": "object",
+      "required": ["id", "origin_id", "presentation"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$" },
+        "origin_id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$" },
+        "presentation": {
+          "type": "object",
+          "required": ["name_key", "summary_key"],
+          "properties": {
+            "name_key": { "type": "string", "pattern": "^[a-z0-9_.-]+$" },
+            "summary_key": { "type": "string", "pattern": "^[a-z0-9_.-]+$" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "idArray": { "type": "array", "items": { "$ref": "#/$defs/identified" } }
+  },
+  "additionalProperties": false,
+  "description": "The dependency-free validator in tests/content/validate-d4-content.mjs is the normative E1 constraint checker. JSON Schema captures the portable structural envelope only; semantic, reference, budget, accessibility, and lawful-traversal constraints intentionally remain executable validation."
+}

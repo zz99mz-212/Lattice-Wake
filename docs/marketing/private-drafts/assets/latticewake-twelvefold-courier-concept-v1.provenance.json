@@ -1,0 +1,26 @@
+{
+  "schema": "latticewake.marketing-concept-provenance/v1",
+  "status": "private-draft-concept-only",
+  "asset": "latticewake-twelvefold-courier-concept-v1.png",
+  "sha256": "1ad03fef7fa95e059aac617ece8fc9d7b880296a728dfe2f4f084714bd003e6e",
+  "dimensions": { "width": 1672, "height": 941 },
+  "created_utc": "2026-08-14T04:38:00Z",
+  "generation_path": "Codex built-in image generation tool",
+  "generator_model_or_version": "not disclosed by the built-in tool",
+  "generation_seed": null,
+  "source_references": [],
+  "use_case": "ads-marketing",
+  "evidence_class": "concept-art-not-runtime-evidence",
+  "publication_approved": false,
+  "owner_review": "pending",
+  "license_and_terms_review": "pending",
+  "similarity_review": "pending",
+  "package_policy": "excluded-until-reviewed",
+  "removal_path": "Remove this PNG and adjacent provenance sidecar from the private draft tree.",
+  "replacement_fallback": "Replace with reviewed owner-authored, commissioned, or separately admitted production art.",
+  "claims": [
+    "Private tactical-scale target for an original multi-component infrastructure boss and readable dimensional consequences.",
+    "Does not prove a playable boss, runtime fidelity, ray tracing, performance, or release readiness."
+  ],
+  "prompt": "Hyperreal 16:9 Latticewake boss encounter concept: the non-humanoid Twelvefold Courier spans a storm-lit dimensional rail nexus as six separated infrastructure components; two vulnerable, two telegraphing a plane rotation, and two beyond a causal boundary. Riftstriker, Warden, Hearthrunner, and Horizon Seer face readable x4-to-x7 routes above a cloud ocean. Original biomechanical infrastructure, physically based materials and volumetrics, no text, UI, logo, familiar franchise language, humanoid giant, dragon, cartoon ghost, or decorative dimensional effects."
+}

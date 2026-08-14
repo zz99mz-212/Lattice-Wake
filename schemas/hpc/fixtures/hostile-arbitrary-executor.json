@@ -1,0 +1,1 @@
+{"base":"valid-contract.json","mutation":{"path":"jobs.0.candidates.0.id","value":"content-shell-command"},"expected_error":"unknown executor id"}

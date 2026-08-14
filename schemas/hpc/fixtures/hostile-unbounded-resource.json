@@ -1,0 +1,1 @@
+{"base":"valid-contract.json","mutation":{"path":"jobs.0.resources.scratch_bytes","value":9007199254740992},"expected_error":"resource outside exact bounded range"}

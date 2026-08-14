@@ -1,0 +1,33 @@
+{
+  "schema": "latticewake.private-window-diagnostic/v1",
+  "disposition": "rejected",
+  "capture_class": "administrative-diagnostic",
+  "public_eligible": false,
+  "captured_at": "2026-08-13",
+  "source": {
+    "native_library": "/tmp/latticewake-current/libarena_simulation.so",
+    "content_root": "/tmp/latticewake-content-publish.2LS6bi",
+    "launch_mode": "windowed-auto-close",
+    "renderer_observation": "copied native Scene3D v5 960x540, CPU fallback",
+    "window_title": "Latticewake: Dimensional Survival Action-Strategy"
+  },
+  "derived_image": {
+    "retained_in_repository": false,
+    "sha256": "c97f16d66dc57232f4c2b1f49e078726318acb760e1c1b6404bfb54ae75b8f4c",
+    "width": 1280,
+    "height": 720,
+    "color_count": 5,
+    "dominant_background_pixels": 921505,
+    "non_background_marker_pixels": 95
+  },
+  "review": {
+    "summary": "The actual application window renders a dark checker field with only a tiny central marker.",
+    "rejection_reasons": [
+      "No readable world topology, terrain, route, encounter, actor silhouette, objective, HUD, dimensional explanation, or consequence is visible.",
+      "The frame has no source-frame, object-ID, visibility, accessibility, audio-event, replay, camera, or quality attachment bundle.",
+      "The external window grab is not produced by the reproducible lossless capture path.",
+      "The image would materially overstate product readiness if used as gameplay marketing."
+    ],
+    "next_dependency": "Bind the live Scene3D RGBA receipt to the analyzer and deterministic PNG writer, then compose a player-readable D4 world frame before reconsidering media promotion."
+  }
+}

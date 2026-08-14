@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "latticewake/d4-mixed-seven/v2",
+  "title": "Latticewake D4 MixedSeven authoring profile v2",
+  "type": "object",
+  "required": ["schema", "profile", "faction_catalog", "factions", "abilities", "tells", "actors", "bosses", "encounter_roster", "lore_records", "migration"],
+  "properties": {
+    "schema": {"const": "latticewake/d4-mixed-seven/v2"},
+    "profile": {"$ref": "#/$defs/profile"},
+    "faction_catalog": {"$ref": "#/$defs/factionCatalog"},
+    "factions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/faction"}},
+    "abilities": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/ability"}},
+    "tells": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tell"}},
+    "actors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/actor"}},
+    "bosses": {"type": "array", "items": {"$ref": "#/$defs/boss"}},
+    "encounter_roster": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"$ref": "#/$defs/lane"}},
+    "lore_records": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/lore"}},
+    "migration": {"$ref": "#/$defs/migration"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"},
+    "localized": {"type": "object", "required": ["name_key", "summary_key"], "properties": {"name_key": {"type": "string"}, "summary_key": {"type": "string"}}, "additionalProperties": false},
+    "profile": {"type": "object", "required": ["id", "generation", "profile_kind", "dimension", "active_actor_count", "active_actor_capacity", "encounter_lane_count", "resource_budget", "hardware_tiers"], "properties": {"id": {"$ref": "#/$defs/id"}, "generation": {"const": 2}, "profile_kind": {"const": "MixedSeven"}, "dimension": {"const": 4}, "active_actor_count": {"const": 7}, "active_actor_capacity": {"const": 8}, "encounter_lane_count": {"const": 7}, "resource_budget": {"type": "object"}, "hardware_tiers": {"type": "array", "minItems": 1}}, "additionalProperties": false},
+    "factionCatalog": {"type": "object", "required": ["id", "generation"], "properties": {"id": {"$ref": "#/$defs/id"}, "generation": {"const": 2}}, "additionalProperties": false},
+    "faction": {"type": "object", "required": ["id", "catalog_id", "catalog_generation", "presentation", "doctrine", "contradiction"], "properties": {"id": {"$ref": "#/$defs/id"}, "catalog_id": {"$ref": "#/$defs/id"}, "catalog_generation": {"const": 2}, "presentation": {"$ref": "#/$defs/localized"}, "doctrine": {"type": "string", "minLength": 1}, "contradiction": {"type": "string", "minLength": 1}}, "additionalProperties": false},
+    "ability": {"type": "object", "required": ["id", "slot", "presentation", "legal_actions", "tell_ids", "time_basis"], "properties": {"id": {"$ref": "#/$defs/id"}, "slot": {"enum": ["Q", "W"]}, "presentation": {"$ref": "#/$defs/localized"}, "legal_actions": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "tell_ids": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}}, "time_basis": {"const": "proper"}}, "additionalProperties": false},
+    "tell": {"type": "object", "required": ["id", "presentation", "modalities", "color_only"], "properties": {"id": {"$ref": "#/$defs/id"}, "presentation": {"$ref": "#/$defs/localized"}, "modalities": {"type": "array", "minItems": 4, "items": {"type": "string"}}, "color_only": {"const": false}}, "additionalProperties": false},
+    "actor": {"type": "object", "required": ["id", "role", "archetype", "family", "morphology", "faction_id", "faction_catalog_generation", "presentation", "doctrine", "tell_ids", "legal_actions", "training_contract", "heads", "lawful_access", "habitat_id"], "properties": {"id": {"$ref": "#/$defs/id"}, "role": {"type": "string"}, "archetype": {"type": "string"}, "family": {"enum": ["champion", "Echo", "ordinary-hostile"]}, "morphology": {"type": "string"}, "faction_id": {"$ref": "#/$defs/id"}, "faction_catalog_generation": {"const": 2}, "presentation": {"$ref": "#/$defs/localized"}, "doctrine": {"type": "string"}, "tell_ids": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}}, "legal_actions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}}, "training_contract": {"type": "object"}, "heads": {"type": "object", "required": ["content", "law", "habitat"]}, "lawful_access": {"type": "object"}, "habitat_id": {"$ref": "#/$defs/id"}}, "additionalProperties": false},
+    "boss": {"type": "object", "required": ["id", "parent_encounter_id", "presentation", "components"], "properties": {"id": {"$ref": "#/$defs/id"}, "parent_encounter_id": {"$ref": "#/$defs/id"}, "presentation": {"$ref": "#/$defs/localized"}, "components": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "object", "required": ["id", "phase", "operational_action"], "properties": {"id": {"$ref": "#/$defs/id"}, "phase": {"type": "string"}, "operational_action": {"$ref": "#/$defs/id"}}, "additionalProperties": false}}}, "additionalProperties": false},
+    "lane": {"type": "object", "required": ["lane", "state", "role"], "properties": {"lane": {"type": "integer", "minimum": 0, "maximum": 7}, "state": {"enum": ["active", "reserved"]}, "role": {"enum": ["Wayfarer", "AlliedChampion", "OrdinaryHostile", "EnemyChampion", "Echo", "BossComponentA", "BossComponentB", "Reserved"]}, "actor_id": {"$ref": "#/$defs/id"}, "boss_component_id": {"$ref": "#/$defs/id"}}, "additionalProperties": false},
+    "lore": {"type": "object", "required": ["id", "faction_id", "presentation", "fact", "claim", "perspective", "unreliable_evidence", "contradiction"], "properties": {"id": {"$ref": "#/$defs/id"}, "faction_id": {"$ref": "#/$defs/id"}, "presentation": {"$ref": "#/$defs/localized"}, "fact": {"type": "string"}, "claim": {"type": "string"}, "perspective": {"type": "string"}, "unreliable_evidence": {"type": "string"}, "contradiction": {"type": "string"}}, "additionalProperties": false},
+    "migration": {"type": "object", "required": ["from_profile", "preserved_legacy_pair", "echo_aliases", "rejected_unauthored_ids"], "properties": {"from_profile": {"const": "LegacyPair"}, "preserved_legacy_pair": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/id"}}, "echo_aliases": {"type": "array", "minItems": 1}, "rejected_unauthored_ids": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/id"}}}, "additionalProperties": false}
+  },
+  "additionalProperties": false,
+  "description": "Authoring-only D4 profile. It is not a runtime format, does not generate native fixtures, and requires a future typed catalog-to-runtime binding."
+}

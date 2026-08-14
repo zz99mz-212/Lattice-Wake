@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://latticewake.example/schemas/clean-export/clean-export-ledger-v2.schema.json",
+  "title": "Latticewake private clean-export ledger v2",
+  "description": "v2 preserves v1 candidate-root policy (including shipping shaders and excluding evidence/private marketing) and additionally requires every admitted record to bind its direct repository dependency closure. This is engineering evidence only, not legal or release clearance.",
+  "type": "object",
+  "properties": {"schema": {"const": "latticewake/clean-export-ledger/v2"}},
+  "required": ["schema"]
+}
